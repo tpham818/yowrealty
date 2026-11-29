@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "buy": "Buy",
+    "rent": "Rent",
+    "contact": "Contact"
+  },
+  "home": {
+    "eyebrow": "YOW Realty",
+    "title": "Da Nang real estate",
+    "description": "Homes and apartments in Da Nang. The bilingual search experience is being built."
+  },
+  "filters": {},
+  "listing": {},
+  "contact": {},
+  "footer": {},
+  "validation": {},
+  "seo": {
+    "siteName": "YOW Realty",
+    "title": "YOW Realty — Da Nang real estate",
+    "description": "Buy and rent houses, apartments and villas in Da Nang.",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist or has moved.",
+    "notFoundBackHome": "Back to home"
+  }
+}

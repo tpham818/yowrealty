@@ -1,0 +1,25 @@
+{
+  "nav": {
+    "buy": "Mua",
+    "rent": "Thuê",
+    "contact": "Liên hệ"
+  },
+  "home": {
+    "eyebrow": "YOW Realty",
+    "title": "Bất động sản Đà Nẵng",
+    "description": "Nhà đất và căn hộ tại Đà Nẵng. Trang tìm kiếm song ngữ đang được hoàn thiện."
+  },
+  "filters": {},
+  "listing": {},
+  "contact": {},
+  "footer": {},
+  "validation": {},
+  "seo": {
+    "siteName": "YOW Realty",
+    "title": "YOW Realty — Bất động sản Đà Nẵng",
+    "description": "Mua và thuê nhà, căn hộ, biệt thự tại Đà Nẵng.",
+    "notFoundTitle": "Không tìm thấy trang",
+    "notFoundDescription": "Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
+    "notFoundBackHome": "Về trang chủ"
+  }
+}
