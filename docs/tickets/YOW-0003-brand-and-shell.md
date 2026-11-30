@@ -1,6 +1,7 @@
 # YOW-0003 — Brand system & app shell
 
-**Status:** Todo
+**Status:** Done
+**Completed:** 2026-11-29
 **Depends on:** YOW-0002
 **Blocks:** YOW-0004 (visual), YOW-0006
 **Size:** M
@@ -28,23 +29,42 @@ A branded design system with explicit drop-in slots for your logo, colors, and f
 
 ## Design tokens
 
+The final palette arrived on 2026-11-29:
+
+| Hex       | Role                       | Tokens used                                                         |
+| --------- | -------------------------- | ------------------------------------------------------------------- |
+| `#10263C` | Primary / brand / ink      | `--color-brand`, `--color-ink`, `--color-primary`                   |
+| `#F8F5EF` | Surface / brand foreground | `--color-surface`, `--color-background`, `--color-brand-foreground` |
+| `#E34D48` | Accent / highlight / focus | `--color-highlight`, `--color-ring`, chart-2                        |
+| `#A59A8B` | Muted neutral / borders    | chart-3, logo secondary; borders and muted text are derived shades  |
+
+Because the palette has no dark neutral, three shades are derived:
+
+- muted text `#6B665F` (taupe + navy, 5.2:1 on cream and 4.8:1 on the muted
+  footer surface)
+- border/input `#8F897F` (taupe + navy, 3.2:1 on cream)
+- soft accent `#F5E1DB` (coral at 12% over cream) for hover/selected
+  surfaces; the raw coral stays available as `--color-highlight`.
+
 Define in `src/app/globals.css` under `@theme` (oklch per shadcn convention):
 
-| Token                           | Purpose                                 |
-| ------------------------------- | --------------------------------------- |
-| `--color-brand`                 | Primary brand color (from your palette) |
-| `--color-brand-foreground`      | Text on brand                           |
-| `--color-accent`                | Secondary/highlight                     |
-| `--color-ink`                   | Primary text (near-black)               |
-| `--color-muted`                 | Secondary text                          |
-| `--color-surface`               | Page/section background                 |
-| `--color-border`                | Hairlines and input borders             |
-| `--radius-*`                    | 4/8/12px steps                          |
-| `--shadow-card`                 | Subtle card elevation                   |
-| `--font-sans`, `--font-display` | Body + headings                         |
-| `--container-page`              | Max width (e.g. 1280px)                 |
+| Token                           | Purpose                             |
+| ------------------------------- | ----------------------------------- |
+| `--color-brand`                 | Primary brand color (`#10263C`)     |
+| `--color-brand-foreground`      | Text on brand (`#F8F5EF`)           |
+| `--color-highlight`             | Raw coral accent (`#E34D48`)        |
+| `--color-accent`                | Soft coral hover/selected surface   |
+| `--color-ink`                   | Primary text (`#10263C`)            |
+| `--color-muted`                 | Muted section background            |
+| `--color-muted-foreground`      | Secondary text (derived warm gray)  |
+| `--color-surface`               | Page/section background (`#F8F5EF`) |
+| `--color-border`                | Hairlines and input borders         |
+| `--radius-*`                    | 4/8/12px steps                      |
+| `--shadow-card`                 | Subtle card elevation               |
+| `--font-sans`, `--font-display` | Body + headings                     |
+| `--container-page`              | Max width (e.g. 1280px)             |
 
-Placeholder values are allowed until your palette arrives, but every color must be referenced by token — no raw hex in components.
+Every color must be referenced by token — no raw hex in components.
 
 ## Fonts
 
@@ -111,15 +131,15 @@ Avoid these for Vietnamese text — verified to have **no Vietnamese subset**: D
 
 ## Acceptance criteria
 
-- [ ] Header renders on every page with logo visually centered at 375/768/1280.
-- [ ] Buy/Rent links navigate and reflect the active route; they do not open hover menus.
-- [ ] Language switch changes the locale prefix and keeps the current path (verified on `/vi/buy?beds=2`).
-- [ ] Contact link goes to `/[locale]/contact`.
-- [ ] Mobile menu opens/closes via keyboard, traps focus, and closes after navigation.
-- [ ] Footer links and language switcher work; layout stacks cleanly on mobile.
-- [ ] No raw hex colors or ad-hoc font families in components; all use tokens.
-- [ ] Vietnamese diacritics render correctly in both heading and body stacks; the string `Đà Nẵng — căn hộ view biển, giá 4,2 tỷ` has no fallback glyphs.
-- [ ] Axe/Lighthouse a11y: no serious issues attributable to the shell.
+- [x] Header renders on every page with logo visually centered at 375/768/1280.
+- [x] Buy/Rent links navigate and reflect the active route; they do not open hover menus.
+- [x] Language switch changes the locale prefix and keeps the current path (verified on `/vi/buy?beds=2`).
+- [x] Contact link goes to `/[locale]/contact`.
+- [x] Mobile menu opens/closes via keyboard, traps focus, and closes after navigation.
+- [x] Footer links and language switcher work; layout stacks cleanly on mobile.
+- [x] No raw hex colors or ad-hoc font families in components; all use tokens.
+- [x] Vietnamese diacritics render correctly in both heading and body stacks; the string `Đà Nẵng — căn hộ view biển, giá 4,2 tỷ` has no fallback glyphs.
+- [x] Axe/Lighthouse a11y: no serious issues attributable to the shell.
 
 ## Verify
 
@@ -132,3 +152,49 @@ npm test
 
 - Header is light-only; do not add a dark variant.
 - Keep the header height in a CSS variable (`--header-h`) because the sticky filter bar and map heights depend on it.
+
+## Deviations
+
+- The next/font instances expose `--font-inter` and `--font-playfair`; the
+  `@theme inline` block maps them to the public `--font-sans` and
+  `--font-display` tokens. Using the public names on the font instance too
+  would make the theme mapping self-referential. Both instances still declare
+  explicit `fallback` arrays.
+- `--color-muted` remains shadcn's muted surface because components already use
+  `bg-muted`; secondary text uses the existing `--color-muted-foreground`
+  token. The rest of the palette uses `--color-brand`,
+  `--color-brand-foreground`, `--color-highlight`, `--color-ink`,
+  `--color-surface` and `--color-border` tokens.
+- The coral is exposed twice on purpose. `--color-highlight` is the raw
+  `#E34D48` used for active underlines, focus rings and future CTAs.
+  `--color-accent` is a soft 12% coral-on-cream surface for shadcn hover and
+  selected states because solid coral with small text only reaches 3.6:1.
+  Small text on the soft surface uses navy (`--color-accent-foreground`).
+- The logo slot is wired to real placeholder SVGs
+  (`public/brand/logo.svg`, `public/brand/logo-footer.svg`, 220×44) rather than
+  rendering a text wordmark in React, so replacing the files is the complete
+  drop-in step. `public/brand/README.md` documents the files and favicon set.
+- `--header-h` is applied to the `<header>` with `box-sizing: border-box`, so
+  the measured shell height is exactly 64px mobile / 72px desktop including its
+  bottom border. The inner grid fills that height.
+- The copyright year uses a `"use cache"` + `cacheLife("max")` helper because
+  Next 16 Cache Components rejects `new Date()` during prerender. The year
+  refreshes on the next deploy rather than every request.
+- Legal links point at `/privacy` and `/terms`; those pages land in YOW-0013.
+  Buy, rent and contact pages land in YOW-0007/YOW-0012. Until then those
+  routes resolve to the localized 404, where the shell still hydrates.
+- The locale switcher calls `getLocaleSwitchHref` with the raw Next router.
+  next-intl's router would prefix an already-prefixed href and double the
+  locale. The helper preserves the path and query, and `scroll: false` keeps
+  the current scroll position.
+- The language `Select` suppresses `onCloseAutoFocus` so focus does not return
+  to the outgoing header trigger while Next hides that header. This avoids the
+  browser's "aria-hidden on an element with retained focus" console warning
+  during a locale change.
+- Added the class-scoped `@custom-variant dark` so `dark:` utilities only apply
+  under a `.dark` ancestor we never set. Without it, Tailwind's default
+  media-query variant let the operating system's dark scheme pull shadcn's dark
+  styles (for example the language trigger background) into the light-only
+  shell.
+- The localized 404 still arrives as Next's error shell before hydrating, as
+  recorded in YOW-0002. Server-rendered 404 content remains a YOW-0013 item.

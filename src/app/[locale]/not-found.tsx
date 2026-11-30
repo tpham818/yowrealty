@@ -6,11 +6,11 @@ export default function NotFoundPage() {
   const t = useTranslations("seo");
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
       <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
         404
       </p>
-      <h1 className="text-3xl font-semibold tracking-tight">
+      <h1 className="font-display text-3xl font-semibold text-ink">
         {t("notFoundTitle")}
       </h1>
       <p className="max-w-md text-muted-foreground">
@@ -22,6 +22,6 @@ export default function NotFoundPage() {
       >
         {t("notFoundBackHome")}
       </Link>
-    </main>
+    </div>
   );
 }

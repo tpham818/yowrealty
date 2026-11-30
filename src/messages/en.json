@@ -2,7 +2,20 @@
   "nav": {
     "buy": "Buy",
     "rent": "Rent",
-    "contact": "Contact"
+    "contact": "Contact",
+    "skipToContent": "Skip to main content",
+    "primary": "Primary navigation",
+    "menu": "Menu",
+    "menuDescription": "Primary navigation and language options.",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "languageSwitcherLabel": "Choose language",
+    "brandAlt": "YOW Realty",
+    "languages": {
+      "vi": "Tiếng Việt",
+      "en": "English"
+    }
   },
   "home": {
     "eyebrow": "YOW Realty",
@@ -12,7 +25,25 @@
   "filters": {},
   "listing": {},
   "contact": {},
-  "footer": {},
+  "footer": {
+    "tagline": "Buy and rent houses, apartments and villas in Da Nang.",
+    "explore": "Explore",
+    "legal": "Legal",
+    "contact": "Contact",
+    "privacy": "Privacy",
+    "terms": "Terms of use",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "addressLabel": "Address",
+    "hoursLabel": "Hours",
+    "phone": "+84 236 000 0000",
+    "email": "hello@yowrealty.vn",
+    "address": "Da Nang, Vietnam",
+    "hours": "Mon–Sat, 08:00–18:00",
+    "copyright": "© {year} YOW Realty",
+    "license": "Real estate brokerage license: pending.",
+    "priceNote": "Prices in USD are approximate."
+  },
   "validation": {},
   "seo": {
     "siteName": "YOW Realty",

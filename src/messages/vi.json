@@ -2,7 +2,20 @@
   "nav": {
     "buy": "Mua",
     "rent": "Thuê",
-    "contact": "Liên hệ"
+    "contact": "Liên hệ",
+    "skipToContent": "Chuyển đến nội dung chính",
+    "primary": "Điều hướng chính",
+    "menu": "Menu",
+    "menuDescription": "Điều hướng chính và tùy chọn ngôn ngữ.",
+    "openMenu": "Mở menu",
+    "closeMenu": "Đóng menu",
+    "language": "Ngôn ngữ",
+    "languageSwitcherLabel": "Chọn ngôn ngữ",
+    "brandAlt": "YOW Realty",
+    "languages": {
+      "vi": "Tiếng Việt",
+      "en": "English"
+    }
   },
   "home": {
     "eyebrow": "YOW Realty",
@@ -12,7 +25,25 @@
   "filters": {},
   "listing": {},
   "contact": {},
-  "footer": {},
+  "footer": {
+    "tagline": "Mua bán và cho thuê nhà ở, căn hộ, biệt thự tại Đà Nẵng.",
+    "explore": "Khám phá",
+    "legal": "Pháp lý",
+    "contact": "Liên hệ",
+    "privacy": "Quyền riêng tư",
+    "terms": "Điều khoản sử dụng",
+    "phoneLabel": "Điện thoại",
+    "emailLabel": "Email",
+    "addressLabel": "Địa chỉ",
+    "hoursLabel": "Giờ làm việc",
+    "phone": "+84 236 000 0000",
+    "email": "hello@yowrealty.vn",
+    "address": "Đà Nẵng, Việt Nam",
+    "hours": "Thứ 2 – Thứ 7, 08:00–18:00",
+    "copyright": "© {year} YOW Realty",
+    "license": "Giấy phép môi giới bất động sản: đang cập nhật.",
+    "priceNote": "Giá quy đổi sang USD chỉ mang tính tham khảo."
+  },
   "validation": {},
   "seo": {
     "siteName": "YOW Realty",
