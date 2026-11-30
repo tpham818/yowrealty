@@ -7,7 +7,7 @@
 
 ## Goal
 
-A shareable search page at `/buy` and `/rent` that is **statically generated and cached at the edge**, filters entirely in the browser, and lays out map + results in a 60/40 split.
+A shareable search page at `/buy` and `/rent` that is **statically generated and cached at the edge**, filters entirely in the browser, and lays out map + results in a 50/50 split.
 
 ## Why static-first
 
@@ -28,7 +28,7 @@ Zillow-style filtering with `searchParams` makes every filter click a serverless
 - Build-time data load for the route's `kind`; full listing dataset passed to the client.
 - Client-side filter parsing, filtering, sorting, count, and empty state.
 - URL as the single source of truth via `nuqs` (shallow, no server navigation).
-- Desktop 60/40 map + independent-scroll results; mobile results + map sheet.
+- Desktop 50/50 map + independent-scroll results; mobile results + map sheet.
 - Static metadata and canonicals.
 
 **Out**
@@ -94,7 +94,7 @@ Desktop (`lg+`):
 
 ```
 ┌───────────────────────────┬──────────────────────────┐
-│ Map (60%)                 │ Results (40%)            │
+│ Map (50%)                 │ Results (50%)            │
 │ sticky, h = 100dvh -      │ own scroll container,    │
 │ header - filterbar        │ same height              │
 └───────────────────────────┴──────────────────────────┘
@@ -102,6 +102,7 @@ Desktop (`lg+`):
 
 - Heights derive from `--header-h` + `--filterbar-h`.
 - The page itself does not scroll on desktop; only the results column does.
+- Results density: two cards per row at `xl+` (`1280px`), one card per row from `lg` to `xl`, two cards per row from `sm` to `lg` without the map, and one card per row below `sm`.
 - Search pages omit the marketing footer (Zillow-like); document the choice.
 - Mobile (`<lg`): normal document scroll, full-width list, floating `Bản đồ` / `Map` button opening a Sheet (YOW-0010).
 

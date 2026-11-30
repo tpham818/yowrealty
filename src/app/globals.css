@@ -153,10 +153,27 @@
   }
 }
 
-/* MapLibre's popup ships with its own padding; the mini-card supplies its
-   own spacing, so trim the default shell without replacing the control. */
+/* MapLibre's popup ships with its own padding; the carousel and details are
+   flush with the shell edges, so remove it and round the whole popup. The map
+   supplies the width and a max height so the popup always stays inside the
+   map, shrinking the photo when the map is short. */
+.listing-map-popup {
+  max-height: var(--listing-popup-max-height, calc(50% - 32px));
+}
+
 .listing-map-popup .maplibregl-popup-content {
-  padding: 0.25rem;
-  border-radius: var(--radius-lg);
+  width: var(--listing-popup-width, min(360px, calc(100vw - 2rem)));
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: var(--radius-xl);
   overflow: hidden;
+}
+
+.listing-map-popup .maplibregl-popup-content > div {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
 }

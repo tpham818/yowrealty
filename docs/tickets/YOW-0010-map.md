@@ -145,9 +145,9 @@ export function buildMapStyle(url: string, locale: "vi" | "en") {
 
 Selection lives in the results page client boundary (`selectedListingId`), not the URL.
 
-- List card hover/click → highlight marker and `easeTo` it into view (300ms, no zoom jump).
-- Marker click → open a `Popup` with `ListingCard variant="compact"` and a details link; highlight + `scrollIntoView({ block: 'nearest' })` the matching list card.
-- Closing the popup clears selection.
+- List card hover → highlight marker; selecting a card/marker highlights it without moving the camera. The popup clamps itself inside the map and stays attached to the marker.
+- Marker click → open a Zillow-style `Popup` with a photo carousel above the price, specs and address; highlight + `scrollIntoView({ block: 'nearest' })` the matching list card. The popup has no close button and no separate details link; its details block links to the listing.
+- Closing the popup (map click or `Esc`) clears selection.
 - Pointer leave clears hover after a short delay; keyboard focus drives the same state.
 - Respect `prefers-reduced-motion` (no animated pan/scroll).
 

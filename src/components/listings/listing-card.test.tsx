@@ -78,11 +78,17 @@ describe("ListingCard", () => {
     expect(screen.getByText("45–100 m²")).toBeInTheDocument();
   });
 
-  it("shows the units-available line and the From price prefix for a building", () => {
+  it("shows the units-available badge and the From price prefix for a building", () => {
     renderCard(findBySlug("son-tra-azura-da-nang-03"), "vi");
 
     expect(screen.getByText("12 căn còn trống")).toBeInTheDocument();
     expect(screen.getByText("Từ 2,1 tỷ")).toBeInTheDocument();
+  });
+
+  it("does not show the sale/rent mode badge", () => {
+    renderCard(findBySlug("son-tra-villa-my-khe-01"), "vi");
+
+    expect(screen.queryByText("Đang bán")).not.toBeInTheDocument();
   });
 
   it("renders single values for a single listing and no From prefix", () => {
@@ -108,7 +114,13 @@ describe("ListingCard", () => {
 
     expect(screen.getByText("2,368 sqft")).toBeInTheDocument();
     expect(screen.getByText("$712K")).toBeInTheDocument();
-    expect(screen.getByText("For sale")).toBeInTheDocument();
+  });
+
+  it("uses the abbreviated price in the list variant", () => {
+    renderCard(findBySlug("son-tra-villa-my-khe-01"), "vi", "list");
+
+    expect(screen.getByText("18,5 tỷ")).toBeInTheDocument();
+    expect(screen.queryByText(/18\.500\.000\.000/)).not.toBeInTheDocument();
   });
 
   it("appends the localised monthly suffix to rent prices", () => {

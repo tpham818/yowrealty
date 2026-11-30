@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { getDistrict } from "@/lib/data/districts";
 import { ALL_LISTINGS } from "@/lib/data/listings";
 import type { Listing } from "@/types/listing";
 
@@ -14,6 +15,12 @@ import { ListingMap, type ListingMapProps } from "./listing-map";
 
 vi.mock("./protocol", () => ({
   ensurePmtilesProtocol: vi.fn(),
+}));
+
+const mapSpies = vi.hoisted(() => ({
+  fitBounds: vi.fn(),
+  flyTo: vi.fn(),
+  easeTo: vi.fn(),
 }));
 
 vi.mock("@/i18n/navigation", async () => {
@@ -48,6 +55,7 @@ vi.mock("react-map-gl/maplibre", async () => {
     onLoad?: () => void;
     onError?: (event: { error?: Error; sourceId?: string }) => void;
     onClose?: () => void;
+    closeButton?: boolean;
   };
 
   const MockMap = React.forwardRef<unknown, MockProps>(function MockMap(
@@ -55,10 +63,13 @@ vi.mock("react-map-gl/maplibre", async () => {
     ref,
   ) {
     React.useImperativeHandle(ref, () => ({
-      fitBounds: () => {},
-      flyTo: () => {},
-      easeTo: () => {},
-      getMap: () => ({ setStyle: () => {} }),
+      fitBounds: mapSpies.fitBounds,
+      flyTo: mapSpies.flyTo,
+      easeTo: mapSpies.easeTo,
+      getMap: () => ({
+        setStyle: () => {},
+        getContainer: () => ({ clientHeight: 600 }),
+      }),
     }));
 
     React.useEffect(() => {
@@ -84,16 +95,18 @@ vi.mock("react-map-gl/maplibre", async () => {
     return React.createElement("div", { "data-testid": "marker" }, children);
   }
 
-  function MockPopup({ children, onClose }: MockProps) {
+  function MockPopup({ children, onClose, closeButton = true }: MockProps) {
     return React.createElement(
       "div",
       { role: "dialog" },
       children,
-      React.createElement(
-        "button",
-        { type: "button", onClick: onClose },
-        "close popup",
-      ),
+      closeButton
+        ? React.createElement(
+            "button",
+            { type: "button", onClick: onClose },
+            "close popup",
+          )
+        : null,
     );
   }
 
@@ -156,6 +169,7 @@ function renderMap(
 
 afterEach(() => {
   delete (globalThis as { __MAP_ERROR__?: boolean }).__MAP_ERROR__;
+  vi.clearAllMocks();
   vi.restoreAllMocks();
 });
 
@@ -179,16 +193,81 @@ describe("ListingMap", () => {
     expect(onSelect).toHaveBeenCalledWith(listing.id);
   });
 
-  it("opens a compact popup with a details link for the selected listing", () => {
+  it("does not move the map when a listing is selected", async () => {
     const listing = findBySlug("son-tra-villa-my-khe-01");
 
     renderMap([listing], { selectedListingId: listing.id });
 
-    expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Xem chi tiết" })).toHaveAttribute(
+    // Let the map become ready and run fit-bounds; selection must not pan.
+    await waitFor(() => {
+      expect(mapSpies.flyTo).toHaveBeenCalled();
+    });
+
+    expect(mapSpies.easeTo).not.toHaveBeenCalled();
+  });
+
+  it("never pans the map when a marker is hovered", async () => {
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderMap([listing], { hoveredListingId: listing.id });
+
+    // Let the map become ready and run fit-bounds; hover must not easeTo.
+    await waitFor(() => {
+      expect(mapSpies.flyTo).toHaveBeenCalled();
+    });
+
+    expect(mapSpies.easeTo).not.toHaveBeenCalled();
+  });
+
+  it("opens a listing popup with a carousel, address and no extra chrome", async () => {
+    const user = userEvent.setup();
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderMap([listing], { selectedListingId: listing.id });
+
+    const popup = screen.getByRole("dialog");
+    const district = getDistrict(listing.address.district)?.name.vi;
+    const address = [
+      listing.address.street.vi,
+      listing.address.ward.vi,
+      district,
+      "Đà Nẵng",
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+    expect(within(popup).queryByText("Xem chi tiết")).not.toBeInTheDocument();
+    expect(within(popup).queryByText(listing.title.vi)).not.toBeInTheDocument();
+    expect(within(popup).queryByText("Đang bán")).not.toBeInTheDocument();
+    expect(
+      within(popup).queryByRole("button", { name: "close popup" }),
+    ).not.toBeInTheDocument();
+    expect(within(popup).getByRole("link")).toHaveAttribute(
       "href",
       `/vi/homes/${listing.slug}`,
     );
+    expect(within(popup).getByText(address)).toBeInTheDocument();
+    expect(within(popup).getByText("18,5 tỷ")).toBeInTheDocument();
+    expect(
+      within(popup).queryByText(/18\.500\.000\.000/),
+    ).not.toBeInTheDocument();
+
+    const firstAlt = listing.images[0]?.alt.vi;
+    const secondAlt = listing.images[1]?.alt.vi ?? firstAlt;
+
+    expect(within(popup).getByAltText(firstAlt ?? "")).toBeInTheDocument();
+    expect(
+      within(popup).getByRole("button", { name: "Xem ảnh 1" }),
+    ).toHaveAttribute("aria-current", "true");
+
+    await user.click(
+      within(popup).getByRole("button", { name: "Ảnh tiếp theo" }),
+    );
+
+    expect(within(popup).getByAltText(secondAlt ?? "")).toBeInTheDocument();
+    expect(
+      within(popup).getByRole("button", { name: "Xem ảnh 2" }),
+    ).toHaveAttribute("aria-current", "true");
   });
 
   it("shows the fallback panel when the archive cannot load", async () => {

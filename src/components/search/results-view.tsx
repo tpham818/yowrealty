@@ -51,13 +51,13 @@ export function ResultsView({
 
   return (
     <div className="flex flex-col lg:h-[calc(100dvh-var(--header-h)-var(--filterbar-h))] lg:flex-row lg:overflow-hidden">
-      <div className="hidden lg:block lg:h-full lg:w-3/5 lg:border-r lg:border-border">
+      <div className="hidden lg:block lg:h-full lg:w-1/2 lg:border-r lg:border-border">
         {map ?? <MapSkeleton />}
       </div>
 
       <section
         aria-labelledby="results-heading"
-        className="flex min-w-0 flex-col bg-background lg:h-full lg:w-2/5 lg:overflow-hidden"
+        className="flex min-w-0 flex-col bg-background lg:h-full lg:w-1/2 lg:overflow-hidden"
       >
         <header className="border-b border-border bg-card px-4 py-3 sm:px-6">
           <h1
@@ -80,11 +80,12 @@ export function ResultsView({
 
         <div className="flex-1 pb-24 lg:overflow-y-auto lg:pb-0">
           {results.length > 0 ? (
-            <ul className="flex flex-col gap-3 p-3 sm:p-4">
+            <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-1 xl:grid-cols-2">
               {results.map((listing, index) => (
                 <li
                   key={listing.id}
                   data-listing-id={listing.id}
+                  className="min-w-0"
                   onPointerEnter={
                     onListingHover
                       ? () => onListingHover(listing.id)

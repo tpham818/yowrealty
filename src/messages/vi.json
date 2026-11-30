@@ -181,7 +181,6 @@
       "fallbackDescription": "Dữ liệu bản đồ hiện không khả dụng. Danh sách bên cạnh vẫn hoạt động bình thường.",
       "fallbackCount": "{count} bất động sản",
       "retry": "Thử lại",
-      "popupDetails": "Xem chi tiết",
       "markerLabel": "{title} — {price} ({mode})"
     }
   },
@@ -199,7 +198,10 @@
     },
     "unitsAvailable": "{count, plural, other {# căn còn trống}}",
     "imageCount": "{current}/{total}",
-    "imageCountLabel": "Ảnh {current} trên {total}"
+    "imageCountLabel": "Ảnh {current} trên {total}",
+    "previousPhoto": "Ảnh trước",
+    "nextPhoto": "Ảnh tiếp theo",
+    "showPhoto": "Xem ảnh {number}"
   },
   "contact": {},
   "footer": {

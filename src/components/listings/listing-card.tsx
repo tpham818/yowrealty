@@ -1,16 +1,10 @@
 import { useTranslations } from "next-intl";
 
 import { RemoteImage } from "@/components/media/remote-image";
-import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getDistrict } from "@/lib/data/districts";
-import {
-  formatPrice,
-  formatPriceShort,
-  formatRent,
-  formatRentShort,
-} from "@/lib/format/money";
+import { formatPriceShort, formatRentShort } from "@/lib/format/money";
 import { isNewListing } from "@/lib/listings/new";
 import { getListingSummary } from "@/lib/listings/summary";
 import { cn } from "@/lib/utils";
@@ -37,25 +31,25 @@ export interface ListingCardProps {
 
 const VARIANT_CLASSES: Record<ListingCardVariant, string> = {
   grid: "flex flex-col",
-  list: "flex flex-col md:grid md:grid-cols-[40%_1fr]",
+  list: "flex flex-col lg:grid lg:grid-cols-[40%_1fr] xl:flex xl:flex-col",
   compact: "flex items-center gap-3 p-2",
 };
 
 const IMAGE_CLASSES: Record<ListingCardVariant, string> = {
   grid: "aspect-[4/3] w-full",
-  list: "aspect-[4/3] w-full md:aspect-auto md:h-full md:min-h-[180px]",
+  list: "aspect-[16/9] w-full lg:aspect-auto lg:h-full lg:min-h-[180px] xl:aspect-[16/9] xl:h-auto xl:min-h-0",
   compact: "size-22 shrink-0 rounded-md",
 };
 
 const IMAGE_SIZES: Record<ListingCardVariant, string> = {
   grid: "(min-width: 1280px) 25vw, (min-width: 768px) 50vw, 100vw",
-  list: "(min-width: 1024px) 16vw, (min-width: 768px) 40vw, 100vw",
+  list: "(min-width: 1280px) 25vw, (min-width: 1024px) 20vw, (min-width: 640px) 50vw, 100vw",
   compact: "88px",
 };
 
 const CONTENT_CLASSES: Record<ListingCardVariant, string> = {
   grid: "gap-2 p-4 md:p-5",
-  list: "gap-2 p-4 md:p-5",
+  list: "gap-1.5 p-3",
   compact: "gap-1",
 };
 
@@ -89,12 +83,7 @@ export function ListingCard({
   const shortPrice = isRent
     ? formatRentShort(summary.minPriceVnd, locale)
     : formatPriceShort(summary.minPriceVnd, locale);
-  const fullPrice = isRent
-    ? formatRent(summary.minPriceVnd, locale)
-    : formatPrice(summary.minPriceVnd, locale);
   const pricePrefix = isBuilding ? `${t("priceFrom")} ` : "";
-
-  const modeLabel = listing.kind === "sale" ? t("mode.sale") : t("mode.rent");
 
   return (
     <Link
@@ -127,11 +116,19 @@ export function ListingCard({
           />
         ) : null}
 
-        {isNew ? (
-          <span className="absolute top-2 left-2 rounded-full bg-highlight px-2 py-0.5 text-[11px] font-semibold text-highlight-foreground shadow-sm">
-            {t("newBadge")}
-          </span>
-        ) : null}
+        <div className="absolute top-2 left-2 flex flex-wrap items-start gap-1">
+          {isNew ? (
+            <span className="rounded-full bg-highlight px-2 py-0.5 text-[11px] font-semibold text-highlight-foreground shadow-sm">
+              {t("newBadge")}
+            </span>
+          ) : null}
+
+          {summary.unitsAvailable !== undefined ? (
+            <span className="rounded-full bg-card/95 px-2 py-0.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur-sm">
+              {t("unitsAvailable", { count: summary.unitsAvailable })}
+            </span>
+          ) : null}
+        </div>
 
         {imageCount > 1 ? (
           <span
@@ -149,47 +146,24 @@ export function ListingCard({
       <div
         className={cn("flex min-w-0 flex-1 flex-col", CONTENT_CLASSES[variant])}
       >
-        <div className="flex items-start justify-between gap-2">
-          <p
-            className={cn(
-              "font-semibold tracking-tight text-ink tabular-nums",
-              variant === "compact" ? "text-sm" : "text-lg",
-            )}
-          >
-            {variant === "list" && !isBuilding ? (
-              <>
-                <span className="lg:hidden">{shortPrice}</span>
-                <span className="hidden lg:inline">{fullPrice}</span>
-              </>
-            ) : (
-              <>
-                {pricePrefix}
-                {shortPrice}
-              </>
-            )}
-          </p>
-
-          {variant !== "compact" ? (
-            <Badge
-              variant="secondary"
-              className={cn(
-                "shrink-0 border-transparent px-2 py-0.5 text-[11px] font-semibold",
-                listing.kind === "sale"
-                  ? "bg-brand text-brand-foreground"
-                  : "bg-accent text-accent-foreground",
-              )}
-            >
-              {modeLabel}
-            </Badge>
-          ) : null}
-        </div>
+        <p
+          className={cn(
+            "font-semibold tracking-tight text-ink tabular-nums",
+            variant === "compact" ? "text-sm" : "text-lg",
+          )}
+        >
+          {pricePrefix}
+          {shortPrice}
+        </p>
 
         <h3
           className={cn(
-            "line-clamp-2 font-medium text-ink",
+            "font-medium text-ink",
             variant === "compact"
-              ? "text-sm leading-snug"
-              : "min-h-[2.75rem] text-base leading-snug",
+              ? "line-clamp-2 text-sm leading-snug"
+              : variant === "list"
+                ? "line-clamp-1 text-base leading-snug"
+                : "line-clamp-2 min-h-[2.75rem] text-base leading-snug",
           )}
         >
           {listing.title[locale]}
@@ -209,12 +183,6 @@ export function ListingCard({
             showBaths={!isLand}
           />
         )}
-
-        {summary.unitsAvailable !== undefined ? (
-          <p className="w-fit rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">
-            {t("unitsAvailable", { count: summary.unitsAvailable })}
-          </p>
-        ) : null}
       </div>
     </Link>
   );

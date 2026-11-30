@@ -15,7 +15,7 @@ One reusable listing card that looks right on the home page, in the results list
 **In**
 
 - `ListingCard` with `variant="grid" | "list" | "compact"`.
-- Price, status/mode badge, "Mới" badge, title, address, spec row, image with count pill.
+- Price, "Mới" badge, units-available badge over the photo, title, address, spec row, image with count pill.
 - Building variant with ranges + units available.
 - Land variant without beds/baths.
 - `ListingCardSkeleton`.
@@ -32,22 +32,23 @@ One reusable listing card that looks right on the home page, in the results list
 
 ```
 ┌─────────────────────────────┐
-│ image (4:3)      [1/5] [Mới]│
+│ image (16:9)     [1/5] [Mới]│
 ├─────────────────────────────┤
-│ 4,2 tỷ            Đang bán  │
+│ 4,2 tỷ                      │
 │ Villa 4PN mặt biển Mỹ Khê   │
 │ Ngũ Hành Sơn, Đà Nẵng       │
 │ 4 PN · 3 PT · 220 m²        │
 └─────────────────────────────┘
 ```
 
-- **Price** uses `formatPriceShort` (or full price in `list` variant at `lg+`). Rent appends `/tháng`.
-- **Mode badge**: `Đang bán` / `Cho thuê` (`For sale` / `For rent`). `Mới` when `listedAt` is within 14 days.
-- **Title**: 2-line clamp; address: district + city, 1 line, muted.
+- **Price** uses `formatPriceShort` everywhere, abbreviating VND as `triệu` / `tỷ`. Rent appends `/tháng`.
+- **Responsive layout** (`list` variant): vertical below `lg` with a 16:9 photo, a 40/60 image/content row from `lg` to `xl`, then vertical again above `xl` so two cards fit per row in the results panel.
+- **Mode badge**: omitted — the results route already fixes the sale/rent context. `Mới` and `N căn còn trống` / `N units available` render as overlays on the photo's top-left.
+- **Title**: 1-line clamp in the `list` variant so card heights stay compact and equal; 2-line clamp in `grid`. Address: district + city, 1 line, muted.
 - **Spec row**:
   - Single home: `4 PN · 3 PT · 220 m²` (EN: `4 bd · 3 ba · 2,368 sqft`).
   - Land: `1.200 m²` only (no bed/bath icons).
-  - Building: `1–3 PN · 1–2 PT · 45–118 m²` + `12 căn còn trống` (`12 units available`) as a separate muted pill/line. Use an en dash, not a hyphen.
+  - Building: `1–3 PN · 1–2 PT · 45–118 m²`; the `12 căn còn trống` (`12 units available`) count is a photo badge, not a content line, so every card keeps the same height. Use an en dash, not a hyphen.
 - Building price shows `Từ 2,8 tỷ` (`From $107K`) because units vary.
 - Image count pill `1/5` bottom-right; if only one image, hide it.
 - No heart icon, no "Save" affordance.
@@ -56,7 +57,7 @@ One reusable listing card that looks right on the home page, in the results list
 ## Variants
 
 - `grid`: vertical, used on the home page and results grid. `rounded-xl`, `border`, `shadow-card` on hover, `overflow-hidden`.
-- `list`: horizontal at `md+` (image 40%, content 60%); stacks like `grid` below `md`. Used in the results panel.
+- `list`: vertical with a 16:9 photo below `lg` and above `xl`; horizontal at `lg`–`xl` (image 40%, content 60%). Used in the results panel.
 - `compact`: small popup card for the map; image 88×88, price + title + specs, no address.
 
 ## Images
@@ -82,7 +83,7 @@ One reusable listing card that looks right on the home page, in the results list
 
 - [x] Card renders correctly at 375/768/1280 in both locales.
 - [x] Building ranges and units-available text are correct and use an en dash.
-- [x] Long titles clamp to 2 lines without pushing specs out of alignment.
+- [x] Long titles clamp to 2 lines in grid and 1 line in the results list.
 - [x] No layout shift as images load.
 - [x] Card is keyboard-focusable and activates with Enter.
 - [x] Skeleton matches final card height within a few pixels.
@@ -116,9 +117,8 @@ npm run dev   # temporarily render one single, one building, one land listing
   synchronous clock reads during prerender, and the fixtures themselves are
   anchored to that date. `ListingCard` accepts an optional `now` prop for tests
   and for a future live data source.
-- In the `list` variant, only single listings switch to the full price at
-  `lg+`; buildings keep the short `Từ …` entry price because their units have
+- All card variants use the abbreviated price, including the `list` variant;
+  buildings keep the short `Từ …` entry price because their units have
   different prices.
-- The compact variant omits the address and mode badge to stay useful at the
-  88×88 popup size. It keeps the image count and "Mới" overlays, title, price
-  and specs.
+- The compact variant omits the address to stay useful at the 88×88 popup
+  size. It keeps the image count and "Mới" overlays, title, price and specs.

@@ -181,7 +181,6 @@
       "fallbackDescription": "Map tiles could not be loaded. The list still works normally.",
       "fallbackCount": "{count, plural, one {# home} other {# homes}}",
       "retry": "Retry",
-      "popupDetails": "View details",
       "markerLabel": "{title} — {price} ({mode})"
     }
   },
@@ -199,7 +198,10 @@
     },
     "unitsAvailable": "{count, plural, one {# unit available} other {# units available}}",
     "imageCount": "{current}/{total}",
-    "imageCountLabel": "Photo {current} of {total}"
+    "imageCountLabel": "Photo {current} of {total}",
+    "previousPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
+    "showPhoto": "Show photo {number}"
   },
   "contact": {},
   "footer": {

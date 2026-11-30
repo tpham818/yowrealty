@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { LoaderCircleIcon } from "lucide-react";
 import Map, {
   AttributionControl,
@@ -12,14 +19,13 @@ import Map, {
 } from "react-map-gl/maplibre";
 import { useTranslations } from "next-intl";
 
-import { ListingCard } from "@/components/listings/listing-card";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import { cn } from "@/lib/utils";
 import type { Listing } from "@/types/listing";
 
 import { getMapBounds } from "./bounds";
+import { ListingPopup } from "./listing-popup";
 import { MapFallback } from "./map-fallback";
 import { PriceMarker } from "./price-marker";
 import { ensurePmtilesProtocol } from "./protocol";
@@ -34,6 +40,30 @@ const INITIAL_VIEW_STATE = {
 const MAX_BOUNDS: [number, number, number, number] = [
   107.9, 15.85, 108.45, 16.25,
 ];
+
+const MARKER_HEIGHT = 32;
+
+// MapLibre positions the popup relative to the listing coordinate, which is
+// also the bottom of the marker bubble. Trim the vertical gap so the tip meets
+// the bubble: no offset below it, and the marker height above it.
+const POPUP_OFFSET = {
+  center: [0, 0] as [number, number],
+  top: [0, 0] as [number, number],
+  "top-left": [0, 0] as [number, number],
+  "top-right": [0, 0] as [number, number],
+  bottom: [0, -MARKER_HEIGHT] as [number, number],
+  "bottom-left": [0, -MARKER_HEIGHT] as [number, number],
+  "bottom-right": [0, -MARKER_HEIGHT] as [number, number],
+  left: [MARKER_HEIGHT, -MARKER_HEIGHT / 2] as [number, number],
+  right: [-MARKER_HEIGHT, -MARKER_HEIGHT / 2] as [number, number],
+};
+
+interface PopupPlacement {
+  width: number;
+  maxHeight: number;
+  anchor: "top" | "bottom";
+  offset: [number, number];
+}
 
 type MapStatus = "loading" | "ready" | "error";
 
@@ -92,8 +122,10 @@ export function ListingMap({
   const styleLocaleRef = useRef(locale);
   const [status, setStatus] = useState<MapStatus>("loading");
   const [mapKey, setMapKey] = useState(0);
+  const [mapInstance, setMapInstance] = useState<ReturnType<
+    MapRef["getMap"]
+  > | null>(null);
   const fittedKey = useRef<string | null>(null);
-  const focusedId = useRef<string | null>(null);
   const errorLogged = useRef(false);
 
   ensurePmtilesProtocol();
@@ -123,6 +155,7 @@ export function ListingMap({
   // fallback is showing, a late load must not replace it.
   const handleLoad = useCallback(() => {
     setStatus((current) => (current === "error" ? current : "ready"));
+    setMapInstance(mapRef.current?.getMap() ?? null);
   }, []);
 
   // Rebuild the style on locale changes, preserving the camera. DOM markers
@@ -178,36 +211,6 @@ export function ListingMap({
     });
   }, [listings, reducedMotion, resultKey, status]);
 
-  // Bring a hovered/selected listing into view without changing zoom.
-  useEffect(() => {
-    const id = selectedListingId ?? hoveredListingId;
-
-    if (status !== "ready") {
-      return;
-    }
-
-    if (!id) {
-      focusedId.current = null;
-      return;
-    }
-
-    if (focusedId.current === id) {
-      return;
-    }
-
-    const listing = listings.find((candidate) => candidate.id === id);
-
-    if (!listing) {
-      return;
-    }
-
-    focusedId.current = id;
-    mapRef.current?.easeTo({
-      center: [listing.coords.lng, listing.coords.lat],
-      duration: reducedMotion ? 0 : 300,
-    });
-  }, [hoveredListingId, listings, reducedMotion, selectedListingId, status]);
-
   // Esc closes the popup without trapping focus.
   useEffect(() => {
     if (!selectedListingId) {
@@ -228,13 +231,46 @@ export function ListingMap({
   function retry() {
     errorLogged.current = false;
     fittedKey.current = null;
-    focusedId.current = null;
     // A retry may follow a locale change while the fallback was visible, so
     // rebuild the initial style for the current locale.
     styleLocaleRef.current = locale;
     setInitialStyle(buildMapStyle(getPmtilesUrl(), locale));
     setStatus("loading");
     setMapKey((key) => key + 1);
+  }
+
+  let popupPlacement: PopupPlacement | null = null;
+
+  if (selectedListing && status === "ready" && mapInstance) {
+    const container = mapInstance.getContainer();
+    const mapWidth = container.clientWidth;
+    const mapHeight = container.clientHeight;
+
+    if (mapWidth > 0 && mapHeight > 0) {
+      const point = mapInstance.project([
+        selectedListing.coords.lng,
+        selectedListing.coords.lat,
+      ]);
+      const width = Math.min(360, Math.max(200, mapWidth - 32));
+      const spaceAbove = point.y - MARKER_HEIGHT;
+      const spaceBelow = mapHeight - point.y;
+      const placeAbove = spaceAbove >= spaceBelow;
+      const available = Math.max(spaceAbove, spaceBelow) - 12;
+
+      // Clamp horizontally so a marker near either edge still gets a popup
+      // that stays inside the map.
+      const desiredLeft = point.x - width / 2;
+      const maxLeft = Math.max(16, mapWidth - width - 16);
+      const left = Math.min(Math.max(desiredLeft, 16), maxLeft);
+      const offsetX = Math.round(left - desiredLeft);
+
+      popupPlacement = {
+        width,
+        maxHeight: Math.max(120, available),
+        anchor: placeAbove ? "bottom" : "top",
+        offset: placeAbove ? [offsetX, -MARKER_HEIGHT] : [offsetX, 0],
+      };
+    }
   }
 
   return (
@@ -245,6 +281,14 @@ export function ListingMap({
         "relative h-full w-full overflow-hidden bg-muted",
         className,
       )}
+      style={
+        popupPlacement
+          ? ({
+              "--listing-popup-width": `${popupPlacement.width}px`,
+              "--listing-popup-max-height": `${popupPlacement.maxHeight}px`,
+            } as CSSProperties)
+          : undefined
+      }
     >
       {status === "error" ? (
         <MapFallback resultCount={resultCount} onRetry={retry} />
@@ -304,26 +348,20 @@ export function ListingMap({
               <Popup
                 longitude={selectedListing.coords.lng}
                 latitude={selectedListing.coords.lat}
-                anchor="bottom"
-                offset={40}
-                maxWidth="280px"
+                anchor={popupPlacement?.anchor}
+                offset={popupPlacement?.offset ?? POPUP_OFFSET}
+                maxWidth={
+                  popupPlacement ? `${popupPlacement.width}px` : "360px"
+                }
+                closeButton={false}
                 className="listing-map-popup"
                 onClose={() => onSelect(null)}
               >
-                <div className="w-[252px]">
-                  <ListingCard
-                    listing={selectedListing}
-                    locale={locale}
-                    variant="compact"
-                    className="border-0 shadow-none"
-                  />
-                  <Link
-                    href={`/homes/${selectedListing.slug}`}
-                    className="mt-1 block border-t border-border px-2 py-2 text-sm font-semibold text-brand hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    {t("popupDetails")}
-                  </Link>
-                </div>
+                <ListingPopup
+                  key={selectedListing.id}
+                  listing={selectedListing}
+                  locale={locale}
+                />
               </Popup>
             ) : null}
           </Map>

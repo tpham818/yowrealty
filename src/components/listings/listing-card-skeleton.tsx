@@ -10,19 +10,19 @@ export interface ListingCardSkeletonProps {
 
 const SHELL_CLASSES: Record<ListingCardVariant, string> = {
   grid: "flex flex-col",
-  list: "flex flex-col md:grid md:grid-cols-[40%_1fr]",
+  list: "flex flex-col lg:grid lg:grid-cols-[40%_1fr] xl:flex xl:flex-col",
   compact: "flex items-center gap-3 p-2",
 };
 
 const IMAGE_CLASSES: Record<ListingCardVariant, string> = {
   grid: "aspect-[4/3] w-full rounded-none",
-  list: "aspect-[4/3] w-full rounded-none md:aspect-auto md:h-full md:min-h-[180px]",
+  list: "aspect-[16/9] w-full rounded-none lg:aspect-auto lg:h-full lg:min-h-[180px] xl:aspect-[16/9] xl:h-auto xl:min-h-0",
   compact: "size-22 shrink-0 rounded-md",
 };
 
 const CONTENT_CLASSES: Record<ListingCardVariant, string> = {
   grid: "gap-2 p-4 md:p-5",
-  list: "gap-2 p-4 md:p-5",
+  list: "gap-1.5 p-3",
   compact: "gap-1",
 };
 
@@ -60,16 +60,18 @@ export function ListingCardSkeleton({
         <div
           className={cn(
             "space-y-2",
-            variant === "compact" ? "min-h-0" : "min-h-[2.75rem]",
+            variant === "grid" ? "min-h-[2.75rem]" : "min-h-0",
           )}
         >
           <Skeleton className="h-4 w-full motion-reduce:animate-none" />
-          <Skeleton
-            className={cn(
-              "h-4 motion-reduce:animate-none",
-              variant === "compact" ? "w-1/2" : "w-2/3",
-            )}
-          />
+          {variant !== "list" ? (
+            <Skeleton
+              className={cn(
+                "h-4 motion-reduce:animate-none",
+                variant === "compact" ? "w-1/2" : "w-2/3",
+              )}
+            />
+          ) : null}
         </div>
 
         {variant !== "compact" ? (
