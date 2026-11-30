@@ -43,6 +43,11 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         <span className="text-sm font-medium">{locale.toUpperCase()}</span>
       </SelectTrigger>
       <SelectContent
+        // Radix's default item-aligned mode anchors the menu to a SelectValue
+        // node inside the trigger. This trigger renders a flag and code instead,
+        // so without one the portalled menu lands at the viewport's top-left.
+        // Popper mode anchors the menu to the trigger and honours `align`.
+        position="popper"
         align="end"
         // Navigating replaces the whole shell. Returning focus to the trigger
         // would leave focus inside the outgoing header while Next hides it,
