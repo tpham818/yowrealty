@@ -73,7 +73,7 @@ du -h "$OUT"
 ### 3. Refresh
 
 - OSM data changes. Re-extract monthly/quarterly, upload under a **new dated filename**, update the env var, redeploy. Never overwrite the archive in place (immutable caching would hide the change).
-- Manual at first; a scheduled GitHub Action can automate it after launch (note it in YOW-0015).
+- Manual at first; a scheduled GitHub Action can automate it after launch (note it in YOW-0017).
 
 ## Runtime setup
 
@@ -122,7 +122,7 @@ export function buildMapStyle(url: string, locale: "vi" | "en") {
 
 - Archive URL: `process.env.NEXT_PUBLIC_PMTILES_URL ?? '/tiles/da-nang.pmtiles'`.
 - **Locale-aware labels**: pass `vi` / `en` to `layers(...)`, which prefers `name:vi` / `name:en`. On language switch, call `map.setStyle(buildMapStyle(url, locale))` and preserve camera state. DOM markers survive `setStyle`; re-add any canvas layers if added later.
-- Glyph/sprite assets come from the public Protomaps asset host for launch. If we want zero third-party runtime dependencies, self-host them under `/public/map-assets/` or R2 — note it in YOW-0014 rather than blocking this ticket.
+- **Glyph/sprite assets are self-hosted** under `/public/map-assets/` (bundled in the deployment, served through Cloudflare). Do not depend on the public Protomaps asset host at runtime. Keep the upstream license/attribution with the files. Move them to R2 later only if their size becomes a problem.
 - **No API key is required anywhere.**
 
 ## Map config
@@ -217,4 +217,4 @@ curl -I -H "Range: bytes=0-1" https://tiles.yowrealty.com/vietnam-2026-11.pmtile
 
 - Do not add a satellite/streets toggle yet; it doubles style and asset surface area.
 - The popup must be dismissible with `Esc` and must not trap focus.
-- If R2 is not ready when this ticket starts, development can proceed entirely on the local extract; only YOW-0015 requires the hosted archive.
+- If R2 is not ready when this ticket starts, development can proceed entirely on the local extract; only YOW-0017 requires the hosted archive.

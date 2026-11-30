@@ -1,8 +1,8 @@
-# YOW-0013 — SEO, accessibility, analytics & error states
+# YOW-0016 — SEO, accessibility, analytics & error states
 
-**Status:** Todo
-**Depends on:** YOW-0012
-**Blocks:** YOW-0014
+**Status:** Todo — part of launch (after YOW-0015).
+**Depends on:** YOW-0015 (staff dashboard, DB-backed listings)
+**Blocks:** YOW-0017 (deploy)
 **Size:** M
 
 ## Goal
@@ -15,12 +15,12 @@ Make the site crawlable, shareable, accessible, and observable — and give visi
 
 - Localized metadata for every route, with canonical + hreflang.
 - `sitemap.ts`, `robots.ts`, `manifest`, icons.
-- JSON-LD: `RealEstateAgent`/`Organization` on home, `BreadcrumbList` + listing schema on detail (from YOW-0011), `WebSite` with search action (optional).
+- JSON-LD: `RealEstateAgent`/`Organization` on home, `BreadcrumbList` + listing schema on detail (from YOW-0011). **No `WebSite` SearchAction at launch** — the sitelinks search box is deprecated and adds little for two locale paths.
 - Localized `not-found.tsx` and `error.tsx` (with reset), plus a global-error fallback.
-- Indexing gate for mock listing pages.
+- Indexing gate for launch listings (drafts/archived always excluded).
 - Accessibility audit and fixes.
 - Vercel Analytics + Speed Insights.
-- Optional Playwright smoke suite.
+- Playwright public smoke suite (home, buy filters, detail, contact validation, 404).
 - Placeholder Privacy/Terms pages.
 
 **Out**
@@ -37,11 +37,14 @@ Make the site crawlable, shareable, accessible, and observable — and give visi
 - Use `metadataBase: new URL(NEXT_PUBLIC_SITE_URL)`.
 - No duplicate titles; each route has a unique, localized description.
 - Detail pages: `robots: { index: false }` unless `NEXT_PUBLIC_ALLOW_INDEXING === 'true'`.
+- Only published listings are indexable; drafts and archived listings never
+  appear in metadata, sitemap or JSON-LD.
 
 ## Sitemap & robots
 
-- `src/app/sitemap.ts`: home, buy, rent, contact, privacy, terms for both locales, plus detail pages (only when indexing is allowed), with `alternates.languages`.
-- `src/app/robots.ts`: allow all when indexing is on; `disallow: /` plus a comment when off. Always point to the sitemap.
+- `src/app/sitemap.ts`: home, buy, rent, contact, privacy, terms for both locales, plus **published** detail pages from Postgres (only when indexing is allowed), with `alternates.languages`. Never include draft or archived listings.
+- `src/app/robots.ts`: allow all when indexing is on; `disallow: /` plus a comment when off. Always disallow `/admin` and point to the sitemap.
+- Admin routes must be absent from the sitemap, public navigation and JSON-LD.
 - Verify generated output locally and on preview.
 
 ## Icons & manifest
@@ -76,36 +79,37 @@ Make the site crawlable, shareable, accessible, and observable — and give visi
 ## Analytics
 
 - `@vercel/analytics` and `@vercel/speed-insights` in the root layout.
-- Track a small set of custom events (optional, via `track`):
-  - `search_submitted` (mode, hasQuery)
-  - `filter_applied` (group)
-  - `listing_opened` (slug, mode)
-  - `contact_submitted` (withListing)
-- No PII in event payloads; no user IDs (no auth).
+- **Launch tracks pageviews and Core Web Vitals only.** Do not add custom
+  `track()` events yet; confirm plan support before adding them. If they are
+  added later, use the planned names (`search_submitted`, `filter_applied`,
+  `listing_opened`, `contact_submitted`) with no PII and no user IDs.
 
-## Optional Playwright smoke (recommended)
+## Playwright smoke (included for launch)
 
 - Install Playwright, one project (chromium).
 - Specs:
   1. Home loads in `/vi`, Buy tab navigates to `/vi/buy?q=`.
   2. Language switch on `/vi/buy?beds=2` lands on `/en/buy?beds=2`.
-  3. Filter by 2+ beds and price, URL changes, count updates.
+  3. Filter by 2+ beds and price; URL changes, the server query runs, and the count updates without a full reload.
   4. Modal apply/clear changes results.
   5. Contact form shows validation errors for empty submit.
   6. Unknown slug shows 404.
 - Run against `next build && next start` in CI; keep it out of the default `npm test`.
+- Admin login/publish is covered by the manual launch check in YOW-0017, not
+  this public smoke suite.
 
 ## Acceptance criteria
 
 - [ ] Every route has a unique localized title/description, canonical, and `vi`/`en`/`x-default` hreflang.
-- [ ] `/sitemap.xml` and `/robots.txt` are correct for both indexing modes.
+- [ ] `/sitemap.xml` and `/robots.txt` are correct for both indexing modes; the
+      sitemap contains published listings only and never `/admin`.
 - [ ] Sharing a detail URL produces a sensible OG card (title/description/image).
 - [ ] JSON-LD validates with no errors.
 - [ ] 404 and error pages are branded and localized; `reset()` works.
 - [ ] axe reports no serious/critical issues on the four key pages in both locales.
 - [ ] Vercel Analytics + Speed Insights load only in production (or with a dev flag).
 - [ ] Lighthouse (mobile) ≥ 90 Performance, ≥ 95 Accessibility, ≥ 95 Best Practices, ≥ 95 SEO on home and buy. Document any exception with a reason.
-- [ ] Optional Playwright suite passes locally.
+- [ ] The Playwright public smoke suite passes locally and in CI.
 
 ## Verify
 
@@ -117,5 +121,10 @@ npx playwright test        # if added
 
 ## Notes
 
-- Turning on indexing is a launch decision; keep `NEXT_PUBLIC_ALLOW_INDEXING=false` until real listings and legal pages exist.
+- Turning on indexing is a launch gate, not an open question: keep
+  `NEXT_PUBLIC_ALLOW_INDEXING=false` until staff have entered real listings and
+  the legal pages are reviewed, then flip it in YOW-0017.
+- **Client-hydrated localized 404 is accepted.** YOW-0002/0003 verified the
+  status and copy; do not re-architect the 404 route in this ticket unless a
+  real SEO regression appears.
 - Do not add a cookie banner for Vercel Analytics; it is cookieless.

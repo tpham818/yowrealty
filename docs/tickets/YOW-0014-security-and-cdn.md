@@ -1,8 +1,8 @@
 # YOW-0014 — Security, caching & media CDN
 
-**Status:** Todo
-**Depends on:** YOW-0013
-**Blocks:** YOW-0015
+**Status:** Todo — part of launch (after YOW-0013 database).
+**Depends on:** YOW-0013 (Postgres, server-side search)
+**Blocks:** YOW-0015 (staff dashboard)
 **Size:** L
 
 ## Goal
@@ -14,9 +14,13 @@ Keep the site online and cheap under abuse, and serve images, media, and tiles f
 ```
 Visitor
   └── Cloudflare (DNS, proxy, WAF, DDoS, cache)
-        ├── HTML/RSC ────────────► Vercel (static pages; cached at the edge)
+        ├── HTML/RSC ────────────► Vercel (static/dynamic pages; cached at the edge)
+        │                            └── Neon Postgres (listing queries)
         ├── cdn.<domain> ────────► R2 (responsive images, video) + CF cache
         └── tiles.<domain> ──────► R2 (PMTiles) + CF cache
+
+Admin
+  └── /admin ───────────────────► Vercel (shared-password auth; never cached)
 ```
 
 - Cloudflare proxy on (orange cloud), SSL **Full (strict)**.
@@ -25,9 +29,9 @@ Visitor
 
 ## Why this shape
 
-- The site is static-first: home, `/buy`, `/rent`, and every listing page are generated at build time and their HTML **does not vary by query string** (filters run in the browser — see YOW-0007). That makes the HTML cacheable at Cloudflare for all visitors, including bots hitting random query strings.
+- Listings now live in Postgres (YOW-0013), and `/buy`/`/rent` filter server-side. Their HTML **varies by query string**, so the edge cache must key on a normalized filter tuple rather than ignore the query. Home and detail pages can still be prerendered/revalidated; filtered results get a short TTL and tag purge on publish.
 - Images and tiles are bytes on R2 with immutable URLs; Cloudflare serves them from cache. R2 has zero egress fees.
-- Only the contact Server Action is dynamic. It is small, captcha-protected, and rate-limited.
+- The contact Server Action and the `/admin` dashboard are dynamic. Contact is small, captcha-protected and rate-limited; admin is authenticated and always bypasses the cache.
 
 ## Why R2 for media
 
@@ -64,21 +68,27 @@ Setup requirements and guardrails:
    - Always-on L3/4/7 DDoS mitigation.
    - Managed WAF rules + Security Level + Bot Fight Mode.
    - Under Attack Mode as an incident switch.
-   - If the plan does not include rate-limiting rules, add a Cloudflare Worker or Vercel Firewall rule for the dynamic endpoints.
+   - **If the plan does not include rate-limiting rules, use a small Cloudflare
+     Worker** for the dynamic endpoints (`/contact`, `/admin/login`). Do not
+     rely on Vercel Firewall on Hobby.
 2. **Cache rules (Cloudflare)**
    - `/_next/static/*`, `/fonts/*`, `/brand/*`: cache everything, immutable.
    - `cdn.<domain>`, `tiles.<domain>`: cache everything, ignore query, immutable.
-   - `/`, `/buy`, `/rent`, `/homes/*`: cache HTML at the edge (TTL 5–15 min, `stale-while-revalidate`). **Ignore the query string for `/buy` and `/rent`** — deliberate, because filtering is client-side. Purge on deploy via the Cloudflare API or accept the short TTL.
+   - `/`, `/homes/*`: cache HTML at the edge (TTL 5–15 min, `stale-while-revalidate`).
+   - `/buy`, `/rent`: cache on a **normalized filter query** (sorted, allow-listed parameters) with a short TTL (30–60s). Do not ignore the query; do not cache arbitrary query strings. Purge by tag on publish/unpublish/archive, or accept the short TTL.
+   - `/admin/*`: bypass cache entirely (`Cache-Control: no-store`); never cache a response that sets a cookie.
    - Cache 404s briefly to absorb random-slug and random-key scans.
 3. **Rate limits**
    - `POST /[locale]/contact` (Server Action) per IP and per ASN: e.g. 5/10 min per IP, 200/min globally.
-   - `/buy`, `/rent` per IP: generous (e.g. 120/min) so humans are unaffected; cached responses make this cheap.
+   - `/buy`, `/rent` per IP: generous (e.g. 120/min) so humans are unaffected; cached responses make this cheap. Because these queries hit Postgres, cap random-query floods with normalized cache keys and WAF rules.
+   - `/admin/login` per IP: strict (e.g. 5/15 min) plus a global limit; `/admin/*` writes are rate-limited and require the signed cookie.
    - `cdn.`/`tiles.`: rate-limit bursty clients and return cached 404s for unknown keys.
    - Real client IP: when `CF-Ray` is present, trust **`CF-Connecting-IP`**; never trust arbitrary `X-Forwarded-For`.
 4. **Cost controls**
-   - Vercel Hobby: no overage billing; monitor usage and accept pause risk (upgrade trigger in YOW-0015).
+   - Vercel Hobby: no overage billing; monitor usage and accept pause risk (upgrade trigger in YOW-0017).
    - Cloudflare Free: no overage.
    - R2: billing alerts at 50/80/100% of the free allowance. There is no guaranteed hard cap, so cache/WAF rules are the control.
+   - Neon: set a compute/autoscaling ceiling, monitor active connections, and keep queries indexed. Cache and rate limits are the first line of defense against query floods.
    - Resend: alert at 50% (free ~3k/month, ~100/day).
    - Review Cloudflare/R2 usage weekly for the first month.
 5. **Runbook** (add to `docs/RUNBOOK.md`)
@@ -160,9 +170,10 @@ object-src 'none';
 
 ## Secrets & supply chain
 
-- All secrets are server-only; `import 'server-only'` in the Resend/Turnstile modules. No secret in `NEXT_PUBLIC_*`.
-- Separate Preview and Production credentials. Previews never use the production inbox or write-capable R2 tokens.
-- R2 tokens: read-only for anything at runtime; upload tokens live only in CI/admin tooling.
+- All secrets are server-only; `import 'server-only'` in the Resend/Turnstile, database and admin-auth modules. No secret in `NEXT_PUBLIC_*`.
+- Add Neon `DATABASE_URL` (pooled) and `DIRECT_URL` (migrations only), plus `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET`, to the server-side env inventory and secret scanning.
+- Separate Preview and Production credentials. Previews use a Neon branch and never the production database, inbox, or write-capable R2 tokens.
+- R2 tokens: read-only for anything public at runtime; upload tokens are server-only and used by the admin upload route, never shipped to the browser except as a short-lived presigned URL.
 - Dependabot + `npm audit` in CI; committed lockfile; patch Next.js within 48h of security releases (16.4.6 includes the Nov 2026 fixes).
 - Vercel Deployment Protection on previews; confirm preview responses carry `X-Robots-Tag: noindex`.
 - No `dangerouslySetInnerHTML` with user content; email HTML is escaped server-side (YOW-0012).
@@ -184,17 +195,17 @@ object-src 'none';
 
 ## Performance budgets
 
-| Metric                          | Target                                                               |
-| ------------------------------- | -------------------------------------------------------------------- |
-| LCP (mobile 4G, Da Nang)        | < 2.0s                                                               |
-| CLS                             | < 0.05                                                               |
-| INP                             | < 200ms                                                              |
-| Initial JS on `/`               | < 150KB gzip                                                         |
-| Initial JS on `/buy` (map lazy) | < 180KB gzip before map chunk                                        |
-| MapLibre chunk                  | lazy, not in the initial bundle                                      |
-| Hero image                      | < 200KB AVIF at 1600w                                                |
-| Fonts                           | 2 families, max 4 files, `vietnamese` subset, display only preloaded |
-| HTML                            | static; no per-filter server round trip                              |
+| Metric                          | Target                                                                                          |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- |
+| LCP (mobile 4G, Da Nang)        | < 2.0s                                                                                          |
+| CLS                             | < 0.05                                                                                          |
+| INP                             | < 200ms                                                                                         |
+| Initial JS on `/`               | < 150KB gzip                                                                                    |
+| Initial JS on `/buy` (map lazy) | < 180KB gzip before map chunk                                                                   |
+| MapLibre chunk                  | lazy, not in the initial bundle                                                                 |
+| Hero image                      | < 200KB AVIF at 1600w                                                                           |
+| Fonts                           | 2 families, max 4 files, `vietnamese` subset, display only preloaded                            |
+| HTML                            | static/revalidated for home + detail; filtered `/buy`/`rent` queries cached 30–60s; p95 < 300ms |
 
 - Use `next/font` with `display: 'swap'` and metric-adjusted fallbacks to avoid CLS.
 - Do not load Playfair at body sizes; one display preload, Inter preloaded at 400.
@@ -202,8 +213,9 @@ object-src 'none';
 
 ## Acceptance criteria
 
-- [ ] Repeat requests to `/`, `/buy`, `/rent`, and a detail page return `cf-cache-status: HIT`.
-- [ ] `/buy?beds=2` returns the identical cached HTML as `/buy` (filters are client-side).
+- [ ] Repeat requests to `/`, `/buy`, and a detail page return `cf-cache-status: HIT` for the same normalized query.
+- [ ] `/buy` and `/buy?beds=2` are cached separately and return different result sets; arbitrary query strings cannot create unbounded cache keys.
+- [ ] `/admin/*` cache-bypass and login rate-limit rules are configured here and verified in YOW-0015 (dashboard) and YOW-0017 (launch).
 - [ ] No production request hits `/_next/image`; images load from `cdn.<domain>` with `immutable` caching.
 - [ ] Images have width/height and LQIP placeholders; CLS target met.
 - [ ] Tiles return `206` from `tiles.<domain>`.
@@ -212,14 +224,14 @@ object-src 'none';
 - [ ] Vercel spend cap + R2/Resend alerts are active.
 - [ ] Preview deployments are protected and `noindex`.
 - [ ] No secrets in the client bundle (`grep` the build output).
-- [ ] Load test against staging (e.g. 1,000 req/min for 5 minutes, including random query strings) with > 90% cache hit and zero origin errors.
+- [ ] Load test against staging (e.g. 1,000 req/min for 5 minutes) with > 90% cache hit on normalized queries, bounded DB load from random query strings, and zero origin errors.
 - [ ] Projected monthly cost documented (target < $25 at launch traffic).
 
 ## Verify
 
 ```bash
 curl -sI https://<domain>/buy | grep -iE 'cf-cache-status|strict-transport|x-content-type'
-curl -sI https://<domain>/buy?beds=2 | grep -i cf-cache-status
+curl -sI 'https://<domain>/buy?beds=2' | grep -i cf-cache-status
 grep -r "r2.dev" .next 2>/dev/null || echo "no r2.dev URLs"
 npx lighthouse https://<domain>/buy --preset=desktop
 ```

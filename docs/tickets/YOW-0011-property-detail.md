@@ -52,7 +52,7 @@ Footer
 - Main image `next/image` via the shared `RemoteImage` wrapper, `priority`, aspect 16:9, `rounded-xl`.
 - 5 thumbnails; clicking swaps the main image (client state, no URL change).
 - Image count badge over the main image.
-- Remaining images beyond 6 accessible via a "View all" that is **not** implemented — show a disabled-looking count instead (`+4 ảnh`), or simply limit to 6. Choose: limit to 6 and show `1/6`.
+- **Limit the gallery to 6 images and show `1/6`.** No "View all" and no lightbox in this release. Additional images remain in the data but are not exposed on the detail page yet.
 
 ### Header block
 

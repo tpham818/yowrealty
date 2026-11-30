@@ -7,7 +7,7 @@
 
 ## Goal
 
-A trustworthy contact page whose form actually emails the agent, protected by Cloudflare Turnstile, with no database.
+A trustworthy contact page whose form actually emails the agent, protected by Cloudflare Turnstile, with no inquiry storage.
 
 ## Scope
 
