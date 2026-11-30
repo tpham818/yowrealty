@@ -21,11 +21,13 @@ import { useTranslations } from "next-intl";
 
 import type { Locale } from "@/i18n/routing";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import { readMapCamera, writeMapCamera } from "@/lib/search/results-state";
 import { cn } from "@/lib/utils";
 import type { Listing } from "@/types/listing";
 
 import { getMapBounds } from "./bounds";
 import { ListingPopup } from "./listing-popup";
+import { LocationMarker } from "./location-marker";
 import { MapFallback } from "./map-fallback";
 import { PriceMarker } from "./price-marker";
 import { ensurePmtilesProtocol } from "./protocol";
@@ -73,10 +75,17 @@ export interface ListingMapProps {
   /** Stable key for the filtered set; changes on filters, not sort/selection. */
   resultKey: string;
   resultCount: number;
-  selectedListingId: string | null;
-  hoveredListingId: string | null;
-  onHoverChange: (id: string | null) => void;
-  onSelect: (id: string | null) => void;
+  selectedListingId?: string | null;
+  hoveredListingId?: string | null;
+  onHoverChange?: (id: string | null) => void;
+  onSelect?: (id: string | null) => void;
+  /**
+   * Detail-page preview: markers are static, no popup, and zoom/pan remain the
+   * only interactions. Selection props are ignored.
+   */
+  readOnly?: boolean;
+  /** Restore and persist the camera under this sessionStorage key. */
+  persistKey?: string;
   className?: string;
 }
 
@@ -98,19 +107,21 @@ function isTileError(event: { error?: Error; sourceId?: string }): boolean {
 }
 
 /**
- * MapLibre + PMTiles map for the results page. This module is only reached
- * through the dynamically imported client wrapper, so home and first paint
- * never download MapLibre.
+ * MapLibre + PMTiles map for the results page and the detail-page location
+ * preview (`readOnly`). This module is only reached through the dynamically
+ * imported client wrapper, so home and first paint never download MapLibre.
  */
 export function ListingMap({
   listings,
   locale,
   resultKey,
   resultCount,
-  selectedListingId,
-  hoveredListingId,
+  selectedListingId = null,
+  hoveredListingId = null,
   onHoverChange,
   onSelect,
+  readOnly = false,
+  persistKey,
   className,
 }: ListingMapProps) {
   const t = useTranslations("filters.map");
@@ -120,19 +131,28 @@ export function ListingMap({
     buildMapStyle(getPmtilesUrl(), locale),
   );
   const styleLocaleRef = useRef(locale);
+  const [savedCamera] = useState(() =>
+    persistKey ? readMapCamera(persistKey) : null,
+  );
+  const [initialViewState] = useState(
+    () => savedCamera ?? { ...INITIAL_VIEW_STATE },
+  );
   const [status, setStatus] = useState<MapStatus>("loading");
   const [mapKey, setMapKey] = useState(0);
   const [mapInstance, setMapInstance] = useState<ReturnType<
     MapRef["getMap"]
   > | null>(null);
-  const fittedKey = useRef<string | null>(null);
+  const fittedKey = useRef<string | null>(savedCamera ? resultKey : null);
   const errorLogged = useRef(false);
 
   ensurePmtilesProtocol();
 
   const selectedListing = useMemo(
-    () => listings.find((listing) => listing.id === selectedListingId),
-    [listings, selectedListingId],
+    () =>
+      readOnly
+        ? undefined
+        : listings.find((listing) => listing.id === selectedListingId),
+    [listings, readOnly, selectedListingId],
   );
 
   const handleError = useCallback(
@@ -157,6 +177,26 @@ export function ListingMap({
     setStatus((current) => (current === "error" ? current : "ready"));
     setMapInstance(mapRef.current?.getMap() ?? null);
   }, []);
+
+  const handleMoveEnd = useCallback(() => {
+    if (!persistKey) {
+      return;
+    }
+
+    const map = mapRef.current?.getMap();
+
+    if (!map) {
+      return;
+    }
+
+    const center = map.getCenter();
+
+    writeMapCamera(persistKey, {
+      longitude: center.lng,
+      latitude: center.lat,
+      zoom: map.getZoom(),
+    });
+  }, [persistKey]);
 
   // Rebuild the style on locale changes, preserving the camera. DOM markers
   // and the popup survive setStyle.
@@ -213,20 +253,20 @@ export function ListingMap({
 
   // Esc closes the popup without trapping focus.
   useEffect(() => {
-    if (!selectedListingId) {
+    if (readOnly || !selectedListingId) {
       return;
     }
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        onSelect(null);
+        onSelect?.(null);
       }
     }
 
     window.addEventListener("keydown", handleKeyDown);
 
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onSelect, selectedListingId]);
+  }, [onSelect, readOnly, selectedListingId]);
 
   function retry() {
     errorLogged.current = false;
@@ -241,7 +281,7 @@ export function ListingMap({
 
   let popupPlacement: PopupPlacement | null = null;
 
-  if (selectedListing && status === "ready" && mapInstance) {
+  if (!readOnly && selectedListing && status === "ready" && mapInstance) {
     const container = mapInstance.getContainer();
     const mapWidth = container.clientWidth;
     const mapHeight = container.clientHeight;
@@ -291,7 +331,11 @@ export function ListingMap({
       }
     >
       {status === "error" ? (
-        <MapFallback resultCount={resultCount} onRetry={retry} />
+        <MapFallback
+          resultCount={resultCount}
+          onRetry={retry}
+          variant={readOnly ? "preview" : "results"}
+        />
       ) : (
         <>
           <Map
@@ -300,7 +344,7 @@ export function ListingMap({
             mapStyle={initialStyle}
             styleDiffing={false}
             reuseMaps
-            initialViewState={INITIAL_VIEW_STATE}
+            initialViewState={initialViewState}
             maxBounds={MAX_BOUNDS}
             minZoom={9.5}
             maxZoom={18}
@@ -312,6 +356,7 @@ export function ListingMap({
             attributionControl={false}
             onLoad={handleLoad}
             onError={handleError}
+            onMoveEnd={handleMoveEnd}
             style={{ width: "100%", height: "100%" }}
           >
             <NavigationControl position="top-right" showCompass={false} />
@@ -320,9 +365,9 @@ export function ListingMap({
 
             {listings.map((listing) => {
               const state =
-                listing.id === selectedListingId
+                !readOnly && listing.id === selectedListingId
                   ? "selected"
-                  : listing.id === hoveredListingId
+                  : !readOnly && listing.id === hoveredListingId
                     ? "hovered"
                     : "default";
 
@@ -331,20 +376,24 @@ export function ListingMap({
                   key={listing.id}
                   longitude={listing.coords.lng}
                   latitude={listing.coords.lat}
-                  anchor="bottom"
+                  anchor={readOnly ? "center" : "bottom"}
                 >
-                  <PriceMarker
-                    listing={listing}
-                    locale={locale}
-                    state={state}
-                    onSelect={onSelect}
-                    onHoverChange={onHoverChange}
-                  />
+                  {readOnly ? (
+                    <LocationMarker label={listing.title[locale]} />
+                  ) : (
+                    <PriceMarker
+                      listing={listing}
+                      locale={locale}
+                      state={state}
+                      onSelect={onSelect}
+                      onHoverChange={onHoverChange}
+                    />
+                  )}
                 </Marker>
               );
             })}
 
-            {selectedListing ? (
+            {!readOnly && selectedListing ? (
               <Popup
                 longitude={selectedListing.coords.lng}
                 latitude={selectedListing.coords.lat}
@@ -355,7 +404,7 @@ export function ListingMap({
                 }
                 closeButton={false}
                 className="listing-map-popup"
-                onClose={() => onSelect(null)}
+                onClose={() => onSelect?.(null)}
               >
                 <ListingPopup
                   key={selectedListing.id}

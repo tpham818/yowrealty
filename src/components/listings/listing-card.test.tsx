@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { NextIntlClientProvider } from "next-intl";
 import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -121,6 +122,25 @@ describe("ListingCard", () => {
 
     expect(screen.getByText("18,5 tỷ")).toBeInTheDocument();
     expect(screen.queryByText(/18\.500\.000\.000/)).not.toBeInTheDocument();
+  });
+
+  it("carousels the photos on a list card and hides the photo-count badge", async () => {
+    const user = userEvent.setup();
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderCard(listing, "vi", "list");
+
+    const firstAlt = listing.images[0]?.alt.vi ?? "";
+    const secondAlt = listing.images[1]?.alt.vi ?? firstAlt;
+
+    expect(screen.getByAltText(firstAlt)).toBeInTheDocument();
+    expect(
+      screen.queryByText(`1/${listing.images.length}`),
+    ).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Ảnh tiếp theo" }));
+
+    expect(screen.getByAltText(secondAlt)).toBeInTheDocument();
   });
 
   it("appends the localised monthly suffix to rent prices", () => {

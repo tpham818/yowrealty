@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
 
-import { RemoteImage } from "@/components/media/remote-image";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getDistrict } from "@/lib/data/districts";
@@ -10,6 +9,7 @@ import { getListingSummary } from "@/lib/listings/summary";
 import { cn } from "@/lib/utils";
 import type { Listing } from "@/types/listing";
 
+import { ListingImageCarousel } from "./listing-image-carousel";
 import { RangeSpecRow, SpecRow } from "./spec-row";
 
 export type ListingCardVariant = "grid" | "list" | "compact";
@@ -56,7 +56,8 @@ const CONTENT_CLASSES: Record<ListingCardVariant, string> = {
 /**
  * Shared listing card for the home page, results list and map popups.
  *
- * The whole card is one link; keep it free of nested interactive elements.
+ * The card is one stretched link over the image and details; the photo
+ * carousel controls sit above it so they never trigger navigation.
  */
 export function ListingCard({
   listing,
@@ -70,8 +71,6 @@ export function ListingCard({
 }: ListingCardProps) {
   const t = useTranslations("listing");
   const summary = getListingSummary(listing);
-  const cover = listing.images[0];
-  const imageCount = listing.images.length;
   const isBuilding = listing.listingType === "building";
   const isLand = listing.propertyType === "land";
   const isRent = listing.kind === "rent";
@@ -86,12 +85,10 @@ export function ListingCard({
   const pricePrefix = isBuilding ? `${t("priceFrom")} ` : "";
 
   return (
-    <Link
-      href={`/homes/${listing.slug}`}
-      aria-current={selected ? "true" : undefined}
+    <div
       data-active={selected ? "selected" : highlighted ? "hovered" : undefined}
       className={cn(
-        "group relative block overflow-hidden rounded-xl border border-border bg-card text-left transition-shadow hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none",
+        "group relative block overflow-hidden rounded-xl border border-border bg-card text-left transition-shadow focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 hover:shadow-card motion-reduce:transition-none",
         highlighted && "border-ink shadow-card",
         selected &&
           "border-ink shadow-card ring-2 ring-ink ring-offset-2 ring-offset-background",
@@ -99,23 +96,21 @@ export function ListingCard({
         className,
       )}
     >
-      <div
-        className={cn(
-          "relative overflow-hidden bg-muted",
-          IMAGE_CLASSES[variant],
-        )}
-      >
-        {cover ? (
-          <RemoteImage
-            src={cover.url}
-            alt={cover.alt[locale]}
-            fill
-            sizes={IMAGE_SIZES[variant]}
-            priority={priority}
-            className="transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-          />
-        ) : null}
+      <Link
+        href={`/homes/${listing.slug}`}
+        aria-current={selected ? "true" : undefined}
+        aria-label={listing.title[locale]}
+        className="absolute inset-0 z-0 rounded-xl focus-visible:outline-none"
+      />
 
+      <ListingImageCarousel
+        images={listing.images}
+        locale={locale}
+        sizes={IMAGE_SIZES[variant]}
+        priority={priority}
+        className={IMAGE_CLASSES[variant]}
+        imageClassName="transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+      >
         <div className="absolute top-2 left-2 flex flex-wrap items-start gap-1">
           {isNew ? (
             <span className="rounded-full bg-highlight px-2 py-0.5 text-[11px] font-semibold text-highlight-foreground shadow-sm">
@@ -129,19 +124,7 @@ export function ListingCard({
             </span>
           ) : null}
         </div>
-
-        {imageCount > 1 ? (
-          <span
-            aria-label={t("imageCountLabel", {
-              current: 1,
-              total: imageCount,
-            })}
-            className="absolute right-2 bottom-2 rounded-full bg-brand/85 px-2 py-0.5 text-[11px] font-medium text-brand-foreground backdrop-blur-sm"
-          >
-            {t("imageCount", { current: 1, total: imageCount })}
-          </span>
-        ) : null}
-      </div>
+      </ListingImageCarousel>
 
       <div
         className={cn("flex min-w-0 flex-1 flex-col", CONTENT_CLASSES[variant])}
@@ -184,6 +167,6 @@ export function ListingCard({
           />
         )}
       </div>
-    </Link>
+    </div>
   );
 }

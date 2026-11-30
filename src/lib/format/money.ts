@@ -106,12 +106,52 @@ export function formatPriceShort(vnd: number, locale: Locale): string {
   return locale === "vi" ? formatVndShort(vnd) : formatUsdShort(toUsd(vnd));
 }
 
+function rentSuffix(locale: Locale): string {
+  return locale === "vi" ? "/tháng" : "/mo";
+}
+
+/** `2.100.000.000 ₫ – 4.600.000.000 ₫` (vi) or `$80,769 – $176,923` (en). */
+export function formatPriceRange(
+  minVnd: number,
+  maxVnd: number,
+  locale: Locale,
+): string {
+  return `${formatPrice(minVnd, locale)} – ${formatPrice(maxVnd, locale)}`;
+}
+
 /** Monthly rent: appends `/tháng` (vi) or `/mo` (en). */
 export function formatRent(vnd: number, locale: Locale): string {
-  return `${formatPrice(vnd, locale)}${locale === "vi" ? "/tháng" : "/mo"}`;
+  return `${formatPrice(vnd, locale)}${rentSuffix(locale)}`;
+}
+
+/** `6.000.000 ₫ – 16.000.000 ₫/tháng` (vi) or `$231 – $615/mo` (en). */
+export function formatRentRange(
+  minVnd: number,
+  maxVnd: number,
+  locale: Locale,
+): string {
+  return `${formatPriceRange(minVnd, maxVnd, locale)}${rentSuffix(locale)}`;
 }
 
 /** Compact monthly rent for cards: `25 triệu/tháng` or `$962/mo`. */
 export function formatRentShort(vnd: number, locale: Locale): string {
-  return `${formatPriceShort(vnd, locale)}${locale === "vi" ? "/tháng" : "/mo"}`;
+  return `${formatPriceShort(vnd, locale)}${rentSuffix(locale)}`;
+}
+
+/** Compact range: `2,1 tỷ – 4,6 tỷ` (vi) or `$81K – $177K` (en). */
+export function formatPriceRangeShort(
+  minVnd: number,
+  maxVnd: number,
+  locale: Locale,
+): string {
+  return `${formatPriceShort(minVnd, locale)} – ${formatPriceShort(maxVnd, locale)}`;
+}
+
+/** Compact rent range: `6 triệu – 16 triệu/tháng` or `$231 – $615/mo`. */
+export function formatRentRangeShort(
+  minVnd: number,
+  maxVnd: number,
+  locale: Locale,
+): string {
+  return `${formatPriceRangeShort(minVnd, maxVnd, locale)}${rentSuffix(locale)}`;
 }

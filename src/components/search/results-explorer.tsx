@@ -11,11 +11,17 @@ import type { Locale } from "@/i18n/routing";
 import { applyFilters } from "@/lib/filters/apply";
 import {
   filterParsers,
+  serializeFilters,
   toListingFilters,
   type FilterQueryState,
 } from "@/lib/filters/schema";
+import { useIsomorphicLayoutEffect } from "@/lib/hooks/use-isomorphic-layout-effect";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import {
+  readScrollPosition,
+  writeScrollPosition,
+} from "@/lib/search/results-state";
 import type { Listing, ListingKind } from "@/types/listing";
 
 import { MobileMapSheet } from "./mobile-map-sheet";
@@ -48,10 +54,15 @@ export function ResultsExplorer({
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 64rem)");
 
   const filters = useMemo(() => toListingFilters(state), [state]);
+  const filterStateKey = useMemo(() => serializeFilters(filters), [filters]);
+  const listStateKey = `results:list:${kind}:${filterStateKey}`;
+  const windowStateKey = `results:window:${kind}:${filterStateKey}`;
+  const mapStateKey = `results:map:${kind}`;
   const results = useMemo(
     () => applyFilters(listings, { ...filters, kind }, locale),
     [filters, kind, listings, locale],
@@ -133,6 +144,59 @@ export function ResultsExplorer({
     });
   }, [reducedMotion, selectedListingId]);
 
+  // Returning from a listing restores the list position on desktop and the
+  // window position on mobile. Keys include the URL filter state, so a new
+  // filter combination starts at the top instead of inheriting a stale offset.
+  useIsomorphicLayoutEffect(() => {
+    const container = listRef.current;
+
+    if (!container) {
+      return;
+    }
+
+    container.scrollTop = readScrollPosition(listStateKey) ?? 0;
+  }, [isDesktop, listStateKey]);
+
+  useIsomorphicLayoutEffect(() => {
+    if (isDesktop) {
+      return;
+    }
+
+    const saved = readScrollPosition(windowStateKey);
+
+    if (saved === null) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo(0, saved);
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [isDesktop, windowStateKey]);
+
+  const handleListScroll = useCallback(() => {
+    const container = listRef.current;
+
+    if (container) {
+      writeScrollPosition(listStateKey, container.scrollTop);
+    }
+  }, [listStateKey]);
+
+  useEffect(() => {
+    if (isDesktop) {
+      return;
+    }
+
+    function handleWindowScroll() {
+      writeScrollPosition(windowStateKey, window.scrollY);
+    }
+
+    window.addEventListener("scroll", handleWindowScroll, { passive: true });
+
+    return () => window.removeEventListener("scroll", handleWindowScroll);
+  }, [isDesktop, windowStateKey]);
+
   function updateSort(sort: FilterQueryState["sort"]) {
     void setState({ sort });
   }
@@ -151,6 +215,7 @@ export function ResultsExplorer({
       hoveredListingId={hoveredListingId}
       onHoverChange={handleHover}
       onSelect={handleSelect}
+      persistKey={mapStateKey}
     />
   ) : undefined;
 
@@ -183,12 +248,15 @@ export function ResultsExplorer({
             hoveredListingId={hoveredListingId}
             onHoverChange={handleHover}
             onSelect={handleSelect}
+            persistKey={mapStateKey}
           />
         }
         selectedListingId={selectedListingId}
         hoveredListingId={hoveredListingId}
         onListingHover={handleHover}
         onListingSelect={handleSelect}
+        listRef={listRef}
+        onListScroll={handleListScroll}
       />
     </>
   );

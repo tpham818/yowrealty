@@ -27,6 +27,7 @@ export interface MobileMapSheetProps {
   hoveredListingId: string | null;
   onHoverChange: (id: string | null) => void;
   onSelect: (id: string | null) => void;
+  persistKey?: string;
 }
 
 /**
@@ -42,6 +43,7 @@ export function MobileMapSheet({
   hoveredListingId,
   onHoverChange,
   onSelect,
+  persistKey,
 }: MobileMapSheetProps) {
   const t = useTranslations("filters.map");
   const [open, setOpen] = useState(false);
@@ -95,6 +97,7 @@ export function MobileMapSheet({
                 hoveredListingId={hoveredListingId}
                 onHoverChange={onHoverChange}
                 onSelect={onSelect}
+                persistKey={persistKey}
               />
             ) : (
               <MapSkeleton />

@@ -107,6 +107,7 @@ export const SALE_LISTINGS: Listing[] = [
     listedAt: "2026-11-18",
     featured: true,
     unitsAvailable: 12,
+    websiteUrl: "https://azura.vn/",
     floorPlans: [
       {
         id: "azura-1br",
@@ -246,6 +247,7 @@ export const SALE_LISTINGS: Listing[] = [
     listedAt: "2026-11-27",
     featured: true,
     unitsAvailable: 11,
+    websiteUrl: "https://sunsymphonyresidence.sunpropertygroup.vn/",
     floorPlans: [
       {
         id: "sun-symphony-2br",

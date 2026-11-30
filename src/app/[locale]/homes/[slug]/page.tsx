@@ -1,0 +1,155 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+
+import { ListingBreadcrumbs } from "@/components/listings/listing-breadcrumbs";
+import {
+  ListingContactCard,
+  ListingMobileContactBar,
+} from "@/components/listings/listing-contact-cta";
+import { ListingDetailHeader } from "@/components/listings/listing-detail-header";
+import { ListingFeatures } from "@/components/listings/listing-features";
+import { ListingFloorPlans } from "@/components/listings/listing-floor-plans";
+import { ListingGallery } from "@/components/listings/listing-gallery";
+import { ListingSimilarHomes } from "@/components/listings/listing-similar-homes";
+import { ListingMapLoader } from "@/components/map/listing-map-loader";
+import { resolveLocale } from "@/i18n/resolve-locale";
+import { getListingBreadcrumbs } from "@/lib/listings/breadcrumbs";
+import { getListingBySlug, getListings } from "@/lib/listings/repository";
+import {
+  buildListingStructuredData,
+  serializeJsonLd,
+} from "@/lib/seo/listing-json-ld";
+import { buildListingMetadata } from "@/lib/seo/listing-metadata";
+
+export async function generateStaticParams() {
+  const listings = await getListings();
+
+  return listings.map((listing) => ({ slug: listing.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]/homes/[slug]">): Promise<Metadata> {
+  const { locale: rawLocale, slug } = await params;
+  const locale = resolveLocale(rawLocale);
+  const listing = await getListingBySlug(slug);
+
+  if (!listing) {
+    notFound();
+  }
+
+  const seo = await getTranslations({ locale, namespace: "seo" });
+
+  return buildListingMetadata(listing, locale, { siteName: seo("siteName") });
+}
+
+export default async function ListingDetailPage({
+  params,
+}: PageProps<"/[locale]/homes/[slug]">) {
+  const { locale: rawLocale, slug } = await params;
+  const locale = resolveLocale(rawLocale);
+  const listing = await getListingBySlug(slug);
+
+  if (!listing) {
+    notFound();
+  }
+
+  const t = await getTranslations({ locale, namespace: "listing" });
+  const detailT = await getTranslations({
+    locale,
+    namespace: "listing.detail",
+  });
+
+  const kindLabel = t(
+    listing.kind === "sale" ? "breadcrumb.sale" : "breadcrumb.rent",
+  );
+  const breadcrumbs = getListingBreadcrumbs(listing, locale, kindLabel);
+  const structuredData = buildListingStructuredData(listing, locale, {
+    breadcrumbs,
+    cityLabel: t("city"),
+  });
+  const isBuilding = listing.listingType === "building";
+
+  return (
+    <>
+      {structuredData.map((entry, index) => (
+        <script
+          key={index}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(entry) }}
+        />
+      ))}
+
+      <div className="mx-auto w-full max-w-page px-4 pb-24 sm:px-6 lg:px-8 lg:pb-16">
+        <ListingBreadcrumbs items={breadcrumbs} />
+
+        <ListingGallery listing={listing} locale={locale} />
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+          <div className="min-w-0 space-y-10">
+            <ListingDetailHeader listing={listing} locale={locale} />
+
+            <section
+              aria-labelledby="listing-description-heading"
+              className="space-y-3"
+            >
+              <h2
+                id="listing-description-heading"
+                className="font-display text-xl font-semibold text-ink"
+              >
+                {detailT("about")}
+              </h2>
+
+              <div className="space-y-3 leading-relaxed text-muted-foreground">
+                {listing.description[locale]
+                  .split(/\n{2,}/)
+                  .map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+              </div>
+            </section>
+
+            <ListingFeatures listing={listing} locale={locale} />
+
+            {isBuilding ? (
+              <ListingFloorPlans listing={listing} locale={locale} />
+            ) : null}
+
+            <section
+              aria-labelledby="listing-location-heading"
+              className="space-y-3"
+            >
+              <h2
+                id="listing-location-heading"
+                className="font-display text-xl font-semibold text-ink"
+              >
+                {detailT("location")}
+              </h2>
+
+              <div className="h-80 overflow-hidden rounded-xl border border-border bg-muted">
+                <ListingMapLoader
+                  listings={[listing]}
+                  locale={locale}
+                  resultKey={listing.id}
+                  resultCount={1}
+                  readOnly
+                />
+              </div>
+            </section>
+
+            <ListingSimilarHomes listing={listing} locale={locale} />
+          </div>
+
+          <ListingContactCard
+            listing={listing}
+            locale={locale}
+            className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]"
+          />
+        </div>
+      </div>
+
+      <ListingMobileContactBar listing={listing} locale={locale} />
+    </>
+  );
+}

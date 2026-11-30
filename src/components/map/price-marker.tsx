@@ -15,8 +15,8 @@ export interface PriceMarkerProps {
   listing: Listing;
   locale: Locale;
   state?: MarkerState;
-  onSelect: (id: string) => void;
-  onHoverChange: (id: string | null) => void;
+  onSelect?: (id: string) => void;
+  onHoverChange?: (id: string | null) => void;
   className?: string;
 }
 
@@ -38,34 +38,36 @@ export const PriceMarker = memo(function PriceMarker({
   const tMap = useTranslations("filters.map");
   const price = getMarkerPriceLabel(listing, locale, t("priceFrom"));
   const mode = listing.kind === "sale" ? t("mode.sale") : t("mode.rent");
+  const label = tMap("markerLabel", {
+    title: listing.title[locale],
+    price,
+    mode,
+  });
+  const baseClassName = cn(
+    "relative z-10 h-8 rounded-full border bg-card px-2.5 text-sm font-semibold whitespace-nowrap text-ink shadow-card transition-[transform,background-color,border-color,color] duration-150 motion-reduce:transition-none",
+    state === "default" &&
+      "border-border hover:scale-105 hover:border-ink focus-visible:scale-105",
+    state === "hovered" && "scale-105 border-ink bg-card",
+    state === "selected" &&
+      "z-20 scale-105 border-ink bg-ink text-brand-foreground",
+    "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
+    className,
+  );
 
   return (
     <button
       type="button"
       data-marker-state={state}
-      aria-label={tMap("markerLabel", {
-        title: listing.title[locale],
-        price,
-        mode,
-      })}
+      aria-label={label}
       onClick={(event) => {
         event.stopPropagation();
-        onSelect(listing.id);
+        onSelect?.(listing.id);
       }}
-      onPointerEnter={() => onHoverChange(listing.id)}
-      onPointerLeave={() => onHoverChange(null)}
-      onFocus={() => onHoverChange(listing.id)}
-      onBlur={() => onHoverChange(null)}
-      className={cn(
-        "relative z-10 h-8 rounded-full border bg-card px-2.5 text-sm font-semibold whitespace-nowrap text-ink shadow-card transition-[transform,background-color,border-color,color] duration-150 motion-reduce:transition-none",
-        state === "default" &&
-          "border-border hover:scale-105 hover:border-ink focus-visible:scale-105",
-        state === "hovered" && "scale-105 border-ink bg-card",
-        state === "selected" &&
-          "z-20 scale-105 border-ink bg-ink text-brand-foreground",
-        "focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
-        className,
-      )}
+      onPointerEnter={() => onHoverChange?.(listing.id)}
+      onPointerLeave={() => onHoverChange?.(null)}
+      onFocus={() => onHoverChange?.(listing.id)}
+      onBlur={() => onHoverChange?.(null)}
+      className={baseClassName}
     >
       {price}
     </button>

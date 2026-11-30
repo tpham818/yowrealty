@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref, UIEventHandler } from "react";
 import { SearchXIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -23,6 +23,9 @@ export interface ResultsViewProps {
   hoveredListingId?: string | null;
   onListingHover?: (id: string | null) => void;
   onListingSelect?: (id: string) => void;
+  /** Results list scroll container, used to restore browsing position. */
+  listRef?: Ref<HTMLDivElement>;
+  onListScroll?: UIEventHandler<HTMLDivElement>;
 }
 
 /**
@@ -42,6 +45,8 @@ export function ResultsView({
   hoveredListingId,
   onListingHover,
   onListingSelect,
+  listRef,
+  onListScroll,
 }: ResultsViewProps) {
   const t = useTranslations("filters.results");
   const title = t(kind === "sale" ? "title.sale" : "title.rent");
@@ -78,7 +83,11 @@ export function ResultsView({
           </div>
         </header>
 
-        <div className="flex-1 pb-24 lg:overflow-y-auto lg:pb-0">
+        <div
+          ref={listRef}
+          onScroll={onListScroll}
+          className="flex-1 pb-24 lg:overflow-y-auto lg:pb-0"
+        >
           {results.length > 0 ? (
             <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-1 xl:grid-cols-2">
               {results.map((listing, index) => (

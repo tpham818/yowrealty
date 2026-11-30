@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getDistrict } from "@/lib/data/districts";
 import { ALL_LISTINGS } from "@/lib/data/listings";
+import { readMapCamera } from "@/lib/search/results-state";
 import type { Listing } from "@/types/listing";
 
 import enMessages from "@/messages/en.json";
@@ -53,13 +54,19 @@ vi.mock("react-map-gl/maplibre", async () => {
   type MockProps = {
     children?: import("react").ReactNode;
     onLoad?: () => void;
+    onMoveEnd?: () => void;
     onError?: (event: { error?: Error; sourceId?: string }) => void;
     onClose?: () => void;
     closeButton?: boolean;
+    initialViewState?: {
+      longitude: number;
+      latitude: number;
+      zoom: number;
+    };
   };
 
   const MockMap = React.forwardRef<unknown, MockProps>(function MockMap(
-    { children, onLoad, onError },
+    { children, onLoad, onMoveEnd, onError, initialViewState },
     ref,
   ) {
     React.useImperativeHandle(ref, () => ({
@@ -69,6 +76,8 @@ vi.mock("react-map-gl/maplibre", async () => {
       getMap: () => ({
         setStyle: () => {},
         getContainer: () => ({ clientHeight: 600 }),
+        getCenter: () => ({ lng: 108.25, lat: 16.07 }),
+        getZoom: () => 13,
       }),
     }));
 
@@ -83,12 +92,22 @@ vi.mock("react-map-gl/maplibre", async () => {
         });
       } else {
         onLoad?.();
+        onMoveEnd?.();
       }
       // Run once on mount; the mock has no real map lifecycle.
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
-    return React.createElement("div", { "data-testid": "map" }, children);
+    return React.createElement(
+      "div",
+      {
+        "data-testid": "map",
+        "data-longitude": initialViewState?.longitude,
+        "data-latitude": initialViewState?.latitude,
+        "data-zoom": initialViewState?.zoom,
+      },
+      children,
+    );
   });
 
   function MockMarker({ children }: MockProps) {
@@ -169,6 +188,7 @@ function renderMap(
 
 afterEach(() => {
   delete (globalThis as { __MAP_ERROR__?: boolean }).__MAP_ERROR__;
+  sessionStorage.clear();
   vi.clearAllMocks();
   vi.restoreAllMocks();
 });
@@ -242,10 +262,15 @@ describe("ListingMap", () => {
     expect(
       within(popup).queryByRole("button", { name: "close popup" }),
     ).not.toBeInTheDocument();
-    expect(within(popup).getByRole("link")).toHaveAttribute(
-      "href",
-      `/vi/homes/${listing.slug}`,
-    );
+    const links = within(popup).getAllByRole("link");
+
+    expect(links).toHaveLength(2);
+    for (const link of links) {
+      expect(link).toHaveAttribute("href", `/vi/homes/${listing.slug}`);
+    }
+    expect(
+      within(popup).getByRole("link", { name: listing.title.vi }),
+    ).toHaveAttribute("href", `/vi/homes/${listing.slug}`);
     expect(within(popup).getByText(address)).toBeInTheDocument();
     expect(within(popup).getByText("18,5 tỷ")).toBeInTheDocument();
     expect(
@@ -268,6 +293,53 @@ describe("ListingMap", () => {
     expect(
       within(popup).getByRole("button", { name: "Xem ảnh 2" }),
     ).toHaveAttribute("aria-current", "true");
+  });
+
+  it("restores a saved camera and skips the initial auto-fit", async () => {
+    sessionStorage.setItem(
+      "map:restore",
+      JSON.stringify({ longitude: 108.3, latitude: 16.1, zoom: 14.2 }),
+    );
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderMap([listing], { persistKey: "map:restore" });
+
+    const map = await screen.findByTestId("map");
+
+    expect(map).toHaveAttribute("data-longitude", "108.3");
+    expect(map).toHaveAttribute("data-latitude", "16.1");
+    expect(map).toHaveAttribute("data-zoom", "14.2");
+    expect(mapSpies.flyTo).not.toHaveBeenCalled();
+  });
+
+  it("persists the camera after the map moves", async () => {
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderMap([listing], { persistKey: "map:write" });
+
+    await waitFor(() => {
+      expect(readMapCamera("map:write")).toEqual({
+        longitude: 108.25,
+        latitude: 16.07,
+        zoom: 13,
+      });
+    });
+  });
+
+  it("renders a simple marker without a price or popup in preview mode", async () => {
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderMap([listing], {
+      readOnly: true,
+      selectedListingId: listing.id,
+    });
+
+    expect(
+      await screen.findByRole("img", { name: listing.title.vi }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("18,5 tỷ")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("shows the fallback panel when the archive cannot load", async () => {

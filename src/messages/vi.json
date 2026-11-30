@@ -179,6 +179,8 @@
       "emptyDescription": "Hãy điều chỉnh bộ lọc để xem vị trí các bất động sản.",
       "fallbackTitle": "Không tải được bản đồ",
       "fallbackDescription": "Dữ liệu bản đồ hiện không khả dụng. Danh sách bên cạnh vẫn hoạt động bình thường.",
+      "previewFallbackTitle": "Không tải được bản đồ",
+      "previewFallbackDescription": "Vị trí bản đồ hiện không khả dụng. Thông tin bất động sản vẫn hiển thị đầy đủ.",
       "fallbackCount": "{count} bất động sản",
       "retry": "Thử lại",
       "markerLabel": "{title} — {price} ({mode})"
@@ -197,11 +199,49 @@
       "bathsShort": "PT"
     },
     "unitsAvailable": "{count, plural, other {# căn còn trống}}",
-    "imageCount": "{current}/{total}",
     "imageCountLabel": "Ảnh {current} trên {total}",
     "previousPhoto": "Ảnh trước",
     "nextPhoto": "Ảnh tiếp theo",
-    "showPhoto": "Xem ảnh {number}"
+    "showPhoto": "Xem ảnh {number}",
+    "breadcrumbLabel": "Đường dẫn",
+    "breadcrumb": {
+      "sale": "Mua nhà",
+      "rent": "Thuê nhà"
+    },
+    "detail": {
+      "galleryLabel": "Ảnh bất động sản",
+      "seeAllPhotos": "Xem tất cả {count} ảnh",
+      "website": "Website dự án",
+      "backToListing": "Quay lại tin đăng",
+      "closeGallery": "Đóng thư viện ảnh",
+      "listedOn": "Đăng ngày {date}",
+      "about": "Mô tả",
+      "amenities": "Tiện ích",
+      "views": "Tầm nhìn",
+      "location": "Vị trí",
+      "pricingAndAvailability": "Giá và tình trạng",
+      "floorPlanColumns": {
+        "unit": "Căn hộ",
+        "beds": "PN",
+        "baths": "PT",
+        "area": "Diện tích",
+        "priceFrom": "Giá từ",
+        "available": "Còn trống"
+      },
+      "soldOut": "Hết",
+      "floorPlanNote": "Giá và tình trạng có thể thay đổi",
+      "similar": "Bất động sản tương tự",
+      "contact": {
+        "title": "Liên hệ tư vấn",
+        "agentName": "Đội ngũ YOW Realty",
+        "agentRole": "Tư vấn viên bất động sản",
+        "phoneLabel": "Điện thoại",
+        "emailLabel": "Email",
+        "hoursLabel": "Giờ làm việc",
+        "button": "Liên hệ"
+      },
+      "mobileCtaLabel": "Liên hệ về bất động sản này"
+    }
   },
   "contact": {},
   "footer": {

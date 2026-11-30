@@ -40,6 +40,7 @@ export const RENT_LISTINGS: Listing[] = [
     listedAt: "2026-11-02",
     featured: true,
     unitsAvailable: 12,
+    websiteUrl: "https://muongthanh.com/",
     floorPlans: [
       {
         id: "muong-thanh-studio",

@@ -179,6 +179,8 @@
       "emptyDescription": "Adjust your filters to see listing locations.",
       "fallbackTitle": "Map unavailable",
       "fallbackDescription": "Map tiles could not be loaded. The list still works normally.",
+      "previewFallbackTitle": "Map unavailable",
+      "previewFallbackDescription": "The map location is unavailable right now. The listing details are still shown.",
       "fallbackCount": "{count, plural, one {# home} other {# homes}}",
       "retry": "Retry",
       "markerLabel": "{title} — {price} ({mode})"
@@ -197,11 +199,49 @@
       "bathsShort": "ba"
     },
     "unitsAvailable": "{count, plural, one {# unit available} other {# units available}}",
-    "imageCount": "{current}/{total}",
     "imageCountLabel": "Photo {current} of {total}",
     "previousPhoto": "Previous photo",
     "nextPhoto": "Next photo",
-    "showPhoto": "Show photo {number}"
+    "showPhoto": "Show photo {number}",
+    "breadcrumbLabel": "Breadcrumb",
+    "breadcrumb": {
+      "sale": "Homes for sale",
+      "rent": "Homes for rent"
+    },
+    "detail": {
+      "galleryLabel": "Property photos",
+      "seeAllPhotos": "See all {count} photos",
+      "website": "Property website",
+      "backToListing": "Back to listing",
+      "closeGallery": "Close photo viewer",
+      "listedOn": "Listed {date}",
+      "about": "About this home",
+      "amenities": "Amenities",
+      "views": "Views",
+      "location": "Location",
+      "pricingAndAvailability": "Pricing and availability",
+      "floorPlanColumns": {
+        "unit": "Unit",
+        "beds": "Beds",
+        "baths": "Baths",
+        "area": "Area",
+        "priceFrom": "Price from",
+        "available": "Available"
+      },
+      "soldOut": "Sold out",
+      "floorPlanNote": "Pricing and availability subject to change",
+      "similar": "Similar homes",
+      "contact": {
+        "title": "Talk to an agent",
+        "agentName": "The YOW Realty team",
+        "agentRole": "Real estate advisors",
+        "phoneLabel": "Phone",
+        "emailLabel": "Email",
+        "hoursLabel": "Hours",
+        "button": "Contact"
+      },
+      "mobileCtaLabel": "Contact us about this home"
+    }
   },
   "contact": {},
   "footer": {

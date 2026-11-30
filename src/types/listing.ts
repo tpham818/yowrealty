@@ -97,6 +97,8 @@ export interface BuildingListing extends ListingBase {
   /** Sum of `floorPlans[].available`; there is no single beds/baths/area. */
   unitsAvailable: number;
   floorPlans: FloorPlan[];
+  /** Optional official project website, shown on the detail page. */
+  websiteUrl?: string;
 }
 
 export type Listing = SingleListing | BuildingListing;

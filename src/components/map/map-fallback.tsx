@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 export interface MapFallbackProps {
   resultCount: number;
   onRetry: () => void;
+  /** The detail-page preview has no list beside it, so it drops the count. */
+  variant?: "results" | "preview";
   className?: string;
 }
 
@@ -20,9 +22,11 @@ export interface MapFallbackProps {
 export function MapFallback({
   resultCount,
   onRetry,
+  variant = "results",
   className,
 }: MapFallbackProps) {
   const t = useTranslations("filters.map");
+  const isPreview = variant === "preview";
 
   return (
     <div
@@ -38,16 +42,18 @@ export function MapFallback({
 
       <div className="space-y-1">
         <p className="font-display text-lg font-semibold text-ink">
-          {t("fallbackTitle")}
+          {t(isPreview ? "previewFallbackTitle" : "fallbackTitle")}
         </p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          {t("fallbackDescription")}
+          {t(isPreview ? "previewFallbackDescription" : "fallbackDescription")}
         </p>
       </div>
 
-      <p className="text-sm font-medium text-ink tabular-nums">
-        {t("fallbackCount", { count: resultCount })}
-      </p>
+      {isPreview ? null : (
+        <p className="text-sm font-medium text-ink tabular-nums">
+          {t("fallbackCount", { count: resultCount })}
+        </p>
+      )}
 
       <Button type="button" variant="outline" onClick={onRetry}>
         {t("retry")}

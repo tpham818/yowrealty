@@ -2,8 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatPrice,
+  formatPriceRange,
+  formatPriceRangeShort,
   formatPriceShort,
   formatRent,
+  formatRentRange,
+  formatRentRangeShort,
   formatRentShort,
   fromUsd,
   toUsd,
@@ -86,5 +90,47 @@ describe("formatRentShort", () => {
     expect(formatRentShort(25_000_000, "en")).toBe("$962/mo");
     expect(formatRentShort(30_000_000, "en")).toBe("$1.2K/mo");
     expect(formatRentShort(45_000_000, "en")).toBe("$1.7K/mo");
+  });
+});
+
+describe("formatPriceRange", () => {
+  it("joins both ends with an en dash", () => {
+    expect(formatPriceRange(2_100_000_000, 4_600_000_000, "vi")).toBe(
+      `2.100.000.000${NBSP}₫ – 4.600.000.000${NBSP}₫`,
+    );
+    expect(formatPriceRange(2_100_000_000, 4_600_000_000, "en")).toBe(
+      "$80,769 – $176,923",
+    );
+  });
+});
+
+describe("formatRentRange", () => {
+  it("appends one locale-specific rent suffix to the range", () => {
+    expect(formatRentRange(6_000_000, 16_000_000, "vi")).toBe(
+      `6.000.000${NBSP}₫ – 16.000.000${NBSP}₫/tháng`,
+    );
+    expect(formatRentRange(6_000_000, 16_000_000, "en")).toBe("$231 – $615/mo");
+  });
+});
+
+describe("formatPriceRangeShort", () => {
+  it("joins compact prices with an en dash", () => {
+    expect(formatPriceRangeShort(2_100_000_000, 4_600_000_000, "vi")).toBe(
+      "2,1 tỷ – 4,6 tỷ",
+    );
+    expect(formatPriceRangeShort(2_100_000_000, 4_600_000_000, "en")).toBe(
+      "$81K – $177K",
+    );
+  });
+});
+
+describe("formatRentRangeShort", () => {
+  it("appends one locale-specific rent suffix to the compact range", () => {
+    expect(formatRentRangeShort(6_000_000, 16_000_000, "vi")).toBe(
+      "6 triệu – 16 triệu/tháng",
+    );
+    expect(formatRentRangeShort(6_000_000, 16_000_000, "en")).toBe(
+      "$231 – $615/mo",
+    );
   });
 });

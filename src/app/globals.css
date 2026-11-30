@@ -28,6 +28,8 @@
   --surface: oklch(0.9708 0.0086 84.57);
   --muted: oklch(0.9382 0.0103 81.79);
   --border: oklch(0.6323 0.0163 80.68);
+  /* Availability indicator (floor-plan table). */
+  --success: oklch(0.627 0.17 149.2);
 
   /* Shared shell measurements. The sticky filter bar and map use
      `--header-h` in later tickets, so keep it here rather than in a class. */
@@ -117,6 +119,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-success: var(--success);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
