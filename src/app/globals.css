@@ -152,3 +152,11 @@
     @apply bg-brand text-brand-foreground;
   }
 }
+
+/* MapLibre's popup ships with its own padding; the mini-card supplies its
+   own spacing, so trim the default shell without replacing the control. */
+.listing-map-popup .maplibregl-popup-content {
+  padding: 0.25rem;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}

@@ -50,6 +50,36 @@ Every variable lives in [`.env.example`](./.env.example) with notes. `.env*`
 files are git-ignored; commit only `.env.example`. No variables are required to
 build or run the foundation placeholder.
 
+## Map tiles and assets
+
+The results map uses MapLibre with a self-hosted Protomaps PMTiles archive. No
+vendor key is required, and local development works with **no environment
+variables**: the app falls back to `/tiles/da-nang.pmtiles`.
+
+```bash
+# BUILD_DATE comes from https://maps.protomaps.com/builds/
+BUILD_DATE=20261125 bash scripts/fetch-tiles.sh
+npm run dev   # /vi/buy or /en/rent
+```
+
+The development archive is git-ignored. Production extracts Vietnam (or
+central Vietnam) at z0–15, uploads it to a public-read Cloudflare R2 bucket with
+CORS and `Range` support, and sets `NEXT_PUBLIC_PMTILES_URL` to the versioned
+file URL. Verify `curl -I -H "Range: bytes=0-1" <url>` returns `206 Partial
+Content`; a server that ignores `Range` makes PMTiles unusable. Refresh by
+extracting a new file under a new dated name, updating the env var, and
+redeploying (never overwrite an immutably cached archive).
+
+Glyphs and the light sprite are committed under `public/map-assets/` and served
+by the app; `scripts/fetch-map-assets.sh` restores missing files. Fonts are
+OFL-licensed (see `public/map-assets/fonts/OFL.txt`), and OpenStreetMap
+attribution stays visible in the map control and the fallback panel.
+
+MapLibre's worker is served from `public/maplibre/maplibre-gl-worker.mjs`
+because Turbopack cannot resolve the package's built-in worker URL under
+`next dev`. Run `bash scripts/sync-maplibre-worker.sh` after upgrading
+`maplibre-gl`.
+
 ## Project layout
 
 ```

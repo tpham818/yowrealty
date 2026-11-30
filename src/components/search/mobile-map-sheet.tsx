@@ -4,6 +4,8 @@ import { useState } from "react";
 import { MapIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { ListingMapLoader } from "@/components/map/listing-map-loader";
+import { MapSkeleton } from "@/components/map/map-skeleton";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -13,14 +15,34 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { MapPlaceholder } from "./map-placeholder";
+import type { Locale } from "@/i18n/routing";
+import type { Listing } from "@/types/listing";
+
+export interface MobileMapSheetProps {
+  listings: readonly Listing[];
+  locale: Locale;
+  resultKey: string;
+  resultCount: number;
+  selectedListingId: string | null;
+  hoveredListingId: string | null;
+  onHoverChange: (id: string | null) => void;
+  onSelect: (id: string | null) => void;
+}
 
 /**
- * Mobile map trigger and sheet. The map itself arrives in YOW-0010; this owns
- * the floating button, focus trap and scroll lock so the final component can
- * drop into the same slot.
+ * Mobile map trigger and sheet. The MapLibre chunk is only requested when the
+ * sheet opens; closing unmounts the map and its WebGL canvas.
  */
-export function MobileMapSheet() {
+export function MobileMapSheet({
+  listings,
+  locale,
+  resultKey,
+  resultCount,
+  selectedListingId,
+  hoveredListingId,
+  onHoverChange,
+  onSelect,
+}: MobileMapSheetProps) {
   const t = useTranslations("filters.map");
   const [open, setOpen] = useState(false);
 
@@ -41,11 +63,11 @@ export function MobileMapSheet() {
         <SheetContent
           side="bottom"
           showCloseButton={false}
-          className="h-[80dvh] gap-0 p-0"
+          className="h-[85dvh] gap-0 p-0"
         >
           <SheetHeader className="flex flex-row items-center justify-between border-b border-border px-4 py-3">
             <SheetTitle className="font-display text-lg">
-              {t("title")}
+              {t("label")}
             </SheetTitle>
             <SheetDescription className="sr-only">
               {t("description")}
@@ -63,7 +85,20 @@ export function MobileMapSheet() {
           </SheetHeader>
 
           <div className="min-h-0 flex-1">
-            <MapPlaceholder className="min-h-full" />
+            {open ? (
+              <ListingMapLoader
+                listings={listings}
+                locale={locale}
+                resultKey={resultKey}
+                resultCount={resultCount}
+                selectedListingId={selectedListingId}
+                hoveredListingId={hoveredListingId}
+                onHoverChange={onHoverChange}
+                onSelect={onSelect}
+              />
+            ) : (
+              <MapSkeleton />
+            )}
           </div>
         </SheetContent>
       </Sheet>

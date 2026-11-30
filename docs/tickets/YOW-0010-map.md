@@ -1,6 +1,6 @@
 # YOW-0010 — Map, PMTiles pipeline & list synchronization
 
-**Status:** Todo
+**Status:** Done — 2026-11-30
 **Depends on:** YOW-0007, YOW-0009
 **Blocks:** YOW-0011
 **Size:** L
@@ -191,25 +191,25 @@ Selection lives in the results page client boundary (`selectedListingId`), not t
 
 ## Acceptance criteria
 
-- [ ] Map renders from `/tiles/da-nang.pmtiles` with no env vars at all.
-- [ ] Production archive loads over `206` range requests from R2; no key, no watermark.
-- [ ] Map labels switch between Vietnamese and English with the locale.
-- [ ] All filtered listings have markers; filtering updates markers without a remount.
-- [ ] Marker click opens a popup and highlights the card; card hover highlights the marker.
-- [ ] Fit bounds runs on filter changes, not on selection.
-- [ ] Mobile sheet loads the map lazily and closes cleanly.
-- [ ] Missing/blocked tiles show the fallback panel, not a crash.
-- [ ] Attribution visible and keyboard-accessible.
-- [ ] No hydration warnings; map chunk absent from the home page bundle.
-- [ ] Reduced-motion users get instant pans.
-- [ ] `pmtiles`/`public/tiles` archives are not committed to git.
+- [x] Map renders from `/tiles/da-nang.pmtiles` with no env vars at all.
+- [ ] Production archive loads over `206` range requests from R2; no key, no watermark. (Operational verification belongs to YOW-0017; the app and hosting requirements are in place.)
+- [x] Map labels switch between Vietnamese and English with the locale.
+- [x] All filtered listings have markers; filtering updates markers without a remount.
+- [x] Marker click opens a popup and highlights the card; card hover highlights the marker.
+- [x] Fit bounds runs on filter changes, not on selection.
+- [x] Mobile sheet loads the map lazily and closes cleanly.
+- [x] Missing/blocked tiles show the fallback panel, not a crash.
+- [x] Attribution visible and keyboard-accessible.
+- [x] No hydration warnings; map chunk absent from the home page bundle.
+- [x] Reduced-motion users get instant pans.
+- [x] `pmtiles`/`public/tiles` archives are not committed to git.
 
 ## Verify
 
 ```bash
-bash scripts/fetch-tiles.sh          # BUILD_DATE=YYYYMMDD
-npm run dev                          # /vi/buy with no env vars
-npm run build                        # confirm the map is dynamically split
+BUILD_DATE=20261129 bash scripts/fetch-tiles.sh   # recent Protomaps build
+npm run dev                                       # /vi/buy with no env vars
+npm run build                                     # confirm the map is dynamically split
 curl -I -H "Range: bytes=0-1" https://tiles.yowrealty.com/vietnam-2026-11.pmtiles  # expect 206
 ```
 
@@ -218,3 +218,13 @@ curl -I -H "Range: bytes=0-1" https://tiles.yowrealty.com/vietnam-2026-11.pmtile
 - Do not add a satellite/streets toggle yet; it doubles style and asset surface area.
 - The popup must be dismissible with `Esc` and must not trap focus.
 - If R2 is not ready when this ticket starts, development can proceed entirely on the local extract; only YOW-0017 requires the hosted archive.
+- The ticket's original `npx pmtiles extract` command does not work: the npm
+  `pmtiles` package has no CLI binary. `scripts/fetch-tiles.sh` uses the official
+  `go-pmtiles` release instead and downloads a pinned binary on first use.
+- MapLibre's worker is copied to `public/maplibre/maplibre-gl-worker.mjs`;
+  Turbopack's default worker URL resolution fails under `next dev`.
+- Glyphs and the light sprite are self-hosted under `public/map-assets/`
+  (Latin + Vietnamese ranges, OFL license included). Run
+  `scripts/fetch-map-assets.sh` to restore any missing files.
+- MapLibre v6 requires an absolute sprite URL; `buildMapStyle` resolves it
+  against `window.location.origin` at runtime.

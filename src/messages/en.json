@@ -174,8 +174,15 @@
       "close": "Close map",
       "title": "Listings map",
       "description": "See where the listings are on the map.",
-      "placeholderTitle": "Map coming soon",
-      "placeholderDescription": "Listing locations and prices will appear here."
+      "loading": "Loading map…",
+      "emptyTitle": "No homes on the map",
+      "emptyDescription": "Adjust your filters to see listing locations.",
+      "fallbackTitle": "Map unavailable",
+      "fallbackDescription": "Map tiles could not be loaded. The list still works normally.",
+      "fallbackCount": "{count, plural, one {# home} other {# homes}}",
+      "retry": "Retry",
+      "popupDetails": "View details",
+      "markerLabel": "{title} — {price} ({mode})"
     }
   },
   "listing": {

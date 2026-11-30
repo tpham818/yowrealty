@@ -174,8 +174,15 @@
       "close": "Đóng bản đồ",
       "title": "Bản đồ bất động sản",
       "description": "Xem vị trí các bất động sản trên bản đồ.",
-      "placeholderTitle": "Bản đồ đang được hoàn thiện",
-      "placeholderDescription": "Vị trí và giá của từng bất động sản sẽ hiển thị tại đây."
+      "loading": "Đang tải bản đồ…",
+      "emptyTitle": "Không có bất động sản trên bản đồ",
+      "emptyDescription": "Hãy điều chỉnh bộ lọc để xem vị trí các bất động sản.",
+      "fallbackTitle": "Không tải được bản đồ",
+      "fallbackDescription": "Dữ liệu bản đồ hiện không khả dụng. Danh sách bên cạnh vẫn hoạt động bình thường.",
+      "fallbackCount": "{count} bất động sản",
+      "retry": "Thử lại",
+      "popupDetails": "Xem chi tiết",
+      "markerLabel": "{title} — {price} ({mode})"
     }
   },
   "listing": {

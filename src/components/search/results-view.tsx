@@ -2,22 +2,27 @@ import type { ReactNode } from "react";
 import { SearchXIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { MapSkeleton } from "@/components/map/map-skeleton";
 import { ListingCard } from "@/components/listings/listing-card";
 import type { Locale } from "@/i18n/routing";
 import type { Listing, ListingKind } from "@/types/listing";
-
-import { MapPlaceholder } from "./map-placeholder";
 
 export interface ResultsViewProps {
   locale: Locale;
   kind: ListingKind;
   results: readonly Listing[];
+  /** Map node supplied by the client explorer; a skeleton in the fallback. */
+  map?: ReactNode;
   /** Sort control supplied by the client explorer; omitted in the fallback. */
   sort?: ReactNode;
   /** Clear-filters action supplied by the client explorer. */
   emptyAction?: ReactNode;
   /** Mobile map trigger/sheet; omitted in the fallback. */
   mobileMap?: ReactNode;
+  selectedListingId?: string | null;
+  hoveredListingId?: string | null;
+  onListingHover?: (id: string | null) => void;
+  onListingSelect?: (id: string) => void;
 }
 
 /**
@@ -29,9 +34,14 @@ export function ResultsView({
   locale,
   kind,
   results,
+  map,
   sort,
   emptyAction,
   mobileMap,
+  selectedListingId,
+  hoveredListingId,
+  onListingHover,
+  onListingSelect,
 }: ResultsViewProps) {
   const t = useTranslations("filters.results");
   const title = t(kind === "sale" ? "title.sale" : "title.rent");
@@ -42,7 +52,7 @@ export function ResultsView({
   return (
     <div className="flex flex-col lg:h-[calc(100dvh-var(--header-h)-var(--filterbar-h))] lg:flex-row lg:overflow-hidden">
       <div className="hidden lg:block lg:h-full lg:w-3/5 lg:border-r lg:border-border">
-        <MapPlaceholder />
+        {map ?? <MapSkeleton />}
       </div>
 
       <section
@@ -72,12 +82,49 @@ export function ResultsView({
           {results.length > 0 ? (
             <ul className="flex flex-col gap-3 p-3 sm:p-4">
               {results.map((listing, index) => (
-                <li key={listing.id}>
+                <li
+                  key={listing.id}
+                  data-listing-id={listing.id}
+                  onPointerEnter={
+                    onListingHover
+                      ? () => onListingHover(listing.id)
+                      : undefined
+                  }
+                  onPointerLeave={
+                    onListingHover ? () => onListingHover(null) : undefined
+                  }
+                  onFocus={
+                    onListingHover
+                      ? () => onListingHover(listing.id)
+                      : undefined
+                  }
+                  onBlur={
+                    onListingHover
+                      ? (event) => {
+                          const next = event.relatedTarget;
+
+                          if (
+                            !(next instanceof Node) ||
+                            !event.currentTarget.contains(next)
+                          ) {
+                            onListingHover(null);
+                          }
+                        }
+                      : undefined
+                  }
+                  onClick={
+                    onListingSelect
+                      ? () => onListingSelect(listing.id)
+                      : undefined
+                  }
+                >
                   <ListingCard
                     listing={listing}
                     locale={locale}
                     variant="list"
                     priority={index < 2}
+                    highlighted={hoveredListingId === listing.id}
+                    selected={selectedListingId === listing.id}
                   />
                 </li>
               ))}

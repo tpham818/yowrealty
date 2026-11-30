@@ -28,6 +28,10 @@ export interface ListingCardProps {
   priority?: boolean;
   /** Injectable clock for deterministic "Mới" badges in tests. */
   now?: Date;
+  /** Hovered or selected from the map; darkens the border. */
+  highlighted?: boolean;
+  /** Selected marker; adds a persistent focus ring. */
+  selected?: boolean;
   className?: string;
 }
 
@@ -66,6 +70,8 @@ export function ListingCard({
   variant = "grid",
   priority = false,
   now,
+  highlighted = false,
+  selected = false,
   className,
 }: ListingCardProps) {
   const t = useTranslations("listing");
@@ -93,8 +99,13 @@ export function ListingCard({
   return (
     <Link
       href={`/homes/${listing.slug}`}
+      aria-current={selected ? "true" : undefined}
+      data-active={selected ? "selected" : highlighted ? "hovered" : undefined}
       className={cn(
         "group relative block overflow-hidden rounded-xl border border-border bg-card text-left transition-shadow hover:shadow-card focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none",
+        highlighted && "border-ink shadow-card",
+        selected &&
+          "border-ink shadow-card ring-2 ring-ink ring-offset-2 ring-offset-background",
         VARIANT_CLASSES[variant],
         className,
       )}
