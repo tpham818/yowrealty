@@ -108,10 +108,29 @@ describe("AllFiltersTrigger", () => {
     expect(onApply).toHaveBeenCalledWith({
       amenities: null,
       views: null,
-      minArea: 93,
-      maxArea: 186,
+      minArea: 92.9,
+      maxArea: 185.81,
       keywords: "sun symphony",
     });
+  });
+
+  it("accepts a zero minimum area", async () => {
+    const user = userEvent.setup();
+    const { onApply } = renderFilters({}, "en");
+    await openDialog(user);
+
+    await user.type(screen.getByLabelText("Min"), "0");
+    await user.type(screen.getByLabelText("Max"), "100");
+    await user.click(screen.getByRole("button", { name: "Apply" }));
+
+    expect(onApply).toHaveBeenCalledWith({
+      amenities: null,
+      views: null,
+      minArea: 0,
+      maxArea: 9.29,
+      keywords: null,
+    });
+    expect(screen.queryByText("Enter a valid area.")).not.toBeInTheDocument();
   });
 
   it("announces an invalid size and does not apply", async () => {

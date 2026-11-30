@@ -95,15 +95,20 @@ function parseLocalizedNumber(value: string, locale: Locale): number | null {
 
 /**
  * Parse a user-entered area (in the locale's display unit) back to canonical
- * m². Returns `null` for empty, non-numeric or non-positive input.
+ * m². Returns `null` for empty, non-numeric or negative input.
+ *
+ * Two decimal places are enough to round-trip every whole square-foot value:
+ * 100 sqft → 9.29 m² → 100 sqft, instead of 9 m² → 97 sqft.
  */
 export function parseAreaToM2(value: string, locale: Locale): number | null {
   const unit = detectUnit(value, locale);
   const parsed = parseLocalizedNumber(value, locale);
 
-  if (parsed === null || parsed <= 0) {
+  if (parsed === null || parsed < 0) {
     return null;
   }
 
-  return Math.round(unit === "sqft" ? parsed / SQFT_PER_M2 : parsed);
+  const m2 = unit === "sqft" ? parsed / SQFT_PER_M2 : parsed;
+
+  return m2 === 0 ? 0 : Math.round(m2 * 100) / 100;
 }

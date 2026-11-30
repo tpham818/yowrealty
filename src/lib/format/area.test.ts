@@ -52,29 +52,39 @@ describe("formatAreaInput", () => {
       expect(Math.abs((parsed as number) - m2)).toBeLessThanOrEqual(1);
     }
   });
+
+  it("round-trips typed square feet exactly", () => {
+    for (const sqft of ["0", "100", "1,000", "2,500"]) {
+      const m2 = parseAreaToM2(sqft, "en");
+
+      expect(m2).not.toBeNull();
+      expect(formatAreaInput(m2 as number, "en")).toBe(sqft.replace(",", ""));
+    }
+  });
 });
 
 describe("parseAreaToM2", () => {
   it("parses the locale's default unit", () => {
     expect(parseAreaToM2("85", "vi")).toBe(85);
-    expect(parseAreaToM2("915", "en")).toBe(85);
+    expect(parseAreaToM2("915", "en")).toBe(85.01);
   });
 
   it("respects an explicit unit suffix", () => {
-    expect(parseAreaToM2("915 sqft", "vi")).toBe(85);
+    expect(parseAreaToM2("915 sqft", "vi")).toBe(85.01);
     expect(parseAreaToM2("85 m²", "en")).toBe(85);
   });
 
   it("handles locale-specific grouping and decimal separators", () => {
     expect(parseAreaToM2("1.200", "vi")).toBe(1_200);
-    expect(parseAreaToM2("1,200", "en")).toBe(111);
-    expect(parseAreaToM2("85,5 m²", "vi")).toBe(86);
+    expect(parseAreaToM2("1,200", "en")).toBe(111.48);
+    expect(parseAreaToM2("85,5 m²", "vi")).toBe(85.5);
   });
 
-  it("returns null for empty or invalid input", () => {
+  it("allows zero but rejects other invalid input", () => {
+    expect(parseAreaToM2("0", "vi")).toBe(0);
+    expect(parseAreaToM2("0", "en")).toBe(0);
     expect(parseAreaToM2("", "vi")).toBeNull();
     expect(parseAreaToM2("abc", "en")).toBeNull();
-    expect(parseAreaToM2("0", "vi")).toBeNull();
     expect(parseAreaToM2("-10", "en")).toBeNull();
   });
 });

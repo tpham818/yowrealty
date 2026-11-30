@@ -84,9 +84,13 @@
     },
     "price": {
       "label": "Giá",
+      "rangeLabel": "Khoảng giá",
       "min": "Tối thiểu",
       "max": "Tối đa",
+      "minPlaceholder": "Không tối thiểu",
+      "maxPlaceholder": "Không tối đa",
       "any": "Không giới hạn",
+      "invalid": "Vui lòng nhập giá hợp lệ.",
       "apply": "Áp dụng",
       "clear": "Xóa giá",
       "from": "từ {price}",

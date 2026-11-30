@@ -9,6 +9,7 @@ import { ListingMapLoader } from "@/components/map/listing-map-loader";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/routing";
 import { applyFilters } from "@/lib/filters/apply";
+import { getPriceCeilingVnd } from "@/lib/filters/price-range";
 import {
   filterParsers,
   serializeFilters,
@@ -66,6 +67,10 @@ export function ResultsExplorer({
   const results = useMemo(
     () => applyFilters(listings, { ...filters, kind }, locale),
     [filters, kind, listings, locale],
+  );
+  const priceCeiling = useMemo(
+    () => getPriceCeilingVnd(listings, locale, kind),
+    [kind, listings, locale],
   );
 
   // Stable filter identity for the map's fit-bounds effect. Sorting changes
@@ -221,7 +226,7 @@ export function ResultsExplorer({
 
   return (
     <>
-      <FilterBar kind={kind} locale={locale} />
+      <FilterBar kind={kind} locale={locale} priceCeiling={priceCeiling} />
       <ResultsView
         locale={locale}
         kind={kind}

@@ -84,9 +84,13 @@
     },
     "price": {
       "label": "Price",
+      "rangeLabel": "Price range",
       "min": "Min",
       "max": "Max",
+      "minPlaceholder": "No min",
+      "maxPlaceholder": "No max",
       "any": "No limit",
+      "invalid": "Enter a valid price.",
       "apply": "Apply",
       "clear": "Clear price",
       "from": "from {price}",

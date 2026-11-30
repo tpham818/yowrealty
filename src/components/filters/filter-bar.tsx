@@ -22,13 +22,14 @@ import { SearchInput } from "./search-input";
 export interface FilterBarProps {
   kind: ListingKind;
   locale: Locale;
+  priceCeiling: number;
 }
 
 /**
  * Sticky quick-filter bar. Every control writes the URL with nuqs, which the
  * results explorer already reads; filtering itself stays in the browser.
  */
-export function FilterBar({ kind, locale }: FilterBarProps) {
+export function FilterBar({ kind, locale, priceCeiling }: FilterBarProps) {
   const [state, setState] = useQueryStates(filterParsers, {
     history: "replace",
     scroll: false,
@@ -52,6 +53,7 @@ export function FilterBar({ kind, locale }: FilterBarProps) {
           locale={locale}
           minPrice={filters.minPrice}
           maxPrice={filters.maxPrice}
+          priceCeiling={priceCeiling}
           onChange={update}
         />
         <BedsBathsFilter
