@@ -7,6 +7,7 @@ import { getListingSummary } from "@/lib/listings/summary";
 import {
   getDistricts,
   getFeaturedListings,
+  getFeaturedOrNewestListings,
   getListingBySlug,
   getListings,
   getSimilarListings,
@@ -220,6 +221,44 @@ describe("getFeaturedListings", () => {
 
   it("returns an empty list for a non-positive limit", async () => {
     await expect(getFeaturedListings(0)).resolves.toEqual([]);
+  });
+});
+
+describe("getFeaturedOrNewestListings", () => {
+  it("returns featured listings when there are enough", async () => {
+    const listings = await getFeaturedOrNewestListings(4);
+
+    expect(listings).toHaveLength(4);
+    expect(listings.every((listing) => listing.featured)).toBe(true);
+  });
+
+  it("tops up with the newest listings when featured run out", async () => {
+    const featuredCount = ALL_LISTINGS.filter(
+      (listing) => listing.featured,
+    ).length;
+    const limit = featuredCount + 3;
+    const listings = await getFeaturedOrNewestListings(limit);
+
+    expect(listings).toHaveLength(limit);
+    expect(new Set(listings.map((listing) => listing.id)).size).toBe(limit);
+    expect(
+      listings.slice(0, featuredCount).every((listing) => listing.featured),
+    ).toBe(true);
+
+    const topUp = listings.slice(featuredCount);
+
+    expect(topUp.every((listing) => !listing.featured)).toBe(true);
+
+    for (let index = 1; index < topUp.length; index += 1) {
+      const previous = topUp[index - 1]?.listedAt ?? "";
+      const current = topUp[index]?.listedAt ?? "";
+
+      expect(previous.localeCompare(current)).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it("returns an empty list for a non-positive limit", async () => {
+    await expect(getFeaturedOrNewestListings(0)).resolves.toEqual([]);
   });
 });
 

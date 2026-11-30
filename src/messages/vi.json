@@ -18,9 +18,58 @@
     }
   },
   "home": {
-    "eyebrow": "YOW Realty",
-    "title": "Bất động sản Đà Nẵng",
-    "description": "Nhà đất và căn hộ tại Đà Nẵng. Trang tìm kiếm song ngữ đang được hoàn thiện."
+    "hero": {
+      "title": "Tìm ngôi nhà của bạn tại Đà Nẵng",
+      "subtitle": "Mua bán và cho thuê nhà ở, căn hộ, biệt thự ven biển.",
+      "imageAlt": "Toàn cảnh đường bờ biển Đà Nẵng nhìn từ trên cao"
+    },
+    "search": {
+      "modeLabel": "Chọn hình thức",
+      "tabs": {
+        "buy": "Mua",
+        "rent": "Thuê"
+      },
+      "label": "Từ khóa tìm kiếm",
+      "placeholder": {
+        "buy": "Địa điểm, khu vực, từ khóa",
+        "rent": "Địa điểm, khu vực, từ khóa cho thuê"
+      },
+      "submit": "Tìm kiếm"
+    },
+    "stats": {
+      "_sampleDataNote": "SAMPLE DATA: các số liệu này cần được xác minh trước khi ra mắt.",
+      "label": "Thống kê YOW Realty",
+      "items": {
+        "sold": {
+          "value": "500+",
+          "label": "Nhà đã bán"
+        },
+        "active": {
+          "value": "120+",
+          "label": "Tin đang đăng"
+        },
+        "days": {
+          "value": "32",
+          "label": "Ngày trung bình trên thị trường"
+        },
+        "rating": {
+          "value": "4,9/5",
+          "label": "Đánh giá khách hàng"
+        }
+      }
+    },
+    "featured": {
+      "title": "Nhà nổi bật",
+      "viewAll": "Xem tất cả"
+    },
+    "contactCta": {
+      "title": "Cần tư vấn chọn nhà?",
+      "description": "Đội ngũ YOW Realty am hiểu từng khu phố và đồng hành cùng bạn từ lúc tìm kiếm đến khi nhận chìa khóa.",
+      "bulletLocal": "Am hiểu thị trường địa phương",
+      "bulletVerified": "Tin đăng đã được xác minh",
+      "bulletBilingual": "Hỗ trợ song ngữ Việt – Anh",
+      "button": "Liên hệ tư vấn"
+    }
   },
   "filters": {},
   "listing": {

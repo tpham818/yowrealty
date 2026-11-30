@@ -120,6 +120,31 @@ export async function getFeaturedListings(limit: number): Promise<Listing[]> {
 }
 
 /**
+ * Featured listings for the home page, topped up with the newest listings
+ * when fewer than `limit` are marked featured so the row is always full.
+ */
+export async function getFeaturedOrNewestListings(
+  limit: number,
+): Promise<Listing[]> {
+  if (limit <= 0) {
+    return [];
+  }
+
+  const featured = await getFeaturedListings(limit);
+
+  if (featured.length >= limit) {
+    return featured;
+  }
+
+  const featuredIds = new Set(featured.map((listing) => listing.id));
+  const newest = ALL_LISTINGS.filter((listing) => !featuredIds.has(listing.id))
+    .sort(compareListings("newest"))
+    .slice(0, limit - featured.length);
+
+  return [...featured, ...newest];
+}
+
+/**
  * Related listings of the same kind, ranked by shared district, then shared
  * property type, then featured status and closeness in price.
  */

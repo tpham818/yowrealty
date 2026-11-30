@@ -1,24 +1,60 @@
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
+import { HomeContactCta } from "@/components/home/contact-cta";
+import { HomeFeaturedListings } from "@/components/home/featured-listings";
+import { HomeHero } from "@/components/home/hero";
+import { HomeStats } from "@/components/home/stats";
 import { resolveLocale } from "@/i18n/resolve-locale";
+import { IMAGES } from "@/lib/data/images";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale: rawLocale } = await params;
+  const locale = resolveLocale(rawLocale);
+
+  const seo = await getTranslations({ locale, namespace: "seo" });
+  const hero = await getTranslations({ locale, namespace: "home.hero" });
+  const heroImage = {
+    url: IMAGES.coastAerial.url,
+    alt: hero("imageAlt"),
+  };
+
+  return {
+    title: { absolute: seo("title") },
+    description: seo("description"),
+    alternates: {
+      canonical: `/${locale}`,
+      languages: {
+        vi: "/vi",
+        en: "/en",
+        "x-default": "/vi",
+      },
+    },
+    openGraph: {
+      type: "website",
+      siteName: seo("siteName"),
+      title: seo("title"),
+      description: seo("description"),
+      url: `/${locale}`,
+      locale: locale === "vi" ? "vi_VN" : "en_US",
+      alternateLocale: locale === "vi" ? ["en_US"] : ["vi_VN"],
+      images: [heroImage],
+    },
+  };
+}
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale: rawLocale } = await params;
   const locale = resolveLocale(rawLocale);
 
-  const t = await getTranslations({ locale, namespace: "home" });
-
   return (
-    <div className="mx-auto flex w-full max-w-page flex-1 flex-col items-center justify-center gap-6 px-4 py-16 sm:px-6 lg:px-8">
-      <div className="max-w-xl space-y-3 text-center">
-        <p className="text-sm font-medium tracking-wide text-muted-foreground uppercase">
-          {t("eyebrow")}
-        </p>
-        <h1 className="font-display text-title font-semibold text-ink sm:text-display">
-          {t("title")}
-        </h1>
-        <p className="text-muted-foreground">{t("description")}</p>
-      </div>
-    </div>
+    <>
+      <HomeHero locale={locale} />
+      <HomeStats locale={locale} />
+      <HomeFeaturedListings locale={locale} />
+      <HomeContactCta locale={locale} />
+    </>
   );
 }

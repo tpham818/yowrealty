@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
   images: {
     // Fixture photos are served from Unsplash until YOW-0014 moves media to
     // Cloudflare R2 through the shared RemoteImage loader.
+    qualities: [55, 75],
     remotePatterns: [
       {
         protocol: "https",

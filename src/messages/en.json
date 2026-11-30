@@ -18,9 +18,58 @@
     }
   },
   "home": {
-    "eyebrow": "YOW Realty",
-    "title": "Da Nang real estate",
-    "description": "Homes and apartments in Da Nang. The bilingual search experience is being built."
+    "hero": {
+      "title": "Find your home in Da Nang",
+      "subtitle": "Buy and rent houses, apartments, and beachfront villas.",
+      "imageAlt": "Aerial view of the Da Nang coastline"
+    },
+    "search": {
+      "modeLabel": "Choose listing type",
+      "tabs": {
+        "buy": "Buy",
+        "rent": "Rent"
+      },
+      "label": "Search keywords",
+      "placeholder": {
+        "buy": "City, neighborhood, keyword",
+        "rent": "City, neighborhood, keyword to rent"
+      },
+      "submit": "Search"
+    },
+    "stats": {
+      "_sampleDataNote": "SAMPLE DATA: these figures require verification before launch.",
+      "label": "YOW Realty at a glance",
+      "items": {
+        "sold": {
+          "value": "500+",
+          "label": "Homes sold"
+        },
+        "active": {
+          "value": "120+",
+          "label": "Active listings"
+        },
+        "days": {
+          "value": "32",
+          "label": "Avg. days on market"
+        },
+        "rating": {
+          "value": "4.9/5",
+          "label": "Client rating"
+        }
+      }
+    },
+    "featured": {
+      "title": "Featured homes",
+      "viewAll": "View all"
+    },
+    "contactCta": {
+      "title": "Not sure where to start?",
+      "description": "Our team knows every Da Nang neighbourhood and stays with you from the first search to handover.",
+      "bulletLocal": "Local market expertise",
+      "bulletVerified": "Verified listings",
+      "bulletBilingual": "Vietnamese and English support",
+      "button": "Talk to an agent"
+    }
   },
   "filters": {},
   "listing": {
