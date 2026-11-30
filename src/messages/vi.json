@@ -71,7 +71,37 @@
       "button": "Liên hệ tư vấn"
     }
   },
-  "filters": {},
+  "filters": {
+    "results": {
+      "title": {
+        "sale": "Mua nhà tại Đà Nẵng",
+        "rent": "Thuê nhà tại Đà Nẵng"
+      },
+      "count": {
+        "sale": "{count, plural, other {# bất động sản đang bán tại Đà Nẵng}}",
+        "rent": "{count, plural, other {# bất động sản cho thuê tại Đà Nẵng}}"
+      },
+      "sortLabel": "Sắp xếp",
+      "sort": {
+        "recommended": "Đề xuất",
+        "priceAsc": "Giá thấp đến cao",
+        "priceDesc": "Giá cao đến thấp",
+        "newest": "Mới nhất"
+      },
+      "emptyTitle": "Không tìm thấy bất động sản phù hợp",
+      "emptyDescription": "Hãy thử bỏ bớt một vài bộ lọc để xem thêm kết quả.",
+      "clear": "Xóa bộ lọc"
+    },
+    "map": {
+      "label": "Bản đồ",
+      "open": "Mở bản đồ",
+      "close": "Đóng bản đồ",
+      "title": "Bản đồ bất động sản",
+      "description": "Xem vị trí các bất động sản trên bản đồ.",
+      "placeholderTitle": "Bản đồ đang được hoàn thiện",
+      "placeholderDescription": "Vị trí và giá của từng bất động sản sẽ hiển thị tại đây."
+    }
+  },
   "listing": {
     "city": "Đà Nẵng",
     "mode": {
@@ -113,6 +143,10 @@
     "siteName": "YOW Realty",
     "title": "YOW Realty — Bất động sản Đà Nẵng",
     "description": "Mua và thuê nhà, căn hộ, biệt thự tại Đà Nẵng.",
+    "buyTitle": "Mua nhà tại Đà Nẵng",
+    "buyDescription": "Khám phá nhà ở, căn hộ và biệt thự đang bán tại Đà Nẵng. Lọc theo giá, diện tích, số phòng và loại bất động sản.",
+    "rentTitle": "Thuê nhà tại Đà Nẵng",
+    "rentDescription": "Khám phá nhà ở, căn hộ và biệt thự cho thuê tại Đà Nẵng. Lọc theo giá, diện tích, số phòng và loại bất động sản.",
     "notFoundTitle": "Không tìm thấy trang",
     "notFoundDescription": "Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
     "notFoundBackHome": "Về trang chủ"

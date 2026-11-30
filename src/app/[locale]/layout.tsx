@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import "../globals.css";
 
+import { ConditionalFooter } from "@/components/layout/conditional-footer";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
 import { resolveLocale } from "@/i18n/resolve-locale";
@@ -80,24 +82,28 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <NextIntlClientProvider>
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-foreground focus:shadow-card focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
-          >
-            {t("skipToContent")}
-          </a>
+          <NuqsAdapter>
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-foreground focus:shadow-card focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
+            >
+              {t("skipToContent")}
+            </a>
 
-          <Header />
+            <Header />
 
-          <main
-            id="main-content"
-            tabIndex={-1}
-            className="flex flex-1 flex-col outline-none"
-          >
-            {children}
-          </main>
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="flex flex-1 flex-col outline-none"
+            >
+              {children}
+            </main>
 
-          <Footer locale={locale} />
+            <ConditionalFooter>
+              <Footer locale={locale} />
+            </ConditionalFooter>
+          </NuqsAdapter>
         </NextIntlClientProvider>
       </body>
     </html>

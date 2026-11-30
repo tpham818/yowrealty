@@ -29,9 +29,12 @@
   --muted: oklch(0.9382 0.0103 81.79);
   --border: oklch(0.6323 0.0163 80.68);
 
-  /* Shared shell measurements. The sticky filter bar and map will use
+  /* Shared shell measurements. The sticky filter bar and map use
      `--header-h` in later tickets, so keep it here rather than in a class. */
   --header-h: 4rem;
+  /* YOW-0008 renders the sticky filter bar and updates this to its measured
+     height. It stays 0 until then so the results split fills the viewport. */
+  --filterbar-h: 0rem;
 
   --radius: 0.75rem;
   --background: var(--surface);

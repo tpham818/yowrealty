@@ -71,7 +71,37 @@
       "button": "Talk to an agent"
     }
   },
-  "filters": {},
+  "filters": {
+    "results": {
+      "title": {
+        "sale": "Homes for sale in Da Nang",
+        "rent": "Homes for rent in Da Nang"
+      },
+      "count": {
+        "sale": "{count, plural, one {# home for sale in Da Nang} other {# homes for sale in Da Nang}}",
+        "rent": "{count, plural, one {# home for rent in Da Nang} other {# homes for rent in Da Nang}}"
+      },
+      "sortLabel": "Sort",
+      "sort": {
+        "recommended": "Recommended",
+        "priceAsc": "Price: low to high",
+        "priceDesc": "Price: high to low",
+        "newest": "Newest"
+      },
+      "emptyTitle": "No matching homes",
+      "emptyDescription": "Try removing a filter or two to see more results.",
+      "clear": "Clear filters"
+    },
+    "map": {
+      "label": "Map",
+      "open": "Open map",
+      "close": "Close map",
+      "title": "Listings map",
+      "description": "See where the listings are on the map.",
+      "placeholderTitle": "Map coming soon",
+      "placeholderDescription": "Listing locations and prices will appear here."
+    }
+  },
   "listing": {
     "city": "Da Nang",
     "mode": {
@@ -113,6 +143,10 @@
     "siteName": "YOW Realty",
     "title": "YOW Realty — Da Nang real estate",
     "description": "Buy and rent houses, apartments and villas in Da Nang.",
+    "buyTitle": "Homes for sale in Da Nang",
+    "buyDescription": "Browse houses, apartments and villas for sale in Da Nang. Filter by price, area, bedrooms and property type.",
+    "rentTitle": "Homes for rent in Da Nang",
+    "rentDescription": "Browse houses, apartments and villas for rent in Da Nang. Filter by price, area, bedrooms and property type.",
     "notFoundTitle": "Page not found",
     "notFoundDescription": "The page you are looking for does not exist or has moved.",
     "notFoundBackHome": "Back to home"

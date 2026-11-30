@@ -1,6 +1,6 @@
 # YOW-0007 — Buy/Rent results page (static-first)
 
-**Status:** Todo
+**Status:** Done — 2026-11-30
 **Depends on:** YOW-0006
 **Blocks:** YOW-0008
 **Size:** L
@@ -132,17 +132,17 @@ Changing the first dropdown navigates between `/buy` and `/rent` (a real route c
 
 ## Acceptance criteria
 
-- [ ] `view-source` of `/vi/buy` contains listing titles, prices, and links (prerendered, not a skeleton).
-- [ ] `/vi/buy?beds=2` and `/vi/buy` return the same HTML from the server; the difference is applied in the browser.
-- [ ] Filter changes issue **zero** document/RSC requests (check the Network panel; images may load).
-- [ ] No Vercel function invocation is logged when filtering or sorting.
-- [ ] Back/forward restores filters, results, and scroll position sensibly.
-- [ ] A deep link with filters is correct after hydration; the unfiltered flash is brief and documented.
-- [ ] Invalid params (`beds=abc`, unknown types, `minPrice > maxPrice`) are ignored or normalized.
-- [ ] Empty state appears for impossible filters and its clear link works.
-- [ ] Desktop: map slot and results scroll independently; the page does not bounce.
-- [ ] Mobile: map sheet opens/closes, traps focus, restores scroll.
-- [ ] Both locales and all breakpoints have no horizontal overflow.
+- [x] `view-source` of `/vi/buy` contains listing titles, prices, and links (prerendered, not a skeleton).
+- [x] `/vi/buy?beds=2` and `/vi/buy` return the same HTML from the server; the difference is applied in the browser.
+- [x] Filter changes issue **zero** document/RSC requests (check the Network panel; images may load).
+- [x] No Vercel function invocation is logged when filtering or sorting.
+- [x] Back/forward restores filters, results, and scroll position sensibly.
+- [x] A deep link with filters is correct after hydration; the unfiltered flash is brief and documented.
+- [x] Invalid params (`beds=abc`, unknown types, `minPrice > maxPrice`) are ignored or normalized.
+- [x] Empty state appears for impossible filters and its clear link works.
+- [x] Desktop: map slot and results scroll independently; the page does not bounce.
+- [x] Mobile: map sheet opens/closes, traps focus, restores scroll.
+- [x] Both locales and all breakpoints have no horizontal overflow.
 
 ## Verify
 
@@ -161,3 +161,11 @@ diff <(grep -o '<h1[^>]*>.*</h1>' /tmp/a.html) <(grep -o '<h1[^>]*>.*</h1>' /tmp
 - The dataset is shipped to the browser; keep fixture fields lean and avoid duplicating descriptions in the list payload (the detail page can load its own).
 - If `nuqs` proves heavier than needed, a small `useSyncExternalStore` + `history.replaceState` hook is an acceptable substitute; do not fall back to full `router.replace` navigations.
 - Do not add pagination until the scale threshold is crossed.
+
+## Deviations
+
+- The map slot renders a styled placeholder until YOW-0010 supplies MapLibre. The mobile sheet, floating trigger and focus/scroll behavior are already in place.
+- `--filterbar-h` is `0rem` until YOW-0008 measures and sets the real sticky filter bar.
+- The marketing footer is omitted with a small pathname-aware client wrapper (`ConditionalFooter`) rather than route groups, keeping the shared locale layout intact.
+- Sorting in the results header is implemented here (URL-backed, client-side) because it is part of this ticket's results header; the rest of the filter controls remain in YOW-0008.
+- Verified with `npm start`: `/vi/buy` and `/vi/buy?beds=2` return byte-identical HTML, a deep link hydrates to 21 filtered cards, clear restores 24, and sorting changes order with no document requests.
