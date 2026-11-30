@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 
+import { FilterBarFallback } from "@/components/filters/filter-bar-fallback";
 import type { Locale } from "@/i18n/routing";
 import { getListings } from "@/lib/listings/repository";
 import type { ListingKind } from "@/types/listing";
@@ -25,7 +26,12 @@ export async function SearchResultsPage({
 
   return (
     <Suspense
-      fallback={<ResultsView locale={locale} kind={kind} results={listings} />}
+      fallback={
+        <>
+          <FilterBarFallback />
+          <ResultsView locale={locale} kind={kind} results={listings} />
+        </>
+      }
     >
       <ResultsExplorer listings={listings} kind={kind} locale={locale} />
     </Suspense>

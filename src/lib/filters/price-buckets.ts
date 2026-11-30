@@ -31,3 +31,14 @@ export function getPriceOptions(
     label: formatPriceShort(value, locale),
   }));
 }
+
+/** Max options must sit strictly above the selected minimum. */
+export function getMaxPriceOptions(
+  kind: PriceBucketKind,
+  locale: Locale,
+  minPrice?: number,
+): PriceOption[] {
+  return getPriceOptions(kind, locale).filter(
+    (option) => minPrice === undefined || option.value > minPrice,
+  );
+}

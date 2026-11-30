@@ -3,6 +3,7 @@
 import { useQueryStates } from "nuqs";
 import { useTranslations } from "next-intl";
 
+import { FilterBar } from "@/components/filters/filter-bar";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/routing";
 import { applyFilters } from "@/lib/filters/apply";
@@ -50,22 +51,25 @@ export function ResultsExplorer({
   }
 
   return (
-    <ResultsView
-      locale={locale}
-      kind={kind}
-      results={results}
-      sort={
-        <SortSelect
-          value={filters.sort ?? "recommended"}
-          onChange={updateSort}
-        />
-      }
-      emptyAction={
-        <Button type="button" variant="outline" onClick={clearFilters}>
-          {t("clear")}
-        </Button>
-      }
-      mobileMap={<MobileMapSheet />}
-    />
+    <>
+      <FilterBar kind={kind} locale={locale} />
+      <ResultsView
+        locale={locale}
+        kind={kind}
+        results={results}
+        sort={
+          <SortSelect
+            value={filters.sort ?? "recommended"}
+            onChange={updateSort}
+          />
+        }
+        emptyAction={
+          <Button type="button" variant="outline" onClick={clearFilters}>
+            {t("clear")}
+          </Button>
+        }
+        mobileMap={<MobileMapSheet />}
+      />
+    </>
   );
 }

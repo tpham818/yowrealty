@@ -75,14 +75,17 @@ function formatUsdShort(usd: number): string {
     return `$${formatDecimal(usd / MILLION, "en")}M`;
   }
 
+  // Round to $1M rather than the misleading "$1,000K".
+  if (usd >= 999_500) {
+    return "$1M";
+  }
+
   if (usd >= 1_000) {
-    const thousands = Math.round(usd / 1_000);
+    const thousands = usd / 1_000;
 
-    if (thousands >= 1_000) {
-      return `$${formatDecimal(thousands / 1_000, "en")}M`;
-    }
-
-    return `$${formatNumber(thousands, "en")}K`;
+    return thousands >= 10
+      ? `$${formatNumber(Math.round(thousands), "en")}K`
+      : `$${formatDecimal(thousands, "en")}K`;
   }
 
   return `$${formatNumber(Math.round(usd), "en")}`;

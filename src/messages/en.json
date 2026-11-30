@@ -72,6 +72,54 @@
     }
   },
   "filters": {
+    "search": {
+      "label": "Search",
+      "placeholder": "City, neighborhood, keyword",
+      "clear": "Clear search"
+    },
+    "kind": {
+      "label": "Listing type",
+      "sale": "For sale",
+      "rent": "For rent"
+    },
+    "price": {
+      "label": "Price",
+      "min": "Min",
+      "max": "Max",
+      "any": "No limit",
+      "apply": "Apply",
+      "clear": "Clear price",
+      "from": "from {price}",
+      "upTo": "up to {price}",
+      "conversionNote": "Prices converted at {rate} ₫/$."
+    },
+    "bedsBaths": {
+      "label": "Beds & baths",
+      "beds": "Beds",
+      "baths": "Baths",
+      "any": "Any"
+    },
+    "propertyType": {
+      "label": "Property type",
+      "withCount": "Property type ({count})",
+      "apply": "Apply",
+      "clear": "Clear property type",
+      "options": {
+        "house": "House",
+        "townhouse": "Townhouse",
+        "villa": "Villa",
+        "apartment": "Apartment",
+        "shophouse": "Shophouse",
+        "land": "Land"
+      }
+    },
+    "allFilters": {
+      "label": "All filters",
+      "labelWithCount": "All filters ({count})",
+      "title": "All filters",
+      "placeholder": "Amenities, views, size and keywords are coming in the next update.",
+      "close": "Close"
+    },
     "results": {
       "title": {
         "sale": "Homes for sale in Da Nang",

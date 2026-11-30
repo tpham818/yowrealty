@@ -165,7 +165,7 @@ diff <(grep -o '<h1[^>]*>.*</h1>' /tmp/a.html) <(grep -o '<h1[^>]*>.*</h1>' /tmp
 ## Deviations
 
 - The map slot renders a styled placeholder until YOW-0010 supplies MapLibre. The mobile sheet, floating trigger and focus/scroll behavior are already in place.
-- `--filterbar-h` is `0rem` until YOW-0008 measures and sets the real sticky filter bar.
+- `--filterbar-h` is now `4rem`, matching YOW-0008's sticky quick-filter bar.
 - The marketing footer is omitted with a small pathname-aware client wrapper (`ConditionalFooter`) rather than route groups, keeping the shared locale layout intact.
 - Sorting in the results header is implemented here (URL-backed, client-side) because it is part of this ticket's results header; the rest of the filter controls remain in YOW-0008.
 - Verified with `npm start`: `/vi/buy` and `/vi/buy?beds=2` return byte-identical HTML, a deep link hydrates to 21 filtered cards, clear restores 24, and sorting changes order with no document requests.

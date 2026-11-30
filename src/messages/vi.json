@@ -72,6 +72,54 @@
     }
   },
   "filters": {
+    "search": {
+      "label": "Tìm kiếm",
+      "placeholder": "Thành phố, khu vực, từ khóa",
+      "clear": "Xóa từ khóa"
+    },
+    "kind": {
+      "label": "Hình thức",
+      "sale": "Mua bán",
+      "rent": "Cho thuê"
+    },
+    "price": {
+      "label": "Giá",
+      "min": "Tối thiểu",
+      "max": "Tối đa",
+      "any": "Không giới hạn",
+      "apply": "Áp dụng",
+      "clear": "Xóa giá",
+      "from": "từ {price}",
+      "upTo": "đến {price}",
+      "conversionNote": "Giá tính bằng VND."
+    },
+    "bedsBaths": {
+      "label": "PN & PT",
+      "beds": "Phòng ngủ",
+      "baths": "Phòng tắm",
+      "any": "Tất cả"
+    },
+    "propertyType": {
+      "label": "Loại BĐS",
+      "withCount": "Loại BĐS ({count})",
+      "apply": "Áp dụng",
+      "clear": "Xóa loại BĐS",
+      "options": {
+        "house": "Nhà riêng",
+        "townhouse": "Nhà phố",
+        "villa": "Biệt thự",
+        "apartment": "Căn hộ",
+        "shophouse": "Shophouse",
+        "land": "Đất nền"
+      }
+    },
+    "allFilters": {
+      "label": "Bộ lọc khác",
+      "labelWithCount": "Bộ lọc khác ({count})",
+      "title": "Bộ lọc khác",
+      "placeholder": "Các bộ lọc tiện ích, tầm nhìn, diện tích và từ khóa sẽ có trong bản cập nhật tiếp theo.",
+      "close": "Đóng"
+    },
     "results": {
       "title": {
         "sale": "Mua nhà tại Đà Nẵng",

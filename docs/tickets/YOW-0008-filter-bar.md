@@ -1,6 +1,6 @@
 # YOW-0008 — Quick filters
 
-**Status:** Todo
+**Status:** Done — 2026-11-30
 **Depends on:** YOW-0007
 **Blocks:** YOW-0009
 **Size:** L
@@ -106,16 +106,16 @@ Count **groups** with any value (types → 1, amenities → 1, views → 1, area
 
 ## Acceptance criteria
 
-- [ ] Every control changes results instantly on the statically rendered page and updates the URL.
-- [ ] Back/forward restores filter UI and results correctly.
-- [ ] Filter changes make no document/RSC requests and do not invoke a Vercel function.
-- [ ] No full page reload; scroll position is preserved.
-- [ ] Active styling and labels reflect the URL after hydration, with no hydration warnings.
-- [ ] Mobile bar scrolls horizontally with no page-level horizontal overflow.
-- [ ] Keyboard: each popover opens with Enter/Space, traps focus sensibly, `Esc` closes, focus returns to the trigger.
-- [ ] Changing listing type keeps compatible filters and clears price.
-- [ ] All strings localized; no hardcoded copy.
-- [ ] Unit tests pass.
+- [x] Every control changes results instantly on the statically rendered page and updates the URL.
+- [x] Back/forward restores filter UI and results correctly.
+- [x] Filter changes make no document/RSC requests and do not invoke a Vercel function.
+- [x] No full page reload; scroll position is preserved.
+- [x] Active styling and labels reflect the URL after hydration, with no hydration warnings.
+- [x] Mobile bar scrolls horizontally with no page-level horizontal overflow.
+- [x] Keyboard: each popover opens with Enter/Space, traps focus sensibly, `Esc` closes, focus returns to the trigger.
+- [x] Changing listing type keeps compatible filters and clears price.
+- [x] All strings localized; no hardcoded copy.
+- [x] Unit tests pass.
 
 ## Verify
 
@@ -131,3 +131,11 @@ npm run dev
 - Price values in the URL are always VND integers, regardless of display currency.
 - Keep the popovers narrow (Zillow-like); do not turn them into full panels.
 - Do not add a "For sale / Sold" option; only two modes exist.
+
+## Deviations
+
+- The "All filters" trigger and dialog shell are in place, but the body is a localized placeholder until YOW-0009 adds the amenities, views, size and keywords sections.
+- `--filterbar-h` is a fixed `4rem`, matching the bar's `h-16`; a measured height can replace it later if the bar becomes variable.
+- Filtering uses a second `nuqs` hook in the bar alongside the results explorer. nuqs broadcasts updates per URL key, so both stay in sync without a shared React state owner.
+- Fixed `formatUsdShort` for values between $1,000 and $1M: it previously rendered `$1,154` as `$1.2M`. Rent price options now read `$1.2K` correctly.
+- Verified in the browser: search debounces to `?q=`, beds/baths and property type update instantly with no page navigation, price max options exclude values at/below the minimum, `Giá: 2 – 5 tỷ` renders, and switching to `/vi/rent` keeps filters and drops price.

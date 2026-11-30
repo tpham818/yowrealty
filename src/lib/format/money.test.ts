@@ -84,5 +84,7 @@ describe("formatRentShort", () => {
   it("formats compact rent with the locale-specific suffix", () => {
     expect(formatRentShort(25_000_000, "vi")).toBe("25 triệu/tháng");
     expect(formatRentShort(25_000_000, "en")).toBe("$962/mo");
+    expect(formatRentShort(30_000_000, "en")).toBe("$1.2K/mo");
+    expect(formatRentShort(45_000_000, "en")).toBe("$1.7K/mo");
   });
 });

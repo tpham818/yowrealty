@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getMaxPriceOptions,
   getPriceOptions,
   RENT_PRICE_BUCKETS,
   SALE_PRICE_BUCKETS,
@@ -36,5 +37,23 @@ describe("price buckets", () => {
     expect(rent).toHaveLength(RENT_PRICE_BUCKETS.length);
     expect(rent[0]).toEqual({ value: 3_000_000, label: "3 triệu" });
     expect(rent).not.toEqual(sale);
+  });
+
+  it("returns ascending boundaries", () => {
+    for (const kind of ["sale", "rent"] as const) {
+      const values = getPriceOptions(kind, "vi").map((option) => option.value);
+
+      expect(values).toEqual([...values].sort((a, b) => a - b));
+    }
+  });
+
+  it("filters max options to values strictly above the minimum", () => {
+    const options = getMaxPriceOptions("sale", "vi", 2_000_000_000);
+
+    expect(options.every((option) => option.value > 2_000_000_000)).toBe(true);
+    expect(options[0]).toEqual({ value: 3_000_000_000, label: "3 tỷ" });
+    expect(getMaxPriceOptions("sale", "vi")).toEqual(
+      getPriceOptions("sale", "vi"),
+    );
   });
 });
