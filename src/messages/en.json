@@ -23,7 +23,22 @@
     "description": "Homes and apartments in Da Nang. The bilingual search experience is being built."
   },
   "filters": {},
-  "listing": {},
+  "listing": {
+    "city": "Da Nang",
+    "mode": {
+      "sale": "For sale",
+      "rent": "For rent"
+    },
+    "newBadge": "New",
+    "priceFrom": "From",
+    "specs": {
+      "bedsShort": "bd",
+      "bathsShort": "ba"
+    },
+    "unitsAvailable": "{count, plural, one {# unit available} other {# units available}}",
+    "imageCount": "{current}/{total}",
+    "imageCountLabel": "Photo {current} of {total}"
+  },
   "contact": {},
   "footer": {
     "tagline": "Buy and rent houses, apartments and villas in Da Nang.",

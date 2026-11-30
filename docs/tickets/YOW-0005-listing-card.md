@@ -1,6 +1,7 @@
 # YOW-0005 — Listing card & shared listing primitives
 
-**Status:** Todo
+**Status:** Done
+**Completed:** 2026-11-30
 **Depends on:** YOW-0003, YOW-0004
 **Blocks:** YOW-0006, YOW-0007
 **Size:** M
@@ -79,13 +80,13 @@ One reusable listing card that looks right on the home page, in the results list
 
 ## Acceptance criteria
 
-- [ ] Card renders correctly at 375/768/1280 in both locales.
-- [ ] Building ranges and units-available text are correct and use an en dash.
-- [ ] Long titles clamp to 2 lines without pushing specs out of alignment.
-- [ ] No layout shift as images load.
-- [ ] Card is keyboard-focusable and activates with Enter.
-- [ ] Skeleton matches final card height within a few pixels.
-- [ ] Tests pass.
+- [x] Card renders correctly at 375/768/1280 in both locales.
+- [x] Building ranges and units-available text are correct and use an en dash.
+- [x] Long titles clamp to 2 lines without pushing specs out of alignment.
+- [x] No layout shift as images load.
+- [x] Card is keyboard-focusable and activates with Enter.
+- [x] Skeleton matches final card height within a few pixels.
+- [x] Tests pass.
 
 ## Verify
 
@@ -98,3 +99,26 @@ npm run dev   # temporarily render one single, one building, one land listing
 
 - Icons: use `lucide-react` (`BedDouble`, `Bath`, `Maximize`) at 16px, `aria-hidden`; the text carries meaning.
 - Keep the card free of page-specific margins; spacing belongs to the parent grid.
+
+## Deviations
+
+- Added the shared `src/components/media/remote-image.tsx` wrapper now, because
+  the card cannot render Unsplash photos through `next/image` without it. It
+  requires `sizes` and maps the old `priority` name to Next 16's `preload`
+  prop (Next 16 deprecates `priority`). `next.config.ts` gained a narrow
+  `images.remotePatterns` entry for `images.unsplash.com`; YOW-0014 replaces
+  the loader with R2 derivatives.
+- `formatAreaRange` (`area.ts`) and `formatRentShort` (`money.ts`) were added so
+  ranges and the monthly suffix stay in the formatting layer rather than the
+  components. Ranges use an en dash and collapse to one value when min = max.
+- "Mới" uses the fixed fixture reference date 2026-11-30
+  (`LISTING_REFERENCE_DATE`) instead of `new Date()`. Cache Components rejects
+  synchronous clock reads during prerender, and the fixtures themselves are
+  anchored to that date. `ListingCard` accepts an optional `now` prop for tests
+  and for a future live data source.
+- In the `list` variant, only single listings switch to the full price at
+  `lg+`; buildings keep the short `Từ …` entry price because their units have
+  different prices.
+- The compact variant omits the address and mode badge to stay useful at the
+  88×88 popup size. It keeps the image count and "Mới" overlays, title, price
+  and specs.

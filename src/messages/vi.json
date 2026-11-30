@@ -23,7 +23,22 @@
     "description": "Nhà đất và căn hộ tại Đà Nẵng. Trang tìm kiếm song ngữ đang được hoàn thiện."
   },
   "filters": {},
-  "listing": {},
+  "listing": {
+    "city": "Đà Nẵng",
+    "mode": {
+      "sale": "Đang bán",
+      "rent": "Cho thuê"
+    },
+    "newBadge": "Mới",
+    "priceFrom": "Từ",
+    "specs": {
+      "bedsShort": "PN",
+      "bathsShort": "PT"
+    },
+    "unitsAvailable": "{count, plural, other {# căn còn trống}}",
+    "imageCount": "{current}/{total}",
+    "imageCountLabel": "Ảnh {current} trên {total}"
+  },
   "contact": {},
   "footer": {
     "tagline": "Mua bán và cho thuê nhà ở, căn hộ, biệt thự tại Đà Nẵng.",

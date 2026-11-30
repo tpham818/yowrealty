@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatArea, parseAreaToM2 } from "./area";
+import { formatArea, formatAreaRange, parseAreaToM2 } from "./area";
 
 describe("formatArea", () => {
   it("renders square metres in Vietnamese", () => {
@@ -15,6 +15,18 @@ describe("formatArea", () => {
 
   it("groups large values", () => {
     expect(formatArea(10_000, "en")).toBe("107,639 sqft");
+  });
+});
+
+describe("formatAreaRange", () => {
+  it("uses an en dash and a single unit suffix", () => {
+    expect(formatAreaRange(45, 118, "vi")).toBe("45–118 m²");
+    expect(formatAreaRange(45, 118, "en")).toBe("484–1,270 sqft");
+  });
+
+  it("collapses equal ends", () => {
+    expect(formatAreaRange(220, 220, "vi")).toBe("220 m²");
+    expect(formatAreaRange(220, 220, "en")).toBe("2,368 sqft");
   });
 });
 

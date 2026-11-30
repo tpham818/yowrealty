@@ -1,0 +1,83 @@
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
+
+import type { ListingCardVariant } from "./listing-card";
+
+export interface ListingCardSkeletonProps {
+  variant?: ListingCardVariant;
+  className?: string;
+}
+
+const SHELL_CLASSES: Record<ListingCardVariant, string> = {
+  grid: "flex flex-col",
+  list: "flex flex-col md:grid md:grid-cols-[40%_1fr]",
+  compact: "flex items-center gap-3 p-2",
+};
+
+const IMAGE_CLASSES: Record<ListingCardVariant, string> = {
+  grid: "aspect-[4/3] w-full rounded-none",
+  list: "aspect-[4/3] w-full rounded-none md:aspect-auto md:h-full md:min-h-[180px]",
+  compact: "size-22 shrink-0 rounded-md",
+};
+
+const CONTENT_CLASSES: Record<ListingCardVariant, string> = {
+  grid: "gap-2 p-4 md:p-5",
+  list: "gap-2 p-4 md:p-5",
+  compact: "gap-1",
+};
+
+/**
+ * Placeholder that mirrors `ListingCard` dimensions, including the list and
+ * grid image aspect ratios. Hidden from assistive technology.
+ */
+export function ListingCardSkeleton({
+  variant = "grid",
+  className,
+}: ListingCardSkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "overflow-hidden rounded-xl border border-border bg-card",
+        SHELL_CLASSES[variant],
+        className,
+      )}
+    >
+      <Skeleton
+        className={cn("motion-reduce:animate-none", IMAGE_CLASSES[variant])}
+      />
+
+      <div
+        className={cn("flex min-w-0 flex-1 flex-col", CONTENT_CLASSES[variant])}
+      >
+        <Skeleton
+          className={cn(
+            "motion-reduce:animate-none",
+            variant === "compact" ? "h-5 w-24" : "h-7 w-24",
+          )}
+        />
+
+        <div
+          className={cn(
+            "space-y-2",
+            variant === "compact" ? "min-h-0" : "min-h-[2.75rem]",
+          )}
+        >
+          <Skeleton className="h-4 w-full motion-reduce:animate-none" />
+          <Skeleton
+            className={cn(
+              "h-4 motion-reduce:animate-none",
+              variant === "compact" ? "w-1/2" : "w-2/3",
+            )}
+          />
+        </div>
+
+        {variant !== "compact" ? (
+          <Skeleton className="h-5 w-1/3 motion-reduce:animate-none" />
+        ) : null}
+
+        <Skeleton className="h-5 w-2/3 motion-reduce:animate-none" />
+      </div>
+    </div>
+  );
+}

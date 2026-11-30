@@ -107,3 +107,8 @@ export function formatPriceShort(vnd: number, locale: Locale): string {
 export function formatRent(vnd: number, locale: Locale): string {
   return `${formatPrice(vnd, locale)}${locale === "vi" ? "/tháng" : "/mo"}`;
 }
+
+/** Compact monthly rent for cards: `25 triệu/tháng` or `$962/mo`. */
+export function formatRentShort(vnd: number, locale: Locale): string {
+  return `${formatPriceShort(vnd, locale)}${locale === "vi" ? "/tháng" : "/mo"}`;
+}

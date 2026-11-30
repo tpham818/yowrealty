@@ -4,13 +4,40 @@ import { formatNumber } from "./number";
 
 const SQFT_PER_M2 = 10.7639;
 
-/** `85 m²` (vi) or `915 sqft` (en, nearest whole square foot). */
-export function formatArea(m2: number, locale: Locale): string {
+function formatAreaValue(m2: number, locale: Locale): string {
   if (locale === "en") {
-    return `${formatNumber(Math.round(m2 * SQFT_PER_M2), "en")} sqft`;
+    return formatNumber(Math.round(m2 * SQFT_PER_M2), "en");
   }
 
-  return `${formatNumber(m2, "vi", { maximumFractionDigits: 1 })} m²`;
+  return formatNumber(m2, "vi", { maximumFractionDigits: 1 });
+}
+
+function areaUnit(locale: Locale): string {
+  return locale === "en" ? "sqft" : "m²";
+}
+
+/** `85 m²` (vi) or `915 sqft` (en, nearest whole square foot). */
+export function formatArea(m2: number, locale: Locale): string {
+  return `${formatAreaValue(m2, locale)} ${areaUnit(locale)}`;
+}
+
+/**
+ * `45–118 m²` (vi) or `484–1,270 sqft` (en) using an en dash. Falls back to
+ * `formatArea` when both ends are equal.
+ */
+export function formatAreaRange(
+  minM2: number,
+  maxM2: number,
+  locale: Locale,
+): string {
+  if (minM2 === maxM2) {
+    return formatArea(minM2, locale);
+  }
+
+  return `${formatAreaValue(minM2, locale)}–${formatAreaValue(
+    maxM2,
+    locale,
+  )} ${areaUnit(locale)}`;
 }
 
 type AreaUnit = "m2" | "sqft";
