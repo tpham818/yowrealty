@@ -1,6 +1,7 @@
 # YOW-0004 — Listing model & mock data
 
-**Status:** Todo
+**Status:** Done
+**Completed:** 2026-11-30
 **Depends on:** YOW-0003
 **Blocks:** YOW-0005
 **Size:** M
@@ -118,12 +119,12 @@ getDistricts(): Promise<District[]>
 
 ## Acceptance criteria
 
-- [ ] Types compile under strict mode with no `any`.
-- [ ] ~40 listings load in both locales with real-looking Da Nang addresses.
-- [ ] All helper and data tests pass.
-- [ ] `getListings` applies every filter and sort correctly (test each predicate at least once).
-- [ ] No component imports fixture arrays directly; they import the repository.
-- [ ] Image URLs are all HTTPS and centralized; swapping the pool is a one-file change.
+- [x] Types compile under strict mode with no `any`.
+- [x] ~40 listings load in both locales with real-looking Da Nang addresses.
+- [x] All helper and data tests pass.
+- [x] `getListings` applies every filter and sort correctly (test each predicate at least once).
+- [x] No component imports fixture arrays directly; they import the repository.
+- [x] Image URLs are all HTTPS and centralized; swapping the pool is a one-file change.
 
 ## Verify
 
@@ -138,3 +139,29 @@ npm run typecheck
 - The full listing set is serialized into the static `/buy` and `/rent` pages and filtered in the browser (YOW-0007). Keep fixtures lean, JSON-serializable (no `Date` objects or functions), and free of redundant description/media fields in the card payload.
 - Do not encode prices as strings or include currency symbols in data.
 - Buildings intentionally do not have their own beds/baths; that is what `getListingSummary` is for.
+
+## Deviations
+
+- Land listings carry `beds: 0` / `baths: 0` instead of fake positive values.
+  The invariant test requires positive beds/baths for every property type except
+  land, and YOW-0005 hides the bed/bath specs for land.
+- The fixture counts are exact: 24 sale, 16 rent, 40 total, with three apartment
+  buildings — Azura Da Nang (12 units), Sun Symphony Residence (11) and Muong
+  Thanh Ocean View (rent, 12).
+- Localized taxonomy labels (property type, amenity, view, kind) live in
+  `src/lib/data/taxonomy.ts` and are the single source for search keywords and
+  the filter UI that follows. `matchesQuery` searches the requested locale's
+  title/description/address plus the other locale and both taxonomy label sets,
+  so "pool" works in the VI UI and "biển" finds English-titled listings.
+- `getListings(filters, locale?)` takes the locale as a second argument because
+  the URL filter object has no locale field; it defaults to `vi` and is only
+  used for text matching.
+- `price-asc` sorts by the summary's minimum price (entry price) while
+  `price-desc` sorts by the maximum price (priciest available unit). Both
+  tie-break on slug for deterministic output.
+- The 30-image Unsplash pool is keyed by semantic names (for example
+  `villaPool`) and resolved through `listingImages(...)`; every listing has
+  3–6 images and every image carries VI/EN alt text.
+- Date invariants and the "recent listing" count are anchored to the fixed
+  reference date 2026-11-30 rather than `Date.now()`, so the suite stays
+  deterministic as time passes.
