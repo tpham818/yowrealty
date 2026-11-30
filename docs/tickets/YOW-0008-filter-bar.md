@@ -134,7 +134,7 @@ npm run dev
 
 ## Deviations
 
-- The "All filters" trigger and dialog shell are in place, but the body is a localized placeholder until YOW-0009 adds the amenities, views, size and keywords sections.
+- The "All filters" trigger opens YOW-0009's completed amenities/views/size/keywords dialog.
 - `--filterbar-h` is a fixed `4rem`, matching the bar's `h-16`; a measured height can replace it later if the bar becomes variable.
 - Filtering uses a second `nuqs` hook in the bar alongside the results explorer. nuqs broadcasts updates per URL key, so both stay in sync without a shared React state owner.
 - Fixed `formatUsdShort` for values between $1,000 and $1M: it previously rendered `$1,154` as `$1.2M`. Rent price options now read `$1.2K` correctly.

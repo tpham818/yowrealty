@@ -22,6 +22,26 @@ export function formatArea(m2: number, locale: Locale): string {
 }
 
 /**
+ * Display value for the size inputs (no unit, no grouping). VI shows canonical
+ * m²; EN shows whole square feet. Pair with `parseAreaToM2` to round-trip.
+ */
+export function formatAreaInput(
+  m2: number | undefined,
+  locale: Locale,
+): string {
+  if (m2 === undefined) {
+    return "";
+  }
+
+  const value = locale === "en" ? Math.round(m2 * SQFT_PER_M2) : m2;
+
+  return formatNumber(value, locale, {
+    maximumFractionDigits: locale === "en" ? 0 : 1,
+    useGrouping: false,
+  });
+}
+
+/**
  * `45–118 m²` (vi) or `484–1,270 sqft` (en) using an en dash. Falls back to
  * `formatArea` when both ends are equal.
  */

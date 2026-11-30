@@ -113,11 +113,39 @@
         "land": "Đất nền"
       }
     },
+    "amenities": {
+      "pool": "Hồ bơi",
+      "gym": "Gym",
+      "elevator": "Thang máy",
+      "parking": "Chỗ đậu xe",
+      "furnished": "Nội thất",
+      "balcony": "Ban công",
+      "security": "An ninh 24/7"
+    },
+    "views": {
+      "sea": "Biển",
+      "river": "Sông",
+      "city": "Thành phố",
+      "mountain": "Núi"
+    },
     "allFilters": {
       "label": "Bộ lọc khác",
       "labelWithCount": "Bộ lọc khác ({count})",
       "title": "Bộ lọc khác",
-      "placeholder": "Các bộ lọc tiện ích, tầm nhìn, diện tích và từ khóa sẽ có trong bản cập nhật tiếp theo.",
+      "description": "Chọn tiện ích, tầm nhìn, diện tích và từ khóa.",
+      "amenities": "Tiện ích",
+      "views": "Tầm nhìn",
+      "propertyDetails": "Thông tin bất động sản",
+      "size": "Diện tích",
+      "min": "Tối thiểu",
+      "max": "Tối đa",
+      "unit": "m²",
+      "sizeHint": "1 m² ≈ 10,76 sqft",
+      "sizeError": "Vui lòng nhập diện tích hợp lệ.",
+      "keywords": "Từ khóa",
+      "keywordsPlaceholder": "Ví dụ: Mỹ Khê, hồ bơi, gần biển",
+      "clearAll": "Xóa tất cả",
+      "apply": "Áp dụng",
       "close": "Đóng"
     },
     "results": {

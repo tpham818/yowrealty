@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatArea, formatAreaRange, parseAreaToM2 } from "./area";
+import {
+  formatArea,
+  formatAreaInput,
+  formatAreaRange,
+  parseAreaToM2,
+} from "./area";
 
 describe("formatArea", () => {
   it("renders square metres in Vietnamese", () => {
@@ -27,6 +32,25 @@ describe("formatAreaRange", () => {
   it("collapses equal ends", () => {
     expect(formatAreaRange(220, 220, "vi")).toBe("220 m²");
     expect(formatAreaRange(220, 220, "en")).toBe("2,368 sqft");
+  });
+});
+
+describe("formatAreaInput", () => {
+  it("renders unitless locale input values", () => {
+    expect(formatAreaInput(85, "vi")).toBe("85");
+    expect(formatAreaInput(85.5, "vi")).toBe("85,5");
+    expect(formatAreaInput(85, "en")).toBe("915");
+    expect(formatAreaInput(undefined, "en")).toBe("");
+  });
+
+  it("round-trips through parseAreaToM2 within one m²", () => {
+    for (const m2 of [45, 85, 120, 220, 1_200]) {
+      const displayed = formatAreaInput(m2, "en");
+      const parsed = parseAreaToM2(displayed, "en");
+
+      expect(parsed).not.toBeNull();
+      expect(Math.abs((parsed as number) - m2)).toBeLessThanOrEqual(1);
+    }
   });
 });
 

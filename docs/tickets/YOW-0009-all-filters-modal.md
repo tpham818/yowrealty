@@ -1,6 +1,6 @@
 # YOW-0009 — All-filters modal
 
-**Status:** Todo
+**Status:** Done — 2026-11-30
 **Depends on:** YOW-0008
 **Blocks:** YOW-0010
 **Size:** M
@@ -98,15 +98,15 @@ Amenity/view labels live in messages keyed by enum value (e.g. `filters.amenitie
 
 ## Acceptance criteria
 
-- [ ] Modal opens from "All filters" and contains exactly the four sections above, in that order.
-- [ ] No Location/commute section and no lot size/year built/etc.
-- [ ] Amenities has the 7 Da Nang options; Views has 4.
-- [ ] Apply updates the URL and the result list; closing without Apply discards.
-- [ ] Size filter works in both units and persists correctly across reloads.
-- [ ] Keywords match title/address/description.
-- [ ] Mobile presentation is full-screen, scrolls internally, and closes cleanly.
-- [ ] Keyboard and screen-reader pass; focus returns to the trigger.
-- [ ] Tests pass.
+- [x] Modal opens from "All filters" and contains exactly the four sections above, in that order.
+- [x] No Location/commute section and no lot size/year built/etc.
+- [x] Amenities has the 7 Da Nang options; Views has 4.
+- [x] Apply updates the URL and the result list; closing without Apply discards.
+- [x] Size filter works in both units and persists correctly across reloads.
+- [x] Keywords match title/address/description.
+- [x] Mobile presentation is full-screen, scrolls internally, and closes cleanly.
+- [x] Keyboard and screen-reader pass; focus returns to the trigger.
+- [x] Tests pass.
 
 ## Verify
 
@@ -122,3 +122,10 @@ npm run dev
 
 - Do not add an Amenities section header with no options; the options are real and filter the fixtures.
 - Keep the modal's scroll separate from the page; the results page behind it should not move.
+
+## Deviations
+
+- `Clear all` resets the four draft sections but does not write the URL until `Apply`; this keeps the dialog's draft semantics consistent.
+- Size inputs are unitless text fields with `inputMode="decimal"`, so VI grouping/decimal separators and EN sqft both round-trip through `parseAreaToM2`. EN display rounds to whole sqft and applies to whole m²; a reopen can drift by up to 1 m² as documented.
+- The dialog reuses the existing `all-filters-trigger.tsx` shell; `AllFiltersBody` owns the draft state and is remounted per open so closing always discards.
+- Verified in the browser: focus starts on Hồ bơi, Apply writes `amenities=pool&views=sea&minArea=60&maxArea=120&keywords=Mỹ+Khê`, the trigger badge shows 4, Escape reopens with the URL values intact, and Clear all + Apply removes only the four modal keys.

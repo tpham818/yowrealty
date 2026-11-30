@@ -64,7 +64,12 @@ export function FilterBar({ kind, locale }: FilterBarProps) {
           types={filters.types}
           onChange={(types) => update({ types })}
         />
-        <AllFiltersTrigger count={countModalFilters(filters)} />
+        <AllFiltersTrigger
+          count={countModalFilters(filters)}
+          locale={locale}
+          filters={filters}
+          onApply={update}
+        />
       </div>
     </div>
   );

@@ -113,11 +113,39 @@
         "land": "Land"
       }
     },
+    "amenities": {
+      "pool": "Pool",
+      "gym": "Gym",
+      "elevator": "Elevator",
+      "parking": "Parking",
+      "furnished": "Furnished",
+      "balcony": "Balcony",
+      "security": "24/7 security"
+    },
+    "views": {
+      "sea": "Sea",
+      "river": "River",
+      "city": "City",
+      "mountain": "Mountain"
+    },
     "allFilters": {
       "label": "All filters",
       "labelWithCount": "All filters ({count})",
       "title": "All filters",
-      "placeholder": "Amenities, views, size and keywords are coming in the next update.",
+      "description": "Choose amenities, views, size and keywords.",
+      "amenities": "Amenities",
+      "views": "Views",
+      "propertyDetails": "Property details",
+      "size": "Size",
+      "min": "Min",
+      "max": "Max",
+      "unit": "sqft",
+      "sizeHint": "1 sqft ≈ 0,09 m²",
+      "sizeError": "Enter a valid area.",
+      "keywords": "Keywords",
+      "keywordsPlaceholder": "e.g. My Khe, pool, near the beach",
+      "clearAll": "Clear all",
+      "apply": "Apply",
       "close": "Close"
     },
     "results": {
