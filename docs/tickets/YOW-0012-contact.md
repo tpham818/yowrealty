@@ -1,6 +1,6 @@
 # YOW-0012 — Contact page, Turnstile & Resend
 
-**Status:** Todo
+**Status:** Done — 2026-11-30 (preview email + manual a11y sign-off pending)
 **Depends on:** YOW-0011
 **Blocks:** YOW-0013
 **Size:** M
@@ -111,12 +111,12 @@ Document Cloudflare test keys and Resend's onboarding sender for local developme
 ## Acceptance criteria
 
 - [ ] Form sends a real email in a preview deployment using Resend test credentials.
-- [ ] Missing/invalid Turnstile token is rejected server-side, even if the client is bypassed with curl.
-- [ ] Honeypot submissions send nothing and still show success.
-- [ ] Validation errors are localized and focus the first invalid field.
-- [ ] Rates limit kicks in after 5 submissions from one IP in 10 minutes.
-- [ ] `?listing=` shows the context chip and appears in the email; invalid slugs are ignored.
-- [ ] Works in VI and EN; no PII in logs.
+- [x] Missing/invalid Turnstile token is rejected server-side, even if the client is bypassed with curl.
+- [x] Honeypot submissions send nothing and still show success.
+- [x] Validation errors are localized and focus the first invalid field.
+- [x] Rates limit kicks in after 5 submissions from one IP in 10 minutes.
+- [x] `?listing=` shows the context chip and appears in the email; invalid slugs are ignored.
+- [x] Works in VI and EN; no PII in logs.
 - [ ] Keyboard and screen-reader pass.
 
 ## Verify
@@ -131,3 +131,10 @@ npm test -- contact
 
 - No message persistence means a Resend outage loses the inquiry; the error copy includes the phone number as a fallback.
 - Keep the action server-only (`import 'server-only'`) and never import the schema module into a client bundle with secrets.
+
+## Deviations
+
+- The app-level limiter allows five submissions per IP per ten minutes and rejects the sixth. The authoritative Cloudflare rule (5 per 10 minutes on `POST /[locale]/contact`) is edge configuration and is not represented in this repository.
+- Development falls back to Cloudflare's always-pass Turnstile keys when the env vars are blank; production fails closed if `TURNSTILE_SECRET_KEY` is missing. The secret never reaches the client.
+- The success panel's reset is a button that clears the form in place; it does not navigate.
+- Resend failures and rejected captcha/rate attempts log only `{ requestId, result }` — no names, emails, messages, or IPs.

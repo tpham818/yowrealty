@@ -243,7 +243,42 @@
       "mobileCtaLabel": "Liên hệ về bất động sản này"
     }
   },
-  "contact": {},
+  "contact": {
+    "eyebrow": "Liên hệ",
+    "title": "Cho chúng tôi biết bạn đang tìm gì",
+    "description": "Dù bạn đang mua, thuê hay chỉ tìm hiểu thị trường Đà Nẵng, hãy gửi tin nhắn để đội ngũ YOW Realty đồng hành cùng bạn.",
+    "responseNote": "Chúng tôi phản hồi trong vòng một ngày làm việc. Với yêu cầu gấp, vui lòng gọi điện trong giờ làm việc.",
+    "detailsTitle": "Thông tin liên hệ",
+    "form": {
+      "title": "Gửi tin nhắn",
+      "description": "Chúng tôi chỉ dùng thông tin của bạn để phản hồi tin nhắn này.",
+      "regardingLabel": "Về bất động sản",
+      "name": "Họ và tên",
+      "email": "Email",
+      "phone": "Số điện thoại",
+      "optional": "không bắt buộc",
+      "message": "Nội dung",
+      "messageHint": "Cho chúng tôi biết khu vực, ngân sách và thời gian bạn dự kiến.",
+      "characterCount": "{count}/{max} ký tự",
+      "consent": "Tôi đồng ý với <privacy>Chính sách quyền riêng tư</privacy> và việc YOW Realty liên hệ về yêu cầu này.",
+      "captchaLabel": "Xác minh bạn không phải robot",
+      "captchaUnavailable": "Hiện chưa thể xác minh. Vui lòng gọi điện hoặc gửi email cho chúng tôi.",
+      "submit": "Gửi tin nhắn",
+      "submitting": "Đang gửi…",
+      "requiredHint": "* Trường bắt buộc",
+      "errors": {
+        "validation": "Vui lòng kiểm tra các trường được đánh dấu và thử lại.",
+        "captcha": "Không thể xác minh bạn không phải robot. Vui lòng thử lại.",
+        "rate": "Bạn đã gửi khá nhiều tin nhắn gần đây. Vui lòng thử lại sau hoặc gọi {phone}.",
+        "send": "Không thể gửi tin nhắn. Vui lòng thử lại hoặc gọi {phone}."
+      }
+    },
+    "success": {
+      "title": "Cảm ơn!",
+      "description": "Chúng tôi sẽ phản hồi trong vòng 1 ngày làm việc.",
+      "reset": "Gửi tin nhắn khác"
+    }
+  },
   "footer": {
     "tagline": "Mua bán và cho thuê nhà ở, căn hộ, biệt thự tại Đà Nẵng.",
     "explore": "Khám phá",
@@ -263,7 +298,21 @@
     "license": "Giấy phép môi giới bất động sản: đang cập nhật.",
     "priceNote": "Giá quy đổi sang USD chỉ mang tính tham khảo."
   },
-  "validation": {},
+  "validation": {
+    "contact": {
+      "nameRequired": "Vui lòng nhập họ tên.",
+      "nameTooShort": "Họ tên cần ít nhất 2 ký tự.",
+      "nameTooLong": "Họ tên không được quá 80 ký tự.",
+      "emailRequired": "Vui lòng nhập email.",
+      "emailInvalid": "Email không hợp lệ.",
+      "phoneInvalid": "Số điện thoại cần 8–20 ký tự và chỉ gồm số, dấu cách, +, -, hoặc ngoặc.",
+      "messageRequired": "Vui lòng nhập nội dung tin nhắn.",
+      "messageTooShort": "Nội dung cần ít nhất 10 ký tự.",
+      "messageTooLong": "Nội dung không được quá 2.000 ký tự.",
+      "consentRequired": "Vui lòng đồng ý với Chính sách quyền riêng tư.",
+      "captchaRequired": "Vui lòng hoàn tất bước xác minh."
+    }
+  },
   "seo": {
     "siteName": "YOW Realty",
     "title": "YOW Realty — Bất động sản Đà Nẵng",
@@ -272,6 +321,8 @@
     "buyDescription": "Khám phá nhà ở, căn hộ và biệt thự đang bán tại Đà Nẵng. Lọc theo giá, diện tích, số phòng và loại bất động sản.",
     "rentTitle": "Thuê nhà tại Đà Nẵng",
     "rentDescription": "Khám phá nhà ở, căn hộ và biệt thự cho thuê tại Đà Nẵng. Lọc theo giá, diện tích, số phòng và loại bất động sản.",
+    "contactTitle": "Liên hệ",
+    "contactDescription": "Liên hệ YOW Realty để mua hoặc thuê nhà tại Đà Nẵng. Gọi điện, gửi email hoặc để lại tin nhắn.",
     "notFoundTitle": "Không tìm thấy trang",
     "notFoundDescription": "Trang bạn đang tìm không tồn tại hoặc đã được di chuyển.",
     "notFoundBackHome": "Về trang chủ"

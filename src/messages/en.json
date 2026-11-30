@@ -243,7 +243,42 @@
       "mobileCtaLabel": "Contact us about this home"
     }
   },
-  "contact": {},
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Tell us what you are looking for",
+    "description": "Whether you are buying, renting, or just exploring the Da Nang market, send us a message and our team will help you take the next step.",
+    "responseNote": "We reply within one business day. For urgent enquiries, call us during office hours.",
+    "detailsTitle": "Contact details",
+    "form": {
+      "title": "Send a message",
+      "description": "We use your details only to reply to this enquiry.",
+      "regardingLabel": "Regarding",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone",
+      "optional": "optional",
+      "message": "Message",
+      "messageHint": "Tell us about the area, budget, and timing you have in mind.",
+      "characterCount": "{count}/{max} characters",
+      "consent": "I agree to the <privacy>Privacy Policy</privacy> and to being contacted about this enquiry.",
+      "captchaLabel": "Verify you are human",
+      "captchaUnavailable": "Verification is unavailable right now. Please call or email us instead.",
+      "submit": "Send message",
+      "submitting": "Sending…",
+      "requiredHint": "* Required fields",
+      "errors": {
+        "validation": "Please check the highlighted fields and try again.",
+        "captcha": "We could not verify that you are human. Please try again.",
+        "rate": "You have sent several messages recently. Please try again later or call {phone}.",
+        "send": "We could not send your message. Please try again or call {phone}."
+      }
+    },
+    "success": {
+      "title": "Thank you!",
+      "description": "We will reply within one business day.",
+      "reset": "Send another message"
+    }
+  },
   "footer": {
     "tagline": "Buy and rent houses, apartments and villas in Da Nang.",
     "explore": "Explore",
@@ -263,7 +298,21 @@
     "license": "Real estate brokerage license: pending.",
     "priceNote": "Prices in USD are approximate."
   },
-  "validation": {},
+  "validation": {
+    "contact": {
+      "nameRequired": "Please enter your name.",
+      "nameTooShort": "Your name must be at least 2 characters.",
+      "nameTooLong": "Your name must be 80 characters or fewer.",
+      "emailRequired": "Please enter your email address.",
+      "emailInvalid": "Please enter a valid email address.",
+      "phoneInvalid": "Phone must be 8–20 characters and contain only digits, spaces, +, -, or parentheses.",
+      "messageRequired": "Please enter a message.",
+      "messageTooShort": "Your message must be at least 10 characters.",
+      "messageTooLong": "Your message must be 2,000 characters or fewer.",
+      "consentRequired": "Please agree to the Privacy Policy.",
+      "captchaRequired": "Please complete the verification."
+    }
+  },
   "seo": {
     "siteName": "YOW Realty",
     "title": "YOW Realty — Da Nang real estate",
@@ -272,6 +321,8 @@
     "buyDescription": "Browse houses, apartments and villas for sale in Da Nang. Filter by price, area, bedrooms and property type.",
     "rentTitle": "Homes for rent in Da Nang",
     "rentDescription": "Browse houses, apartments and villas for rent in Da Nang. Filter by price, area, bedrooms and property type.",
+    "contactTitle": "Contact us",
+    "contactDescription": "Contact YOW Realty about buying or renting a home in Da Nang. Call, email, or send us a message.",
     "notFoundTitle": "Page not found",
     "notFoundDescription": "The page you are looking for does not exist or has moved.",
     "notFoundBackHome": "Back to home"
