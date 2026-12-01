@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import type { AdminFormState } from "@/lib/admin/action-types";
+import { getAdminRepository } from "@/lib/admin/repository";
 import {
   adminGuard,
   fieldErrorMessages,
@@ -13,33 +14,66 @@ import {
   toFormFailure,
   validationMessage,
 } from "@/lib/admin/server-helpers";
-import { getAdminRepository } from "@/lib/admin/repository";
 import {
   fieldIssues,
-  floorPlansInputSchema,
   getPublishProblems,
-  imageAltSchema,
   listingInputSchema,
+  listingImagesInputSchema,
   parseListingFormData,
   slugify,
   uniqueSlug,
+  unitImagesInputSchema,
+  unitsInputSchema,
+  type ListingImageInput,
+  type UnitImagesInput,
+  type UnitInput,
 } from "@/lib/admin/validation";
 import { revalidateListings } from "@/lib/listings/revalidate";
-import { deleteImageObjects } from "@/lib/media/r2";
+import { deleteImageObjects, deleteOriginalObject } from "@/lib/media/storage";
 
 /**
- * Listing write Server Actions (YOW-0015).
+ * The single write path for the listing editor (YOW-0015 follow-up).
  *
- * Every action re-checks the signed session and Origin, validates the whole
- * payload with zod, uses `version` for optimistic concurrency, records an audit
- * entry, and then refreshes caches. Drafts and archives never touch public
- * routes until the transition succeeds.
+ * The whole page is one form: fields, units and photo metadata are all
+ * local until the bottom action bar submits. The `intent` button value decides
+ * the status transition (`draft`, `save`, `publish`, `unpublish`, `archive`),
+ * so publishing always saves exactly what is on screen instead of acting on a
+ * stale row.
  */
+
+const intentSchema = z.enum([
+  "draft",
+  "draft-photos",
+  "save",
+  "publish",
+  "unpublish",
+  "archive",
+]);
+type EditorIntent = z.infer<typeof intentSchema>;
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name);
 
   return typeof value === "string" ? value : "";
+}
+
+function parseJson(value: string): unknown {
+  if (!value.trim()) {
+    return [];
+  }
+
+  return JSON.parse(value);
+}
+
+/** Multiple hidden inputs with the same name, one JSON document each. */
+function parseJsonEntries(formData: FormData, name: string): unknown[] {
+  return formData.getAll(name).flatMap((value) => {
+    if (typeof value !== "string" || !value.trim()) {
+      return [];
+    }
+
+    return [JSON.parse(value)];
+  });
 }
 
 async function refreshListing(
@@ -59,8 +93,25 @@ async function refreshListing(
       await revalidateListings({ slug: previousSlug });
     }
   } catch (error) {
-    // A cache refresh failure must not make a successful write look failed.
     console.error("[admin] listing revalidation failed", error);
+  }
+}
+
+function savedMessage(
+  intent: EditorIntent,
+  t: Parameters<typeof genericFailure>[0],
+): string {
+  switch (intent) {
+    case "draft":
+    case "draft-photos":
+    case "unpublish":
+      return t.editor.savedDraft;
+    case "publish":
+      return t.publish.publishedMessage;
+    case "archive":
+      return t.publish.archivedMessage;
+    case "save":
+      return t.editor.savedChanges;
   }
 }
 
@@ -74,6 +125,10 @@ export async function saveListingAction(
     return toFormFailure(guard);
   }
 
+  const intentParsed = intentSchema.safeParse(text(formData, "intent"));
+  const intent: EditorIntent = intentParsed.success
+    ? intentParsed.data
+    : "save";
   const parsed = listingInputSchema.safeParse(parseListingFormData(formData));
 
   if (!parsed.success) {
@@ -85,6 +140,150 @@ export async function saveListingAction(
   }
 
   const input = parsed.data;
+  let units: UnitInput[] = [];
+
+  if (input.listingType === "building") {
+    let rawUnits: unknown;
+
+    try {
+      rawUnits = parseJson(text(formData, "units"));
+    } catch {
+      return {
+        status: "error",
+        message: guard.t.units.invalid,
+        fieldErrors: { units: validationMessage(guard.t, "invalidJson") },
+      };
+    }
+
+    const parsedUnits = unitsInputSchema.safeParse(rawUnits);
+
+    if (!parsedUnits.success) {
+      const issue = parsedUnits.error.issues[0];
+      const unitIndex = typeof issue?.path[0] === "number" ? issue.path[0] : 0;
+      const field = typeof issue?.path[1] === "string" ? issue.path[1] : "";
+      const fieldLabels: Record<string, string> = {
+        name: guard.t.units.name,
+        floor: guard.t.units.floor,
+        descriptionVi: guard.t.units.descriptionVi,
+        descriptionEn: guard.t.units.descriptionEn,
+        beds: guard.t.units.beds,
+        baths: guard.t.units.baths,
+        areaM2: guard.t.units.area,
+        priceVnd: guard.t.units.price,
+        status: guard.t.units.status,
+        ownerType: guard.t.units.ownerType,
+        views: guard.t.units.views,
+        features: guard.t.units.features,
+      };
+      const issueCode = issue?.message as keyof typeof guard.t.validation;
+      const issueText = guard.t.validation[issueCode] ?? guard.t.units.invalid;
+      const message = field
+        ? guard.t.units.invalidUnit
+            .replace("{unit}", String(unitIndex + 1))
+            .replace("{field}", fieldLabels[field] ?? field)
+            .replace("{issue}", issueText)
+        : guard.t.units.invalid;
+
+      return {
+        status: "error",
+        message,
+        fieldErrors: { units: message },
+      };
+    }
+
+    units = parsedUnits.data;
+
+    // A unit can only have views that the building itself offers.
+    if (
+      units.some((unit) =>
+        unit.views.some((view) => !input.views.includes(view)),
+      )
+    ) {
+      return {
+        status: "error",
+        message: guard.t.units.invalid,
+        fieldErrors: { units: guard.t.units.invalid },
+      };
+    }
+
+    const seenNames = new Set<string>();
+
+    for (const unit of units) {
+      const key = unit.name.trim().toLowerCase();
+
+      if (seenNames.has(key)) {
+        const message = guard.t.units.duplicateName.replace(
+          "{name}",
+          unit.name,
+        );
+
+        return {
+          status: "error",
+          message,
+          fieldErrors: { units: message },
+        };
+      }
+
+      seenNames.add(key);
+    }
+  }
+
+  let imageChanges: ListingImageInput[] = [];
+
+  if (input.id) {
+    let rawImages: unknown;
+
+    try {
+      rawImages = parseJson(text(formData, "images"));
+    } catch {
+      return {
+        status: "error",
+        message: guard.t.common.error,
+        fieldErrors: { images: validationMessage(guard.t, "invalidJson") },
+      };
+    }
+
+    const parsedImages = listingImagesInputSchema.safeParse(rawImages);
+
+    if (!parsedImages.success) {
+      return {
+        status: "error",
+        message: guard.t.common.error,
+        fieldErrors: { images: guard.t.common.error },
+      };
+    }
+
+    imageChanges = parsedImages.data;
+  }
+
+  let unitImageChanges: UnitImagesInput[] = [];
+
+  if (input.id) {
+    let rawUnitImages: unknown[];
+
+    try {
+      rawUnitImages = parseJsonEntries(formData, "unitImages");
+    } catch {
+      return {
+        status: "error",
+        message: guard.t.units.invalid,
+        fieldErrors: { unitImages: validationMessage(guard.t, "invalidJson") },
+      };
+    }
+
+    const parsedUnitImages = unitImagesInputSchema.safeParse(rawUnitImages);
+
+    if (!parsedUnitImages.success) {
+      return {
+        status: "error",
+        message: guard.t.units.invalid,
+        fieldErrors: { unitImages: guard.t.units.invalid },
+      };
+    }
+
+    unitImageChanges = parsedUnitImages.data;
+  }
+
   const repository = getAdminRepository();
   const before = input.id ? await repository.getById(input.id) : null;
 
@@ -117,108 +316,48 @@ export async function saveListingAction(
     slug = uniqueSlug(requested, taken);
   }
 
-  if (before) {
-    const result = await repository.update(
-      before.id,
-      input.version,
-      input,
-      slug,
+  if (!before) {
+    // A new listing cannot publish straight away: photos attach to a saved
+    // draft id, so the first step is always an explicit draft.
+    if (intent === "publish") {
+      return {
+        status: "error",
+        message: guard.t.editor.createDraftFirst,
+        fieldErrors: {},
+      };
+    }
+
+    let created;
+
+    try {
+      created = await repository.create(input, slug);
+    } catch (error) {
+      if (error instanceof Error && /unique|duplicate/i.test(error.message)) {
+        return {
+          status: "error",
+          message: guard.t.common.error,
+          fieldErrors: { slug: validationMessage(guard.t, "duplicateSlug") },
+        };
+      }
+
+      console.error("[admin] create listing failed", error);
+
+      return toFormFailure(genericFailure(guard.t));
+    }
+
+    if (units.length > 0) {
+      await repository.replaceUnits(created.id, created.version, units);
+    }
+
+    await refreshListing(created.id);
+    redirect(
+      intent === "draft-photos"
+        ? `/admin/listings/${created.id}#photos`
+        : `/admin/listings/${created.id}`,
     );
-
-    if (result.status === "conflict") {
-      return {
-        status: "error",
-        message: guard.t.common.versionConflict,
-        fieldErrors: {},
-      };
-    }
-
-    if (result.status === "notFound") {
-      return {
-        status: "error",
-        message: guard.t.common.notFound,
-        fieldErrors: {},
-      };
-    }
-
-    await refreshListing(result.listing.id, before.slug);
-
-    return {
-      status: "success",
-      message: guard.t.editor.savedChanges,
-      fieldErrors: {},
-      version: result.listing.version,
-    };
   }
 
-  let created;
-
-  try {
-    created = await repository.create(input, slug);
-  } catch (error) {
-    if (error instanceof Error && /unique|duplicate/i.test(error.message)) {
-      return {
-        status: "error",
-        message: guard.t.common.error,
-        fieldErrors: { slug: validationMessage(guard.t, "duplicateSlug") },
-      };
-    }
-
-    console.error("[admin] create listing failed", error);
-
-    return toFormFailure(genericFailure(guard.t));
-  }
-
-  await refreshListing(created.id);
-
-  redirect(`/admin/listings/${created.id}`);
-}
-
-async function transition(
-  formData: FormData,
-  target: "published" | "draft" | "archived",
-): Promise<AdminFormState> {
-  const guard = await adminGuard();
-
-  if (isAdminGuardFailure(guard)) {
-    return toFormFailure(guard);
-  }
-
-  const id = text(formData, "id");
-  const version = Number(text(formData, "version"));
-  const repository = getAdminRepository();
-  const listing = await repository.getById(id);
-
-  if (!listing) {
-    return {
-      status: "error",
-      message: guard.t.common.notFound,
-      fieldErrors: {},
-    };
-  }
-
-  if (!Number.isInteger(version) || version < 1) {
-    return {
-      status: "error",
-      message: guard.t.common.versionConflict,
-      fieldErrors: {},
-    };
-  }
-
-  if (target === "published") {
-    const problems = getPublishProblems(listing);
-
-    if (problems.length > 0) {
-      return {
-        status: "error",
-        message: guard.t.publish.problems.generic,
-        fieldErrors: {},
-        problems: publishProblemMessages(guard.t, problems),
-      };
-    }
-  }
-
-  const result = await repository.updateStatus(id, version, target);
+  const result = await repository.update(before.id, input.version, input, slug);
 
   if (result.status === "conflict") {
     return {
@@ -236,41 +375,134 @@ async function transition(
     };
   }
 
-  await refreshListing(result.listing.id);
+  let current = result.listing;
 
-  const messages = {
-    published: guard.t.editor.savedChanges,
-    draft: guard.t.editor.savedChanges,
-    archived: guard.t.editor.savedChanges,
-  } as const;
+  if (input.listingType === "building") {
+    const unitResult = await repository.replaceUnits(
+      current.id,
+      current.version,
+      units,
+    );
+
+    if (unitResult.status !== "ok") {
+      return {
+        status: "error",
+        message:
+          unitResult.status === "conflict"
+            ? guard.t.common.versionConflict
+            : guard.t.common.notFound,
+        fieldErrors: {},
+      };
+    }
+
+    current = unitResult.listing;
+  }
+
+  const { deleted: buildingDeleted } = await repository.applyImageChanges(
+    current.id,
+    imageChanges,
+  );
+  const deleted = [...buildingDeleted];
+
+  // Unit photos are scoped per unit; units omitted above have already cascaded
+  // their images through `replaceUnits`.
+  const currentUnitIds = new Set(current.units.map((unit) => unit.id));
+
+  for (const entry of unitImageChanges) {
+    if (!currentUnitIds.has(entry.unitId)) {
+      continue;
+    }
+
+    const result = await repository.applyImageChanges(
+      current.id,
+      entry.images,
+      entry.unitId,
+    );
+
+    deleted.push(...result.deleted);
+  }
+
+  // Removed units cascade their image rows; collect the stored objects so the
+  // cleanup below can still delete them.
+  for (const unit of before?.units ?? []) {
+    if (!currentUnitIds.has(unit.id)) {
+      deleted.push(...unit.images);
+    }
+  }
+
+  for (const image of deleted) {
+    try {
+      if (!(await repository.isImageSourceShared(image))) {
+        await deleteImageObjects(image);
+      }
+    } catch (error) {
+      console.error("[admin] media cleanup failed", error);
+    }
+  }
+
+  current = (await repository.getById(current.id))!;
+
+  if (intent === "publish") {
+    const problems = getPublishProblems(current);
+
+    if (problems.length > 0) {
+      await refreshListing(current.id);
+
+      return {
+        status: "error",
+        message: guard.t.publish.problems.generic,
+        fieldErrors: {},
+        problems: publishProblemMessages(guard.t, problems),
+        version: current.version,
+      };
+    }
+  }
+
+  const targetStatus =
+    intent === "publish"
+      ? "published"
+      : intent === "archive"
+        ? "archived"
+        : intent === "draft" ||
+            intent === "draft-photos" ||
+            intent === "unpublish"
+          ? "draft"
+          : null;
+
+  if (targetStatus && current.status !== targetStatus) {
+    const transition = await repository.updateStatus(
+      current.id,
+      current.version,
+      targetStatus,
+    );
+
+    if (transition.status === "conflict") {
+      return {
+        status: "error",
+        message: guard.t.common.versionConflict,
+        fieldErrors: {},
+      };
+    }
+
+    if (transition.status === "notFound") {
+      return {
+        status: "error",
+        message: guard.t.common.notFound,
+        fieldErrors: {},
+      };
+    }
+
+    current = transition.listing;
+  }
+
+  await refreshListing(current.id, before.slug);
 
   return {
     status: "success",
-    message: messages[target],
+    message: savedMessage(intent, guard.t),
     fieldErrors: {},
-    version: result.listing.version,
+    version: current.version,
   };
-}
-
-export async function publishListingAction(
-  _previousState: AdminFormState,
-  formData: FormData,
-): Promise<AdminFormState> {
-  return transition(formData, "published");
-}
-
-export async function unpublishListingAction(
-  _previousState: AdminFormState,
-  formData: FormData,
-): Promise<AdminFormState> {
-  return transition(formData, "draft");
-}
-
-export async function archiveListingAction(
-  _previousState: AdminFormState,
-  formData: FormData,
-): Promise<AdminFormState> {
-  return transition(formData, "archived");
 }
 
 export async function duplicateListingAction(
@@ -316,11 +548,17 @@ export async function duplicateListingAction(
   }
 
   await refreshListing(created.id);
-
   redirect(`/admin/listings/${created.id}`);
 }
 
-export async function saveFloorPlansAction(
+/**
+ * Permanently remove a listing in any status, including drafts.
+ *
+ * Image rows, units and media jobs cascade with the listing. Stored
+ * objects are cleaned after the delete so the shared-source check sees any
+ * other listing that still points at the same file.
+ */
+export async function deleteListingAction(
   _previousState: AdminFormState,
   formData: FormData,
 ): Promise<AdminFormState> {
@@ -331,33 +569,12 @@ export async function saveFloorPlansAction(
   }
 
   const id = text(formData, "id");
-  const version = Number(text(formData, "version"));
-  let raw: unknown;
-
-  try {
-    raw = JSON.parse(text(formData, "plans") || "[]");
-  } catch {
-    return {
-      status: "error",
-      message: validationMessage(guard.t, "invalidJson"),
-      fieldErrors: { plans: validationMessage(guard.t, "invalidJson") },
-    };
-  }
-
-  const parsed = floorPlansInputSchema.safeParse(raw);
-
-  if (!parsed.success) {
-    return {
-      status: "error",
-      message: guard.t.floorPlans.invalid,
-      fieldErrors: { plans: guard.t.floorPlans.invalid },
-    };
-  }
-
   const repository = getAdminRepository();
-  const listing = await repository.getById(id);
+  const before = z.uuid().safeParse(id).success
+    ? await repository.getById(id)
+    : null;
 
-  if (!listing) {
+  if (!before) {
     return {
       status: "error",
       message: guard.t.common.notFound,
@@ -365,174 +582,62 @@ export async function saveFloorPlansAction(
     };
   }
 
-  if (listing.listingType !== "building") {
-    return {
-      status: "error",
-      message: guard.t.floorPlans.invalid,
-      fieldErrors: {},
-    };
-  }
-
-  const result = await repository.replaceFloorPlans(id, version, parsed.data);
-
-  if (result.status === "conflict") {
-    return {
-      status: "error",
-      message: guard.t.common.versionConflict,
-      fieldErrors: {},
-    };
-  }
-
-  if (result.status === "notFound") {
-    return {
-      status: "error",
-      message: guard.t.common.notFound,
-      fieldErrors: {},
-    };
-  }
-
-  await refreshListing(id);
-
-  return {
-    status: "success",
-    message: guard.t.floorPlans.saved,
-    fieldErrors: {},
-    version: result.listing.version,
-  };
-}
-
-export async function saveImageAltsAction(
-  _previousState: AdminFormState,
-  formData: FormData,
-): Promise<AdminFormState> {
-  const guard = await adminGuard();
-
-  if (isAdminGuardFailure(guard)) {
-    return toFormFailure(guard);
-  }
-
-  const listingId = text(formData, "id");
-  let raw: unknown;
+  // Jobs that never produced an image own an original that nothing references.
+  const unfinished = await repository.unfinishedMediaJobs(before.id, 100);
+  let removed;
 
   try {
-    raw = JSON.parse(text(formData, "images") || "[]");
-  } catch {
-    return {
-      status: "error",
-      message: validationMessage(guard.t, "invalidJson"),
-      fieldErrors: {},
-    };
-  }
-
-  const parsed = z.array(imageAltSchema).max(200).safeParse(raw);
-
-  if (!parsed.success) {
-    return {
-      status: "error",
-      message: guard.t.common.error,
-      fieldErrors: { images: guard.t.common.error },
-    };
-  }
-
-  const repository = getAdminRepository();
-
-  for (const image of parsed.data) {
-    await repository.updateImageAlt(image.id, image.altVi, image.altEn);
-  }
-
-  await refreshListing(listingId);
-
-  return {
-    status: "success",
-    message: guard.t.photos.saved,
-    fieldErrors: {},
-  };
-}
-
-export async function setCoverImageAction(
-  _previousState: AdminFormState,
-  formData: FormData,
-): Promise<AdminFormState> {
-  const guard = await adminGuard();
-
-  if (isAdminGuardFailure(guard)) {
-    return toFormFailure(guard);
-  }
-
-  const listingId = text(formData, "id");
-  const imageId = text(formData, "imageId");
-  const image = await getAdminRepository().setCoverImage(imageId);
-
-  if (!image) {
-    return {
-      status: "error",
-      message: guard.t.common.notFound,
-      fieldErrors: {},
-    };
-  }
-
-  await refreshListing(listingId);
-
-  return { status: "success", message: guard.t.photos.saved, fieldErrors: {} };
-}
-
-export async function moveImageAction(
-  _previousState: AdminFormState,
-  formData: FormData,
-): Promise<AdminFormState> {
-  const guard = await adminGuard();
-
-  if (isAdminGuardFailure(guard)) {
-    return toFormFailure(guard);
-  }
-
-  const listingId = text(formData, "id");
-  const imageId = text(formData, "imageId");
-  const direction = text(formData, "direction") === "up" ? "up" : "down";
-  const moved = await getAdminRepository().moveImage(imageId, direction);
-
-  if (!moved) {
-    return { status: "success", message: null, fieldErrors: {} };
-  }
-
-  await refreshListing(listingId);
-
-  return { status: "success", message: guard.t.photos.saved, fieldErrors: {} };
-}
-
-export async function deleteImageAction(
-  _previousState: AdminFormState,
-  formData: FormData,
-): Promise<AdminFormState> {
-  const guard = await adminGuard();
-
-  if (isAdminGuardFailure(guard)) {
-    return toFormFailure(guard);
-  }
-
-  const listingId = text(formData, "id");
-  const imageId = text(formData, "imageId");
-  const deleted = await getAdminRepository().deleteImage(imageId);
-
-  if (!deleted) {
-    return {
-      status: "error",
-      message: guard.t.common.notFound,
-      fieldErrors: {},
-    };
-  }
-
-  try {
-    // A duplicated listing references the same immutable R2 objects; never
-    // delete bytes another row still uses.
-    if (!(await getAdminRepository().isImageSourceShared(deleted))) {
-      await deleteImageObjects(deleted);
-    }
+    removed = await repository.remove(before.id);
   } catch (error) {
-    console.error("[admin] media cleanup failed", error);
+    console.error("[admin] delete listing failed", error);
+
+    return toFormFailure(genericFailure(guard.t));
   }
 
-  await refreshListing(listingId);
+  if (!removed) {
+    return {
+      status: "error",
+      message: guard.t.common.notFound,
+      fieldErrors: {},
+    };
+  }
 
-  return { status: "success", message: guard.t.photos.saved, fieldErrors: {} };
+  const removedImages = [
+    ...removed.images,
+    ...removed.units.flatMap((unit) => unit.images),
+  ];
+
+  for (const image of removedImages) {
+    try {
+      if (!(await repository.isImageSourceShared(image))) {
+        await deleteImageObjects(image);
+      }
+    } catch (error) {
+      console.error("[admin] media cleanup failed", error);
+    }
+  }
+
+  for (const job of unfinished) {
+    try {
+      await deleteOriginalObject(job.originalKey);
+    } catch (error) {
+      console.error("[admin] media cleanup failed", error);
+    }
+  }
+
+  try {
+    await revalidateListings({ slug: before.slug });
+  } catch (error) {
+    console.error("[admin] listing revalidation failed", error);
+  }
+
+  // Row actions return to the same filtered list; never redirect off-site.
+  const requestedReturnTo = text(formData, "returnTo");
+  const returnTo =
+    requestedReturnTo === "/admin/listings" ||
+    requestedReturnTo.startsWith("/admin/listings?")
+      ? requestedReturnTo
+      : "/admin/listings";
+
+  redirect(returnTo);
 }

@@ -6,6 +6,9 @@
 **Blocks:** YOW-0005
 **Size:** M
 
+> Superseded in part by [YOW-0018](./YOW-0018-unit-inventory.md): buildings now
+> carry individual `units` instead of `floorPlans`.
+
 ## Goal
 
 A typed, realistic set of Da Nang listings — including apartment buildings with floor plans — behind a small repository module that can later be replaced by a real API or database without touching UI code.

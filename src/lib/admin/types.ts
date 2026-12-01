@@ -3,6 +3,9 @@ import type {
   DistrictId,
   ListingKind,
   PropertyType,
+  UnitFeature,
+  UnitOwnerType,
+  UnitStatus,
   ViewId,
 } from "@/types/listing";
 
@@ -11,30 +14,43 @@ import type {
 export type AdminListingStatus = "draft" | "published" | "archived";
 export type AdminListingType = "single" | "building";
 
-export interface AdminFloorPlan {
+export interface AdminUnit {
   id: string;
-  nameVi: string;
-  nameEn: string;
+  name: string;
+  floor: number;
+  descriptionVi: string;
+  descriptionEn: string;
   beds: number;
   baths: number;
   areaM2: number;
   priceVnd: number;
-  available: number;
+  status: UnitStatus;
+  ownerType: UnitOwnerType;
+  views: ViewId[];
+  features: UnitFeature[];
   sortOrder: number;
+  images: AdminImage[];
 }
 
 export interface AdminImage {
   id: string;
+  listingId: string;
+  /** Set for unit photos; null for building/listing photos. */
+  unitId: string | null;
   storageKey: string | null;
   originalKey: string | null;
   externalUrl: string | null;
   width: number;
   height: number;
   blurDataUrl: string;
+  /** Uploaded in the editor but not committed by Save yet. */
+  pending: boolean;
   altVi: string;
   altEn: string;
   sortOrder: number;
   isCover: boolean;
+  /** Resolved display URL; editor-only, never persisted. */
+  url?: string;
 }
 
 export interface AdminListing {
@@ -48,10 +64,8 @@ export interface AdminListing {
   titleEn: string;
   descriptionVi: string;
   descriptionEn: string;
-  streetVi: string;
-  streetEn: string;
-  wardVi: string;
-  wardEn: string;
+  street: string;
+  ward: string;
   lat: number;
   lng: number;
   /** ISO date (`YYYY-MM-DD`) for the form. */
@@ -65,11 +79,10 @@ export interface AdminListing {
   areaM2: number | null;
   beds: number | null;
   baths: number | null;
-  unitsAvailable: number | null;
   websiteUrl: string | null;
   amenities: Amenity[];
   views: ViewId[];
-  floorPlans: AdminFloorPlan[];
+  units: AdminUnit[];
   images: AdminImage[];
   createdAt: string;
   updatedAt: string;
@@ -129,6 +142,7 @@ export type AdminMediaJobStatus = "queued" | "processing" | "ready" | "failed";
 export interface AdminMediaJob {
   id: string;
   listingId: string;
+  unitId: string | null;
   originalKey: string;
   status: AdminMediaJobStatus;
   error: string | null;

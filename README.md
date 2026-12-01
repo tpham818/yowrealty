@@ -75,17 +75,22 @@ npm run db:seed:reset    # local development only
 ```
 
 - **Connections:** runtime reads use the pooled `DATABASE_URL` through Neon's
-  HTTP driver. Migrations and the seed use `DIRECT_URL`; the seed's WebSocket
-  pool supports the dependent writes and transactions the HTTP driver cannot.
+  HTTP driver. Migrations and the seed use `DIRECT_URL` over TCP (`pg`); the
+  seed needs the dependent writes and transactions the HTTP driver cannot do.
 - **Migrations:** commit everything under [`drizzle/`](./drizzle). Run
   `npm run db:migrate` in CI or as a deliberate deploy step, never per request.
   `0000_init_listings.sql` enables `unaccent` + `pg_trgm`, adds the search
   trigger and creates the `listing_summary` materialized view (refreshed after
-  writes).
+  writes). `0003`/`0004` consolidate the bilingual address columns into
+  `street`/`ward` and district names into a single Vietnamese `name`.
 - **Preview branches:** connect the Neon integration in Vercel so every preview
   deployment gets its own database branch. A preview must never write
   production; `db:seed --reset` is refused when `NODE_ENV` or `VERCEL_ENV` is
   `production`.
+- **Address:** street and ward are single Vietnamese values, not translated on
+  the English site. Districts and their wards are static lists in
+  `src/lib/data/districts.ts`; the dashboard picks both from dropdowns and the
+  server rejects a ward that does not belong to the selected district.
 - **Search:** `search_text` is a normalized, diacritic-free document written by
   the seed/dashboard (`buildListingSearchText`); a trigger turns it into
   `search_vector`. Filters, sorting and keyset pagination run in SQL, and every
@@ -105,6 +110,77 @@ npm run db:seed:reset    # local development only
 SQL integration tests run the real migrations and seed against in-process
 PGlite, so `npm test` needs no database server.
 
+### Local Docker stack
+
+[`docker-compose.yml`](./docker-compose.yml) runs the app, Postgres 17, and a
+local Neon HTTP proxy. The proxy is required because the runtime uses
+`drizzle-orm/neon-http`; plain Postgres does not speak Neon's HTTP protocol.
+
+```bash
+docker compose up -d --build
+docker compose exec app npm run db:seed   # once, or after fixture changes
+```
+
+- **App:** <http://localhost:3000>
+- **Database GUI:** host `127.0.0.1`, port `5433`, database `yowrealty`, user
+  `yow`, password `yow`, SSL off. Connection string:
+  `postgresql://yow:yow@127.0.0.1:5433/yowrealty`. Connect directly to Postgres,
+  not to the `neon-proxy` port.
+- **Compose overrides:** the app container uses service names (`postgres`,
+  `neon-proxy`) instead of the host-oriented values in `.env.local`, and the
+  `migrate` service applies pending migrations before the app starts.
+- **Schema changes:** run `npm run db:generate`, then
+  `docker compose up -d --build`.
+- **Data:** `docker compose down` keeps the database; `docker compose down -v`
+  deletes the Postgres, `node_modules`, and `.next` volumes. Rebuild after
+  dependency changes, and remove `yowrealty_yow_node_modules` if the cached
+  volume is stale.
+
+### Fixture photos in R2
+
+The seed stores 30 unique Unsplash URLs across the fixture listings. To move
+them into R2, set the `R2_*` values and `NEXT_PUBLIC_MEDIA_BASE_URL` in
+`.env.local`, then run:
+
+```bash
+npm run media:import-fixtures              # download, process, upload, repoint DB
+npm run media:import-fixtures -- --dry-run # download + process only
+npm run media:import-fixtures -- --limit=1 # test one image
+```
+
+The importer downloads each source at 2400px, generates the same derivative set
+as the admin uploader (400/800/1200/1600 in AVIF + WebP), compresses the stored
+source once with mozjpeg (WebP when alpha is present), uploads both, and updates
+`listing_images.storage_key` so the app stops using the Unsplash URL. Re-run it
+after `npm run db:seed`, which resets those rows to the temporary URLs.
+
+```text
+yow-originals-local/
+  originals/fixtures/<content-hash>.jpg
+
+yow-public-local/
+  listings/<content-hash>-400.avif
+  listings/<content-hash>-400.webp
+  listings/<content-hash>-800.avif
+  listings/<content-hash>-800.webp
+  listings/<content-hash>-1200.avif
+  listings/<content-hash>-1200.webp
+  listings/<content-hash>-1600.avif
+  listings/<content-hash>-1600.webp
+```
+
+Public keys are content-addressed; the listing slug is never part of the key
+because slugs can be edited. Postgres stores the `-1200.avif` key and is the
+source of truth linking a listing row to its objects. The custom loader derives
+the sibling widths and formats. Admin uploads start at
+`originals/<listingId>/<uuid>.<ext>` and are replaced by a compressed
+`originals/<listingId>/<content-hash>.<ext>` source after processing.
+After importing, restart the app so the Next cache picks up the new DB values:
+
+```bash
+docker compose restart app
+```
+
 ## Staff dashboard (`/admin`)
 
 `/admin` is an internal, shared-password dashboard for creating and editing
@@ -113,11 +189,15 @@ navigation, sitemap entry or indexable preview; every admin response is
 `no-store` + `noindex`.
 
 ```bash
-# One shared password lives in Vercel env as a bcrypt hash.
+# One shared password lives in server env as a bcrypt hash.
 npm run admin:hash -- "<long shared password>"   # ADMIN_PASSWORD_HASH
 npm run admin:secret                              # ADMIN_SESSION_SECRET
 ```
 
+- **Env-file escaping:** Next expands `$NAME` in `.env` files, so escape every
+  `$` in the bcrypt hash when writing it to `.env.local`:
+  `npm run --silent admin:hash -- "<password>" | sed 's/\$/\\$/g'`. Vercel env
+  values are stored literally and do not need escaping.
 - **Auth:** one shared password (bcrypt hash, server-only), Turnstile on the
   login form, and a per-IP + global rate limit (5 failures / 15 min, then
   lockout). A successful login sets a signed stateless cookie
@@ -129,23 +209,29 @@ npm run admin:secret                              # ADMIN_SESSION_SECRET
   authorization.
 - **CSRF:** `SameSite=Lax` plus an explicit `Origin` check on every mutation
   (`src/lib/admin/origin.ts`).
-- **Editor:** bilingual listing fields, location (Da Nang bbox validated),
-  pricing/specs, amenities/views, floor plans (add/remove/reorder/available),
-  publish/unpublish/archive, duplicate, and a draft preview that renders the
-  public components. Every write bumps `version`; a stale form returns a
-  conflict instead of overwriting. Writes are recorded in the append-only
+- **Editor:** one form with a single action bar at the bottom — fields, floor
+  plans and photo metadata stay local until **Save as draft**, **Save changes**
+  or **Publish**. Publishing saves the current form first, then validates it.
+  Drafts are invisible publicly; unpublish returns to draft and archive hides
+  the listing. Every write bumps `version`; a stale form returns a conflict
+  instead of overwriting. Writes are recorded in the append-only
   `listing_audit_log` (action + changed fields, no actor) and call
   `revalidateListings()`.
 - **Language:** the admin UI toggles VI/EN through the `yow_admin_locale`
   cookie (default VI). Listing content stays bilingual; there is no
   `/admin/vi` URL.
-- **Photos:** with `R2_*` configured, the browser gets a short-lived presigned
-  PUT into the private `yow-originals` bucket, then
+- **Photos:** staff choose a JPEG/PNG/WebP file (max 15 MB). With `R2_*`
+  configured, the browser gets a short-lived presigned PUT into the private
+  `yow-originals` bucket; otherwise local development writes originals to
+  `.data/media` and derivatives to `public/uploads` (both git-ignored). Then
   `POST /api/admin/media/process` validates the bytes by magic number, writes
-  AVIF/WebP derivatives and a 24px LQIP with `sharp`, and only then inserts the
-  public row. Failed jobs stay visible in the editor and can be retried. See
+  AVIF/WebP derivatives and a 24px LQIP with `sharp`, and replaces the raw
+  upload with a compressed 2400px source (mozjpeg q82, or WebP when alpha)
+  when that is smaller. The derivatives are generated from the raw bytes first,
+  so the visible images keep their quality. It then inserts a **pending** image
+  row. Pending rows are excluded from public reads until the bottom Save
+  commits them; failed jobs stay visible and retryable. See
   [`docs/CLOUDFLARE.md`](./docs/CLOUDFLARE.md) for bucket CORS and token scopes.
-  Without R2 the editor still manages existing photo metadata.
 - **Not in scope:** per-user accounts, roles, password reset, individual audit
   attribution, and Cloudflare Access (see the ticket for the accepted risk).
 

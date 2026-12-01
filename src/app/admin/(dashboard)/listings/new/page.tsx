@@ -5,6 +5,8 @@ import { ListingForm } from "@/components/admin/listing-form";
 import { Button } from "@/components/ui/button";
 import { getAdminDictionary } from "@/lib/admin/locale";
 import type { AdminListing } from "@/lib/admin/types";
+import { getWards } from "@/lib/data/districts";
+import { isMediaUploadConfigured } from "@/lib/media/storage";
 
 export const instant = false;
 
@@ -20,10 +22,8 @@ function emptyListing(today: string): AdminListing {
     titleEn: "",
     descriptionVi: "",
     descriptionEn: "",
-    streetVi: "",
-    streetEn: "",
-    wardVi: "",
-    wardEn: "",
+    street: "",
+    ward: getWards("hai-chau")[0] ?? "",
     lat: 16.0544,
     lng: 108.2022,
     listedAt: today,
@@ -36,11 +36,10 @@ function emptyListing(today: string): AdminListing {
     areaM2: null,
     beds: 0,
     baths: 0,
-    unitsAvailable: null,
     websiteUrl: null,
     amenities: [],
     views: [],
-    floorPlans: [],
+    units: [],
     images: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
@@ -76,6 +75,9 @@ export default async function AdminNewListingPage() {
           locale={locale}
           t={t}
           today={today}
+          images={[]}
+          mediaJobs={[]}
+          uploadEnabled={isMediaUploadConfigured()}
         />
       </div>
     </div>

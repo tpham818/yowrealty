@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 
 import { routing } from "@/i18n/routing";
-import { getPublishedListingSlugsCached } from "@/lib/listings/queries";
+import {
+  getPublishedListingSlugsCached,
+  getPublishedUnitPathsCached,
+} from "@/lib/listings/queries";
 import { absoluteUrl } from "@/lib/seo/site";
 
 /**
@@ -12,6 +15,7 @@ const STATIC_PATHS = ["", "/buy", "/rent", "/contact"] as const;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const slugs = await getPublishedListingSlugsCached();
+  const unitPaths = await getPublishedUnitPathsCached();
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of routing.locales) {
@@ -43,6 +47,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             routing.locales.map((alternate) => [
               alternate,
               absoluteUrl(`/${alternate}/homes/${slug}`),
+            ]),
+          ),
+        },
+      });
+    }
+
+    for (const { slug, unitId } of unitPaths) {
+      const unitPath = `/${locale}/homes/${slug}/units/${unitId}`;
+
+      entries.push({
+        url: absoluteUrl(unitPath),
+        changeFrequency: "weekly",
+        priority: 0.6,
+        alternates: {
+          languages: Object.fromEntries(
+            routing.locales.map((alternate) => [
+              alternate,
+              absoluteUrl(`/${alternate}/homes/${slug}/units/${unitId}`),
             ]),
           ),
         },

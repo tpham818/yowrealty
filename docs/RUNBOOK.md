@@ -82,6 +82,11 @@ wrangler r2 object put "yow-public/<key>" --file "media/derived/<key>" \
   `listing_images` row is created, and the editor shows a retry action. Check
   Vercel function logs for `[admin] media processing failed` and confirm the R2
   token still has read on originals and write on the public bucket.
+- **Source compression:** after the derivatives are generated from the raw
+  upload, the route writes a compact source (2400px long edge, mozjpeg q82, or
+  WebP when alpha is present) and deletes the raw object. If bucket versioning
+  is enabled, add a lifecycle rule to expire noncurrent versions; otherwise the
+  deleted raw versions still count toward storage.
 
 ## 5. Tiles
 

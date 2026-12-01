@@ -251,6 +251,46 @@ export async function putPublicObject(
   }
 }
 
+/** Upload one private original. These objects are never served publicly. */
+export async function putOriginalObject(
+  key: string,
+  body: Uint8Array,
+  contentType: string,
+): Promise<void> {
+  const config = readConfig();
+
+  if (!config) {
+    throw new Error("R2 media storage is not configured.");
+  }
+
+  const response = await client(config).fetch(
+    objectUrl(config, config.originalsBucket, key),
+    {
+      method: "PUT",
+      body: body as unknown as BodyInit,
+      headers: {
+        "content-type": contentType,
+        "cache-control": "private, max-age=0",
+      },
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Uploading an original failed (${response.status}).`);
+  }
+}
+
+/** Remove one private original, e.g. the raw upload after compression. */
+export async function deleteOriginalObject(key: string): Promise<void> {
+  const config = readConfig();
+
+  if (!config) {
+    return;
+  }
+
+  await deleteObject(config, config.originalsBucket, key);
+}
+
 async function deleteObject(
   config: R2Config,
   bucket: string,

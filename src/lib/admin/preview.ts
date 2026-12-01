@@ -7,8 +7,11 @@ import { resolveMediaUrl } from "@/lib/media/url";
  * preview can reuse the real detail components. Missing publish-only numbers
  * become 0 rather than throwing; the preview banner names the draft state.
  */
-export function toPreviewListing(listing: AdminListing): Listing {
-  const images = [...listing.images]
+function previewImages(
+  images: AdminListing["images"],
+  slug: string,
+): Listing["images"] {
+  return [...images]
     .sort(
       (left, right) =>
         Number(right.isCover) - Number(left.isCover) ||
@@ -20,7 +23,7 @@ export function toPreviewListing(listing: AdminListing): Listing {
           {
             url: resolveMediaUrl(
               { storageKey: image.storageKey, externalUrl: image.externalUrl },
-              listing.slug || "draft",
+              slug,
             ),
             alt: { vi: image.altVi, en: image.altEn },
             width: image.width,
@@ -32,6 +35,11 @@ export function toPreviewListing(listing: AdminListing): Listing {
         return [];
       }
     });
+}
+
+export function toPreviewListing(listing: AdminListing): Listing {
+  const slug = listing.slug || "draft";
+  const images = previewImages(listing.images, slug);
 
   const base = {
     id: listing.id,
@@ -41,8 +49,8 @@ export function toPreviewListing(listing: AdminListing): Listing {
     title: { vi: listing.titleVi, en: listing.titleEn },
     description: { vi: listing.descriptionVi, en: listing.descriptionEn },
     address: {
-      street: { vi: listing.streetVi, en: listing.streetEn },
-      ward: { vi: listing.wardVi, en: listing.wardEn },
+      street: listing.street,
+      ward: listing.ward,
       district: listing.districtId,
     },
     coords: { lat: listing.lat, lng: listing.lng },
@@ -57,17 +65,26 @@ export function toPreviewListing(listing: AdminListing): Listing {
     return {
       ...base,
       listingType: "building",
-      unitsAvailable:
-        listing.unitsAvailable ??
-        listing.floorPlans.reduce((total, plan) => total + plan.available, 0),
-      floorPlans: listing.floorPlans.map((plan) => ({
-        id: plan.id,
-        name: { vi: plan.nameVi, en: plan.nameEn },
-        beds: plan.beds,
-        baths: plan.baths,
-        areaM2: plan.areaM2,
-        priceVnd: plan.priceVnd,
-        available: plan.available,
+      units: listing.units.map((unit) => ({
+        id: unit.id,
+        name: unit.name,
+        floor: unit.floor,
+        description:
+          unit.descriptionVi || unit.descriptionEn
+            ? {
+                vi: unit.descriptionVi || unit.descriptionEn,
+                en: unit.descriptionEn || unit.descriptionVi,
+              }
+            : null,
+        beds: unit.beds,
+        baths: unit.baths,
+        areaM2: unit.areaM2,
+        priceVnd: unit.priceVnd,
+        status: unit.status,
+        ownerType: unit.ownerType,
+        views: unit.views,
+        features: unit.features,
+        images: previewImages(unit.images, slug),
       })),
       websiteUrl: listing.websiteUrl ?? undefined,
     };

@@ -1,9 +1,16 @@
 import { z } from "zod";
 
-import { DISTRICTS } from "@/lib/data/districts";
+import { DISTRICTS, isKnownWard } from "@/lib/data/districts";
 import { AMENITIES, PROPERTY_TYPES, VIEWS } from "@/lib/filters/schema";
 import { normalizeSearchText } from "@/lib/filters/text";
-import type { Amenity, PropertyType, ViewId } from "@/types/listing";
+import {
+  UNIT_FEATURES,
+  type Amenity,
+  type DistrictId,
+  type PropertyType,
+  type UnitFeature,
+  type ViewId,
+} from "@/types/listing";
 
 import type { AdminListing, AdminListingType } from "./types";
 
@@ -34,9 +41,9 @@ export const ADMIN_LIMITS = {
   slug: 100,
   website: 300,
   password: 200,
-  floorPlanName: 120,
+  unitName: 80,
   altText: 300,
-  floorPlans: 50,
+  units: 500,
   images: 200,
   uploadBytes: 15 * 1024 * 1024,
 } as const;
@@ -58,6 +65,7 @@ export type AdminValidationCode =
   | "invalidDate"
   | "invalidUrl"
   | "negative"
+  | "mustBePositive"
   | "singleNeedsPrice"
   | "buildingHasNoPrice"
   | "invalidJson";
@@ -104,10 +112,8 @@ export const listingInputSchema = z
     titleEn: stringField(ADMIN_LIMITS.title),
     descriptionVi: stringField(ADMIN_LIMITS.description),
     descriptionEn: stringField(ADMIN_LIMITS.description),
-    streetVi: stringField(ADMIN_LIMITS.street),
-    streetEn: stringField(ADMIN_LIMITS.street),
-    wardVi: stringField(ADMIN_LIMITS.ward),
-    wardEn: stringField(ADMIN_LIMITS.ward),
+    street: stringField(ADMIN_LIMITS.street),
+    ward: stringField(ADMIN_LIMITS.ward),
     lat: z
       .number("invalidNumber")
       .finite("invalidNumber")
@@ -138,10 +144,6 @@ export const listingInputSchema = z
       (value) => value === null || value >= 0,
       "negative",
     ),
-    unitsAvailable: optionalInteger.refine(
-      (value) => value === null || value >= 0,
-      "negative",
-    ),
     websiteUrl: z
       .string()
       .trim()
@@ -155,6 +157,17 @@ export const listingInputSchema = z
     ),
   })
   .superRefine((value, ctx) => {
+    if (
+      value.ward &&
+      !isKnownWard(value.districtId as DistrictId, value.ward)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["ward"],
+        message: "invalidChoice",
+      });
+    }
+
     if (value.listingType === "single") {
       if (value.priceVnd === null || value.areaM2 === null) {
         ctx.addIssue({
@@ -179,42 +192,92 @@ export const listingInputSchema = z
 
 export type ListingInput = z.infer<typeof listingInputSchema>;
 
-export const floorPlanInputSchema = z
+export const unitInputSchema = z
   .object({
     id: z.uuid().optional(),
-    nameVi: z
+    name: z
       .string()
       .trim()
       .min(1, "required")
-      .max(ADMIN_LIMITS.floorPlanName, "tooLong"),
-    nameEn: z
-      .string()
-      .trim()
-      .min(1, "required")
-      .max(ADMIN_LIMITS.floorPlanName, "tooLong"),
+      .max(ADMIN_LIMITS.unitName, "tooLong"),
+    floor: z
+      .number()
+      .int("invalidNumber")
+      .min(0, "negative")
+      .max(500, "invalidNumber"),
+    descriptionVi: stringField(ADMIN_LIMITS.description),
+    descriptionEn: stringField(ADMIN_LIMITS.description),
     beds: z
       .number()
       .int("invalidNumber")
       .min(0, "negative")
       .max(50, "invalidNumber"),
     baths: z.number().min(0, "negative").max(50, "invalidNumber"),
-    areaM2: z.number().positive("negative").max(1_000_000, "invalidNumber"),
+    areaM2: z
+      .number()
+      .positive("mustBePositive")
+      .max(1_000_000, "invalidNumber"),
     priceVnd: z.number().int("invalidNumber").min(0, "negative"),
-    available: z.number().int("invalidNumber").min(0, "negative").max(100_000),
+    status: z.enum(
+      ["available", "reserved", "sold", "rented", "off_market"],
+      "invalidChoice",
+    ),
+    ownerType: z.enum(["developer", "individual"], "invalidChoice"),
+    views: z.array(
+      z.enum([...VIEWS] as [ViewId, ...ViewId[]], "invalidChoice"),
+    ),
+    features: z.array(
+      z.enum(
+        [...UNIT_FEATURES] as [UnitFeature, ...UnitFeature[]],
+        "invalidChoice",
+      ),
+    ),
   })
   .strict();
 
-export type FloorPlanInput = z.infer<typeof floorPlanInputSchema>;
+export type UnitInput = z.infer<typeof unitInputSchema>;
 
-export const floorPlansInputSchema = z
-  .array(floorPlanInputSchema)
-  .max(ADMIN_LIMITS.floorPlans);
+export const unitsInputSchema = z
+  .array(unitInputSchema)
+  .max(ADMIN_LIMITS.units);
 
 export const imageAltSchema = z.object({
   id: z.uuid(),
   altVi: z.string().trim().max(ADMIN_LIMITS.altText, "tooLong"),
   altEn: z.string().trim().max(ADMIN_LIMITS.altText, "tooLong"),
 });
+
+/**
+ * One row in the editor's photo list. Array order is the public order; the
+ * action commits order, cover choice, alt text and deletions in one write.
+ */
+export const listingImagesInputSchema = z
+  .array(
+    imageAltSchema.extend({
+      isCover: z.boolean(),
+      deleted: z.boolean(),
+    }),
+  )
+  .max(ADMIN_LIMITS.images);
+
+export type ListingImageInput = z.infer<
+  typeof listingImagesInputSchema
+>[number];
+
+/**
+ * One entry per unit that has a photo manager on the editor page. Multiple
+ * inputs share the `unitImages` name; the action parses each JSON entry.
+ */
+export const unitImagesInputSchema = z
+  .array(
+    z.object({
+      unitId: z.uuid(),
+      images: listingImagesInputSchema,
+    }),
+  )
+  .max(ADMIN_LIMITS.units);
+
+export type UnitImagesInput = z.infer<typeof unitImagesInputSchema>[number];
 
 export function isHttpUrl(value: string): boolean {
   try {
@@ -281,10 +344,8 @@ export function parseListingFormData(formData: FormData): unknown {
     titleEn: text(formData, "titleEn"),
     descriptionVi: text(formData, "descriptionVi"),
     descriptionEn: text(formData, "descriptionEn"),
-    streetVi: text(formData, "streetVi"),
-    streetEn: text(formData, "streetEn"),
-    wardVi: text(formData, "wardVi"),
-    wardEn: text(formData, "wardEn"),
+    street: text(formData, "street"),
+    ward: text(formData, "ward"),
     lat: numberOrNull(formData, "lat"),
     lng: numberOrNull(formData, "lng"),
     listedAt: text(formData, "listedAt"),
@@ -293,7 +354,6 @@ export function parseListingFormData(formData: FormData): unknown {
     areaM2: numberOrNull(formData, "areaM2"),
     beds: numberOrNull(formData, "beds"),
     baths: numberOrNull(formData, "baths"),
-    unitsAvailable: numberOrNull(formData, "unitsAvailable"),
     websiteUrl: text(formData, "websiteUrl"),
     amenities: enumList(formData, "amenities", AMENITIES),
     views: enumList(formData, "views", VIEWS),
@@ -356,7 +416,7 @@ export type PublishProblem =
   | "coords"
   | "price"
   | "image"
-  | "floorPlan"
+  | "unit"
   | "slug";
 
 export interface PublishCandidate {
@@ -366,16 +426,14 @@ export interface PublishCandidate {
   titleEn: string;
   descriptionVi: string;
   descriptionEn: string;
-  streetVi: string;
-  streetEn: string;
-  wardVi: string;
-  wardEn: string;
+  street: string;
+  ward: string;
   lat: number;
   lng: number;
   priceVnd: number | null;
   areaM2: number | null;
   images: readonly unknown[];
-  floorPlans: readonly { priceVnd: number; areaM2: number }[];
+  units: readonly { priceVnd: number; areaM2: number }[];
 }
 
 function nonEmpty(...values: string[]): boolean {
@@ -411,14 +469,7 @@ export function getPublishProblems(
     problems.push("description");
   }
 
-  if (
-    !nonEmpty(
-      listing.streetVi,
-      listing.streetEn,
-      listing.wardVi,
-      listing.wardEn,
-    )
-  ) {
+  if (!nonEmpty(listing.street, listing.ward)) {
     problems.push("address");
   }
 
@@ -435,8 +486,8 @@ export function getPublishProblems(
     ) {
       problems.push("price");
     }
-  } else if (listing.floorPlans.length === 0) {
-    problems.push("floorPlan");
+  } else if (listing.units.length === 0) {
+    problems.push("unit");
   }
 
   if (listing.images.length === 0) {
@@ -460,10 +511,8 @@ const AUDITED_FIELDS = [
   "titleEn",
   "descriptionVi",
   "descriptionEn",
-  "streetVi",
-  "streetEn",
-  "wardVi",
-  "wardEn",
+  "street",
+  "ward",
   "lat",
   "lng",
   "listedAt",
@@ -475,7 +524,6 @@ const AUDITED_FIELDS = [
   "areaM2",
   "beds",
   "baths",
-  "unitsAvailable",
   "websiteUrl",
   "amenities",
   "views",

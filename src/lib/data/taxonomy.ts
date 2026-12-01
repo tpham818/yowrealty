@@ -3,6 +3,7 @@ import type {
   ListingKind,
   LocalizedText,
   PropertyType,
+  UnitFeature,
   ViewId,
 } from "@/types/listing";
 
@@ -36,6 +37,31 @@ export const AMENITY_LABELS: Record<Amenity, LocalizedText> = {
   furnished: { vi: "Nội thất", en: "Furnished" },
   balcony: { vi: "Ban công", en: "Balcony" },
   security: { vi: "An ninh 24/7", en: "24/7 security" },
+};
+
+export const UNIT_FEATURE_LABELS: Record<UnitFeature, LocalizedText> = {
+  balcony: { vi: "Ban công", en: "Balcony" },
+  windows: { vi: "Cửa sổ", en: "Windows" },
+  western_bathroom: {
+    vi: "Phòng tắm kiểu Tây",
+    en: "Western-style bathroom",
+  },
+};
+
+/** Longer explanation for the admin editor. */
+export const UNIT_FEATURE_HINTS: Record<UnitFeature, LocalizedText> = {
+  balcony: {
+    vi: "Căn có ban công riêng.",
+    en: "The unit has its own balcony.",
+  },
+  windows: {
+    vi: "Căn có cửa sổ thông gió hoặc ánh sáng tự nhiên.",
+    en: "The unit has external windows for light or ventilation.",
+  },
+  western_bathroom: {
+    vi: "Bồn cầu ngồi và vách ngăn khu vực tắm.",
+    en: "Seated toilet and a shower separated by a partition.",
+  },
 };
 
 export const VIEW_LABELS: Record<ViewId, LocalizedText> = {

@@ -3,7 +3,7 @@
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-import { processPhoto } from "./processing";
+import { compressOriginal, processPhoto } from "./processing";
 
 async function sourceImage(): Promise<Uint8Array> {
   const buffer = await sharp({
@@ -22,13 +22,13 @@ async function sourceImage(): Promise<Uint8Array> {
 
 describe("photo processing", () => {
   it("normalizes, hashes, and encodes every width/format with an LQIP", async () => {
-    const processed = await processPhoto(await sourceImage(), "test-home");
+    const processed = await processPhoto(await sourceImage());
 
     expect(processed.width).toBe(640);
     expect(processed.height).toBe(480);
     expect(processed.blurDataUrl).toMatch(/^data:image\/webp;base64,/);
     expect(processed.storageKey).toMatch(
-      /^listings\/test-home\/[a-f0-9]{16}-1200\.avif$/,
+      /^listings\/[a-f0-9]{16}-1200\.avif$/,
     );
     expect(processed.derivatives).toHaveLength(8);
     expect(processed.derivatives.map((derivative) => derivative.key)).toEqual(
@@ -45,9 +45,73 @@ describe("photo processing", () => {
   }, 30_000);
 
   it("rejects empty or corrupt input", async () => {
-    await expect(processPhoto(new Uint8Array(), "x")).rejects.toThrow();
+    await expect(processPhoto(new Uint8Array())).rejects.toThrow();
     await expect(
-      processPhoto(new TextEncoder().encode("not an image"), "x"),
+      processPhoto(new TextEncoder().encode("not an image")),
     ).rejects.toThrow();
+    await expect(compressOriginal(new Uint8Array())).rejects.toThrow();
+    await expect(
+      compressOriginal(new TextEncoder().encode("not an image")),
+    ).rejects.toThrow();
+  });
+
+  it("compresses a photo source to a 2400px mozjpeg archive", async () => {
+    const source = await sharp({
+      create: {
+        width: 3000,
+        height: 2000,
+        channels: 3,
+        background: { r: 120, g: 90, b: 60 },
+      },
+    })
+      .jpeg({ quality: 95 })
+      .toBuffer();
+
+    const compressed = await compressOriginal(new Uint8Array(source));
+
+    expect(compressed.width).toBe(2400);
+    expect(compressed.height).toBe(1600);
+    expect(compressed.contentType).toBe("image/jpeg");
+    expect(compressed.extension).toBe("jpg");
+    expect(compressed.hash).toMatch(/^[a-f0-9]{16}$/);
+    expect(compressed.body.byteLength).toBeGreaterThan(0);
+  });
+
+  it("keeps transparency by storing an alpha source as WebP", async () => {
+    const source = await sharp({
+      create: {
+        width: 1200,
+        height: 800,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0.5 },
+      },
+    })
+      .png()
+      .toBuffer();
+
+    const compressed = await compressOriginal(new Uint8Array(source));
+
+    expect(compressed.contentType).toBe("image/webp");
+    expect(compressed.extension).toBe("webp");
+    expect(compressed.width).toBe(1200);
+    expect(compressed.height).toBe(800);
+  });
+
+  it("does not enlarge a source smaller than 2400px", async () => {
+    const source = await sharp({
+      create: {
+        width: 1000,
+        height: 800,
+        channels: 3,
+        background: { r: 20, g: 20, b: 20 },
+      },
+    })
+      .jpeg()
+      .toBuffer();
+
+    const compressed = await compressOriginal(new Uint8Array(source));
+
+    expect(compressed.width).toBe(1000);
+    expect(compressed.height).toBe(800);
   });
 });

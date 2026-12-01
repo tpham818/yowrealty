@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getListingSummary } from "@/lib/listings/summary";
 import type { ListingKind, PropertyType } from "@/types/listing";
 
-import { DISTRICTS } from "./districts";
+import { DISTRICTS, isKnownWard } from "./districts";
 import { IMAGES } from "./images";
 import { ALL_LISTINGS } from "./listings";
 import { RENT_LISTINGS } from "./rent";
@@ -61,18 +61,19 @@ describe("listing fixtures", () => {
       expect(listing.title.en.trim()).not.toBe("");
       expect(listing.description.vi.trim()).not.toBe("");
       expect(listing.description.en.trim()).not.toBe("");
-      expect(listing.address.street.vi.trim()).not.toBe("");
-      expect(listing.address.street.en.trim()).not.toBe("");
-      expect(listing.address.ward.vi.trim()).not.toBe("");
-      expect(listing.address.ward.en.trim()).not.toBe("");
+      expect(listing.address.street.trim()).not.toBe("");
+      expect(listing.address.ward.trim()).not.toBe("");
     }
   });
 
-  it("uses known districts", () => {
+  it("uses known districts and wards", () => {
     const ids = new Set(DISTRICTS.map((district) => district.id));
 
     for (const listing of ALL_LISTINGS) {
       expect(ids.has(listing.address.district)).toBe(true);
+      expect(isKnownWard(listing.address.district, listing.address.ward)).toBe(
+        true,
+      );
     }
   });
 
@@ -110,7 +111,7 @@ describe("listing fixtures", () => {
     }
   });
 
-  it("includes at least two apartment buildings with 3–6 plans", () => {
+  it("includes at least two apartment buildings with individual units", () => {
     const buildings = ALL_LISTINGS.filter(
       (listing) => listing.listingType === "building",
     );
@@ -118,35 +119,36 @@ describe("listing fixtures", () => {
     expect(buildings.length).toBeGreaterThanOrEqual(2);
 
     for (const building of buildings) {
-      expect(building.floorPlans.length).toBeGreaterThanOrEqual(3);
-      expect(building.floorPlans.length).toBeLessThanOrEqual(6);
+      expect(building.units.length).toBeGreaterThanOrEqual(3);
+      expect(building.units.length).toBeLessThanOrEqual(30);
     }
   });
 
-  it("ties unitsAvailable to the sum of plan availability", () => {
+  it("has unique, complete units and at least one available per building", () => {
     for (const listing of ALL_LISTINGS) {
       if (listing.listingType !== "building") {
         continue;
       }
 
-      const planIds = listing.floorPlans.map((plan) => plan.id);
-      const available = listing.floorPlans.reduce(
-        (total, plan) => total + plan.available,
-        0,
+      const unitIds = listing.units.map((unit) => unit.id);
+
+      expect(new Set(unitIds).size).toBe(unitIds.length);
+      expect(listing.units.some((unit) => unit.status === "available")).toBe(
+        true,
       );
 
-      expect(new Set(planIds).size).toBe(planIds.length);
-      expect(listing.unitsAvailable).toBe(available);
-      expect(listing.unitsAvailable).toBeGreaterThan(0);
+      for (const unit of listing.units) {
+        expect(unit.beds).toBeGreaterThan(0);
+        expect(unit.baths).toBeGreaterThan(0);
+        expect(unit.areaM2).toBeGreaterThan(0);
+        expect(unit.priceVnd).toBeGreaterThan(0);
+        expect(
+          unit.ownerType === "developer" || unit.ownerType === "individual",
+        ).toBe(true);
 
-      for (const plan of listing.floorPlans) {
-        expect(plan.beds).toBeGreaterThan(0);
-        expect(plan.baths).toBeGreaterThan(0);
-        expect(plan.areaM2).toBeGreaterThan(0);
-        expect(plan.priceVnd).toBeGreaterThan(0);
-        expect(plan.available).toBeGreaterThanOrEqual(0);
-        expect(plan.name.vi.trim()).not.toBe("");
-        expect(plan.name.en.trim()).not.toBe("");
+        if (unit.name) {
+          expect(unit.name.trim()).not.toBe("");
+        }
       }
     }
   });

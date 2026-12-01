@@ -111,6 +111,46 @@ describe("ListingGallery", () => {
     ).toBeInTheDocument();
   });
 
+  it("groups unit and building photos inside the viewer", async () => {
+    const user = userEvent.setup();
+    const unitPhotos = LISTING.images.slice(0, 2);
+    const buildingPhotos = LISTING.images.slice(2, 4);
+
+    render(
+      <NextIntlClientProvider locale="en" messages={MESSAGES.en}>
+        <ListingGallery
+          listing={{ ...LISTING, images: unitPhotos }}
+          locale="en"
+          extraImages={buildingPhotos}
+          photosLabel="Unit photos"
+          extraImagesLabel="Building photos"
+        />
+      </NextIntlClientProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "See all 4 photos" }));
+
+    const dialog = await screen.findByRole("dialog");
+
+    expect(within(dialog).getByText("Unit photos (2)")).toBeInTheDocument();
+    expect(within(dialog).getByText("Building photos (2)")).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Show photo 3" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders nothing when the listing has no photos", () => {
+    const listingWithoutPhotos: Listing = { ...LISTING, images: [] };
+
+    const { container } = render(
+      <NextIntlClientProvider locale="vi" messages={MESSAGES.vi}>
+        <ListingGallery listing={listingWithoutPhotos} locale="vi" />
+      </NextIntlClientProvider>,
+    );
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
   it("uses localized photo-viewer labels in English", async () => {
     const user = userEvent.setup();
     renderGallery("en");

@@ -28,8 +28,8 @@ export interface ListingSearchInput {
   title: LocalizedText;
   description: LocalizedText;
   address: {
-    street: LocalizedText;
-    ward: LocalizedText;
+    street: string;
+    ward: string;
     district: DistrictId;
   };
   amenities: readonly Amenity[];
@@ -53,10 +53,8 @@ export function buildListingSearchText(listing: ListingSearchInput): string {
     listing.title.en,
     listing.description.vi,
     listing.description.en,
-    listing.address.street.vi,
-    listing.address.street.en,
-    listing.address.ward.vi,
-    listing.address.ward.en,
+    listing.address.street,
+    listing.address.ward,
     KIND_LABELS[listing.kind].vi,
     KIND_LABELS[listing.kind].en,
     PROPERTY_TYPE_LABELS[listing.propertyType].vi,
@@ -64,7 +62,7 @@ export function buildListingSearchText(listing: ListingSearchInput): string {
   ];
 
   if (district) {
-    parts.push(district.name.vi, district.name.en);
+    parts.push(district.name);
   }
 
   for (const amenity of listing.amenities) {

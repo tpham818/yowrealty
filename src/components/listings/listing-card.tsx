@@ -76,7 +76,7 @@ export function ListingCard({
   const isRent = listing.kind === "rent";
   const isNew = isNewListing(listing.listedAt, now);
 
-  const districtName = getDistrict(listing.address.district)?.name[locale];
+  const districtName = getDistrict(listing.address.district)?.name;
   const location = [districtName, t("city")].filter(Boolean).join(", ");
 
   const shortPrice = isRent

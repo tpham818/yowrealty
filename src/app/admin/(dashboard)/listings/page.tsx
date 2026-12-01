@@ -1,9 +1,13 @@
 import Link from "next/link";
+import { EyeIcon } from "lucide-react";
 
 import { ConfigNotice } from "@/components/admin/config-notice";
+import { DeleteListingButton } from "@/components/admin/delete-listing-button";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Button } from "@/components/ui/button";
+import { NativeSelect } from "@/components/ui/native-select";
 import { getAdminDictionary } from "@/lib/admin/locale";
+import type { AdminMessages } from "@/lib/admin/messages";
 import {
   getAdminRepository,
   isAdminDatabaseReady,
@@ -73,7 +77,14 @@ function priceLabel(item: AdminListingListItem, locale: "vi" | "en"): string {
 function formatUpdated(iso: string, locale: "vi" | "en"): string {
   return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
     dateStyle: "medium",
+    timeZone: "Asia/Ho_Chi_Minh",
   }).format(new Date(iso));
+}
+
+function previewLabel(item: AdminListingListItem, t: AdminMessages): string {
+  return item.status === "published"
+    ? t.publish.previewPublished
+    : t.publish.previewDraft;
 }
 
 function statusFrom(
@@ -143,31 +154,31 @@ export default async function AdminListingsPage({
         <label className="sr-only" htmlFor="admin-status">
           {t.listings.statusLabel}
         </label>
-        <select
+        <NativeSelect
           id="admin-status"
           name="status"
           defaultValue={status ?? "all"}
-          className="min-h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+          className="min-h-9"
         >
           <option value="all">{t.listings.anyStatus}</option>
           <option value="draft">{t.listings.status.draft}</option>
           <option value="published">{t.listings.status.published}</option>
           <option value="archived">{t.listings.status.archived}</option>
-        </select>
+        </NativeSelect>
 
         <label className="sr-only" htmlFor="admin-kind">
           {t.listings.kindLabel}
         </label>
-        <select
+        <NativeSelect
           id="admin-kind"
           name="kind"
           defaultValue={kind ?? "all"}
-          className="min-h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+          className="min-h-9"
         >
           <option value="all">{t.listings.anyKind}</option>
           <option value="sale">{t.listings.kind.sale}</option>
           <option value="rent">{t.listings.kind.rent}</option>
-        </select>
+        </NativeSelect>
 
         <div className="flex gap-2">
           <Button type="submit" className="min-h-9">
@@ -270,11 +281,26 @@ export default async function AdminListingsPage({
                       {formatUpdated(item.updatedAt, locale)}
                     </td>
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
-                      <Button asChild size="sm" variant="outline">
-                        <Link href={`/admin/listings/${item.id}`}>
-                          {t.common.edit}
-                        </Link>
-                      </Button>
+                      <div className="flex items-center justify-end gap-1">
+                        <Button asChild variant="ghost" size="icon-sm">
+                          <Link
+                            href={`/admin/listings/${item.id}/preview`}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={previewLabel(item, t)}
+                            title={previewLabel(item, t)}
+                          >
+                            <EyeIcon aria-hidden="true" />
+                          </Link>
+                        </Button>
+                        <DeleteListingButton
+                          listingId={item.id}
+                          status={item.status}
+                          t={t}
+                          returnTo={listHref(filters, page.page)}
+                          compact
+                        />
+                      </div>
                     </td>
                   </tr>
                 ))}

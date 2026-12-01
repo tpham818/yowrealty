@@ -112,3 +112,12 @@ export async function getPublishedListingSlugs(): Promise<string[]> {
     ? databaseRepository().getPublishedListingSlugs()
     : fixtures.getPublishedListingSlugs();
 }
+
+/** Nested unit paths for the sitemap and unit-page prerendering. */
+export async function getPublishedUnitPaths(): Promise<
+  { slug: string; unitId: string }[]
+> {
+  return USE_DATABASE
+    ? databaseRepository().getPublishedUnitPaths()
+    : fixtures.getPublishedUnitPaths();
+}

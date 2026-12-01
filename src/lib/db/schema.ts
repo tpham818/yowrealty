@@ -30,8 +30,8 @@ import {
 
 export const districts = pgTable("districts", {
   id: text("id").primaryKey(),
-  nameVi: text("name_vi").notNull(),
-  nameEn: text("name_en").notNull(),
+  /** Vietnamese proper noun, displayed unchanged on both locales. */
+  name: text("name").notNull(),
   lat: numeric("lat", { precision: 9, scale: 6, mode: "number" }).notNull(),
   lng: numeric("lng", { precision: 9, scale: 6, mode: "number" }).notNull(),
   /** Display order used by filter menus; stable across reads. */
@@ -53,10 +53,10 @@ export const listings = pgTable(
     titleEn: text("title_en").notNull(),
     descriptionVi: text("description_vi").notNull(),
     descriptionEn: text("description_en").notNull(),
-    streetVi: text("street_vi").notNull(),
-    streetEn: text("street_en").notNull(),
-    wardVi: text("ward_vi").notNull(),
-    wardEn: text("ward_en").notNull(),
+    /** Vietnamese street line; not translated for the English site. */
+    street: text("street").notNull(),
+    /** Vietnamese ward name from the static district ward list. */
+    ward: text("ward").notNull(),
     lat: numeric("lat", { precision: 9, scale: 6, mode: "number" }).notNull(),
     lng: numeric("lng", { precision: 9, scale: 6, mode: "number" }).notNull(),
     listedAt: timestamp("listed_at", { withTimezone: true }).notNull(),
@@ -69,7 +69,6 @@ export const listings = pgTable(
     areaM2: numeric("area_m2", { precision: 8, scale: 2, mode: "number" }),
     beds: smallint("beds"),
     baths: numeric("baths", { precision: 3, scale: 1, mode: "number" }),
-    unitsAvailable: integer("units_available"),
     websiteUrl: text("website_url"),
     amenities: text("amenities")
       .array()
@@ -127,33 +126,69 @@ export const listings = pgTable(
   ],
 );
 
-export const floorPlans = pgTable(
-  "floor_plans",
+/**
+ * One row per physical unit in a building. Availability is derived from
+ * `status`; there is no separate "units available" counter to drift.
+ *
+ * `name` is the public identifier (usually the room number) and `floor` drives
+ * the grouped unit tables. Both are required so a unit is always identifiable
+ * and navigable, even in a large building.
+ */
+export const units = pgTable(
+  "units",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     listingId: uuid("listing_id")
       .notNull()
       .references(() => listings.id, { onDelete: "cascade" }),
-    nameVi: text("name_vi").notNull(),
-    nameEn: text("name_en").notNull(),
-    beds: smallint("beds").notNull(),
+    /** Staff-facing identifier; usually the room number, but can be a label. */
+    name: text("name").notNull(),
+    floor: smallint("floor").notNull(),
+    /** Unit-specific copy; falls back to the building description when blank. */
+    descriptionVi: text("description_vi"),
+    descriptionEn: text("description_en"),
+    beds: smallint("beds").notNull().default(0),
     baths: numeric("baths", {
       precision: 3,
       scale: 1,
       mode: "number",
-    }).notNull(),
+    })
+      .notNull()
+      .default(0),
     areaM2: numeric("area_m2", {
       precision: 8,
       scale: 2,
       mode: "number",
     }).notNull(),
     priceVnd: bigint("price_vnd", { mode: "number" }).notNull(),
-    available: integer("available").notNull(),
+    status: text("status").notNull().default("available"),
+    ownerType: text("owner_type").notNull().default("developer"),
+    /** Unit-specific subset of the building's views. */
+    views: text("views")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** Unit-only features: balcony, windows, western bathroom. */
+    features: text("features")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     sortOrder: smallint("sort_order").notNull().default(0),
   },
   (table) => [
-    check("floor_plans_available_check", sql`${table.available} >= 0`),
-    index("floor_plans_listing_id_idx").on(table.listingId),
+    check(
+      "units_status_check",
+      sql`${table.status} in ('available', 'reserved', 'sold', 'rented', 'off_market')`,
+    ),
+    check(
+      "units_owner_type_check",
+      sql`${table.ownerType} in ('developer', 'individual')`,
+    ),
+    check("units_floor_check", sql`${table.floor} >= 0`),
+    check("units_area_check", sql`${table.areaM2} > 0`),
+    check("units_price_check", sql`${table.priceVnd} >= 0`),
+    check("units_name_check", sql`length(trim(${table.name})) > 0`),
+    index("units_listing_id_idx").on(table.listingId),
   ],
 );
 
@@ -170,9 +205,23 @@ export const listingImages = pgTable(
     originalKey: text("original_key"),
     /** Temporary Unsplash URL while listing content is mock. */
     externalUrl: text("external_url"),
+    /**
+     * Unit-specific photo. Null for photos of the building/listing itself.
+     * Unit photos belong to the building too, so deleting the building still
+     * cascades through `listing_id`.
+     */
+    unitId: uuid("unit_id").references(() => units.id, {
+      onDelete: "cascade",
+    }),
     width: integer("width").notNull(),
     height: integer("height").notNull(),
     blurDataUrl: text("blur_data_url").notNull(),
+    /**
+     * Uploaded but not committed by the editor's Save action. Pending rows are
+     * visible only in the editor/preview and are excluded from every public
+     * read (YOW-0015 follow-up).
+     */
+    pending: boolean("pending").notNull().default(false),
     altVi: text("alt_vi").notNull(),
     altEn: text("alt_en").notNull(),
     sortOrder: smallint("sort_order").notNull().default(0),
@@ -184,10 +233,14 @@ export const listingImages = pgTable(
       sql`(${table.storageKey} is null) <> (${table.externalUrl} is null)`,
     ),
     index("listing_images_listing_id_idx").on(table.listingId),
-    uniqueIndex("listing_images_listing_sort_order_idx").on(
-      table.listingId,
-      table.sortOrder,
-    ),
+    index("listing_images_unit_id_idx").on(table.unitId),
+    // Building photos are ordered per listing; unit photos are ordered per unit.
+    uniqueIndex("listing_images_listing_sort_order_idx")
+      .on(table.listingId, table.sortOrder)
+      .where(sql`${table.unitId} is null`),
+    uniqueIndex("listing_images_unit_sort_order_idx")
+      .on(table.unitId, table.sortOrder)
+      .where(sql`${table.unitId} is not null`),
   ],
 );
 
@@ -238,6 +291,10 @@ export const mediaJobs = pgTable(
     listingId: uuid("listing_id")
       .notNull()
       .references(() => listings.id, { onDelete: "cascade" }),
+    /** Set when the upload belongs to a specific unit rather than the listing. */
+    unitId: uuid("unit_id").references(() => units.id, {
+      onDelete: "cascade",
+    }),
     originalKey: text("original_key").notNull(),
     status: text("status").notNull().default("queued"),
     error: text("error"),

@@ -1,6 +1,7 @@
 import type { Listing } from "@/types/listing";
 
 import { listingImages } from "./images";
+import { unit } from "./units";
 
 /**
  * 24 for-sale fixtures: 22 single homes and 2 apartment buildings.
@@ -29,8 +30,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Tropical-style villa on a quiet street with a private pool and garden. About 200 m from My Khe beach, suited to living or short-term rental.",
     },
     address: {
-      street: { vi: "Đường Nguyễn Văn Thoại", en: "Nguyen Van Thoai Street" },
-      ward: { vi: "Phường Phước Mỹ", en: "Phuoc My Ward" },
+      street: "Đường Nguyễn Văn Thoại",
+      ward: "Phước Mỹ",
       district: "son-tra",
     },
     coords: { lat: 16.0605, lng: 108.2467 },
@@ -65,8 +66,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Two-storey villa on an 180 m² plot with a large garden and private parking. Established neighbourhood, minutes from BRG golf course.",
     },
     address: {
-      street: { vi: "Đường Trường Sa", en: "Truong Sa Street" },
-      ward: { vi: "Phường Hòa Hải", en: "Hoa Hai Ward" },
+      street: "Đường Trường Sa",
+      ward: "Hòa Hải",
       district: "ngu-hanh-son",
     },
     coords: { lat: 15.9972, lng: 108.2678 },
@@ -90,12 +91,12 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Beachfront apartment tower with a pool, gym and 24/7 security. Units range from one to three bedrooms, many with sea-facing balconies.",
     },
     address: {
-      street: { vi: "Đường Võ Nguyên Giáp", en: "Vo Nguyen Giap Street" },
-      ward: { vi: "Phường Phước Mỹ", en: "Phuoc My Ward" },
+      street: "Đường Võ Nguyên Giáp",
+      ward: "Phước Mỹ",
       district: "son-tra",
     },
     coords: { lat: 16.0651, lng: 108.2465 },
-    amenities: ["pool", "gym", "elevator", "parking", "security", "balcony"],
+    amenities: ["pool", "gym", "elevator", "parking", "security"],
     views: ["sea", "city"],
     images: listingImages(
       "apartmentTower",
@@ -106,54 +107,58 @@ export const SALE_LISTINGS: Listing[] = [
     ),
     listedAt: "2026-11-18",
     featured: true,
-    unitsAvailable: 12,
     websiteUrl: "https://azura.vn/",
-    floorPlans: [
-      {
-        id: "azura-1br",
-        name: { vi: "1 phòng ngủ", en: "1 bedroom" },
-        beds: 1,
-        baths: 1,
-        areaM2: 45,
-        priceVnd: 2_100_000_000,
-        available: 4,
-      },
-      {
-        id: "azura-1br-plus",
-        name: { vi: "1 phòng ngủ góc", en: "1-bedroom corner" },
-        beds: 1,
-        baths: 1,
-        areaM2: 52,
-        priceVnd: 2_450_000_000,
-        available: 2,
-      },
-      {
-        id: "azura-2br",
-        name: { vi: "2 phòng ngủ", en: "2 bedrooms" },
-        beds: 2,
-        baths: 1,
-        areaM2: 68,
-        priceVnd: 3_100_000_000,
-        available: 3,
-      },
-      {
-        id: "azura-2br-corner",
-        name: { vi: "2 phòng ngủ góc", en: "2-bedroom corner" },
-        beds: 2,
-        baths: 2,
-        areaM2: 74,
-        priceVnd: 3_450_000_000,
-        available: 2,
-      },
-      {
-        id: "azura-3br",
-        name: { vi: "3 phòng ngủ", en: "3 bedrooms" },
-        beds: 3,
-        baths: 2,
-        areaM2: 100,
-        priceVnd: 4_600_000_000,
-        available: 1,
-      },
+    units: [
+      unit("azura-0801", "A-0801", 8, 1, 1, 45, 2_100_000_000, {
+        features: ["balcony", "windows", "western_bathroom"],
+      }),
+      unit("azura-0802", "A-0802", 8, 1, 1, 45, 2_100_000_000, {
+        ownerType: "individual",
+        features: ["windows", "western_bathroom"],
+        images: listingImages(
+          "livingRoomWarm",
+          "bedroomBright",
+          "kitchenWhite",
+        ),
+        description: {
+          vi: "Căn hộ một phòng ngủ ở tầng 8, ban công hướng đông đón nắng sáng. Chủ nhà đã hoàn thiện nội thất gỗ và bố trí thêm góc làm việc cạnh cửa sổ.",
+          en: "Eighth-floor one-bedroom with an east-facing balcony that catches the morning sun. The owner has finished it with wooden furniture and a small desk by the window.",
+        },
+      }),
+      unit("azura-0803", "A-0803", 8, 1, 1, 45, 2_050_000_000, {
+        features: ["balcony", "windows"],
+      }),
+      unit("azura-0804", "A-0804", 8, 1, 1, 45, 2_150_000_000, {
+        features: [],
+      }),
+      unit("azura-0901", "A-0901", 9, 1, 1, 52, 2_450_000_000, {
+        views: ["sea", "city"],
+        features: ["balcony", "windows", "western_bathroom"],
+      }),
+      unit("azura-0902", "A-0902", 9, 1, 1, 52, 2_500_000_000),
+      unit("azura-1001", "A-1001", 10, 2, 1, 68, 3_100_000_000),
+      unit("azura-1002", "A-1002", 10, 2, 1, 68, 3_150_000_000),
+      unit("azura-1101", "A-1101", 11, 2, 1, 68, 3_200_000_000),
+      unit("azura-1102", "A-1102", 11, 2, 2, 74, 3_450_000_000, {
+        views: ["sea", "city"],
+      }),
+      unit("azura-1201", "A-1201", 12, 2, 2, 74, 3_500_000_000, {
+        views: ["sea", "city"],
+      }),
+      unit("azura-1202", "A-1202", 12, 3, 2, 100, 4_600_000_000, {
+        views: ["sea", "city"],
+        features: ["balcony", "windows", "western_bathroom"],
+        images: listingImages(
+          "livingRoomMinimal",
+          "bedroomMaster",
+          "bathroomSpa",
+          "beachDaNang",
+        ),
+        description: {
+          vi: "Căn góc ba phòng ngủ trên tầng 12 với ban công rộng nhìn ra biển Mỹ Khê. Phòng khách và bếp mở liền nhau, phù hợp gia đình hoặc khách thuê dài hạn.",
+          en: "Corner three-bedroom on the 12th floor with a wide balcony facing My Khe beach. The living room opens onto the kitchen, suited to a family or long-term renters.",
+        },
+      }),
     ],
   },
   {
@@ -175,8 +180,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Townhouse facing the Han River with 96 m² of floor area and three bedrooms. Central location suited to living or a small business.",
     },
     address: {
-      street: { vi: "Đường Bạch Đằng", en: "Bach Dang Street" },
-      ward: { vi: "Phường Thạch Thang", en: "Thach Thang Ward" },
+      street: "Đường Bạch Đằng",
+      ward: "Thạch Thang",
       district: "hai-chau",
     },
     coords: { lat: 16.0678, lng: 108.2235 },
@@ -205,8 +210,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Airy alley house of 120 m² with four bedrooms and a front yard. Close to schools, markets and Hai Chau's main roads.",
     },
     address: {
-      street: { vi: "Đường Nguyễn Văn Linh", en: "Nguyen Van Linh Street" },
-      ward: { vi: "Phường Hòa Cường", en: "Hoa Cuong Ward" },
+      street: "Đường Nguyễn Văn Linh",
+      ward: "Hòa Cường Bắc",
       district: "hai-chau",
     },
     coords: { lat: 16.0567, lng: 108.2154 },
@@ -230,12 +235,12 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Premium apartment complex with two- to four-bedroom units and wide balconies facing the Han River. Amenities include a pool, gym, landscaped gardens and 24/7 security.",
     },
     address: {
-      street: { vi: "Đường Trần Hưng Đạo", en: "Tran Hung Dao Street" },
-      ward: { vi: "Phường An Hải", en: "An Hai Ward" },
+      street: "Đường Trần Hưng Đạo",
+      ward: "An Hải Bắc",
       district: "son-tra",
     },
     coords: { lat: 16.0812, lng: 108.2381 },
-    amenities: ["pool", "gym", "elevator", "parking", "security", "balcony"],
+    amenities: ["pool", "gym", "elevator", "parking", "security"],
     views: ["river", "city"],
     images: listingImages(
       "apartmentTowerCity",
@@ -246,45 +251,28 @@ export const SALE_LISTINGS: Listing[] = [
     ),
     listedAt: "2026-11-27",
     featured: true,
-    unitsAvailable: 11,
     websiteUrl: "https://sunsymphonyresidence.sunpropertygroup.vn/",
-    floorPlans: [
-      {
-        id: "sun-symphony-2br",
-        name: { vi: "2 phòng ngủ", en: "2 bedrooms" },
-        beds: 2,
-        baths: 2,
-        areaM2: 70,
-        priceVnd: 2_900_000_000,
-        available: 5,
-      },
-      {
-        id: "sun-symphony-2br-plus",
-        name: { vi: "2 phòng ngủ rộng", en: "2-bedroom wide" },
-        beds: 2,
-        baths: 2,
-        areaM2: 85,
-        priceVnd: 3_400_000_000,
-        available: 3,
-      },
-      {
-        id: "sun-symphony-3br",
-        name: { vi: "3 phòng ngủ", en: "3 bedrooms" },
-        beds: 3,
-        baths: 2,
-        areaM2: 110,
-        priceVnd: 4_200_000_000,
-        available: 2,
-      },
-      {
-        id: "sun-symphony-4br",
-        name: { vi: "4 phòng ngủ", en: "4 bedrooms" },
-        beds: 4,
-        baths: 3,
-        areaM2: 160,
-        priceVnd: 6_000_000_000,
-        available: 1,
-      },
+    units: [
+      unit("sun-symphony-0501", "S-0501", 5, 2, 2, 70, 2_900_000_000),
+      unit("sun-symphony-0502", "S-0502", 5, 2, 2, 70, 2_900_000_000),
+      unit("sun-symphony-0601", "S-0601", 6, 2, 2, 70, 2_950_000_000),
+      unit("sun-symphony-0701", "S-0701", 7, 2, 2, 70, 3_000_000_000),
+      unit("sun-symphony-0801", "S-0801", 8, 2, 2, 70, 3_050_000_000),
+      unit("sun-symphony-0901", "S-0901", 9, 2, 2, 85, 3_400_000_000),
+      unit("sun-symphony-1001", "S-1001", 10, 2, 2, 85, 3_450_000_000),
+      unit("sun-symphony-1101", "S-1101", 11, 2, 2, 85, 3_500_000_000),
+      unit("sun-symphony-1201", "S-1201", 12, 3, 2, 110, 4_200_000_000, {
+        views: ["river", "city"],
+        features: ["balcony", "windows", "western_bathroom"],
+      }),
+      unit("sun-symphony-1301", "S-1301", 13, 3, 2, 110, 4_300_000_000, {
+        views: ["river", "city"],
+        features: ["balcony", "windows", "western_bathroom"],
+      }),
+      unit("sun-symphony-1501", "S-1501", 15, 4, 3, 160, 6_000_000_000, {
+        views: ["river", "city"],
+        features: ["balcony", "windows", "western_bathroom"],
+      }),
     ],
   },
   {
@@ -306,8 +294,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "High-floor 78 m² apartment with a sea-facing balcony and basic furnishings. Secure building with a shared pool and elevator.",
     },
     address: {
-      street: { vi: "Đường Đỗ Bá", en: "Do Ba Street" },
-      ward: { vi: "Phường Mỹ An", en: "My An Ward" },
+      street: "Đường Đỗ Bá",
+      ward: "Mỹ An",
       district: "ngu-hanh-son",
     },
     coords: { lat: 16.0368, lng: 108.2442 },
@@ -340,8 +328,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "110 m² shophouse with a wide retail frontage, suited to a shop or office. A few minutes' walk to the beach.",
     },
     address: {
-      street: { vi: "Đường Trường Sa", en: "Truong Sa Street" },
-      ward: { vi: "Phường Hòa Hải", en: "Hoa Hai Ward" },
+      street: "Đường Trường Sa",
+      ward: "Hòa Hải",
       district: "ngu-hanh-son",
     },
     coords: { lat: 16.0125, lng: 108.2621 },
@@ -369,8 +357,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Newly finished house in the Hoa Xuan residential area on a wide paved street. Three bedrooms, a rear yard and parking.",
     },
     address: {
-      street: { vi: "Đường Võ Chí Công", en: "Vo Chi Cong Street" },
-      ward: { vi: "Phường Hòa Xuân", en: "Hoa Xuan Ward" },
+      street: "Đường Võ Chí Công",
+      ward: "Hòa Xuân",
       district: "cam-le",
     },
     coords: { lat: 16.0042, lng: 108.1943 },
@@ -398,8 +386,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Long-term residential land with frontage on a main road, suited to a townhouse or serviced apartments. Separate title, transfer ready.",
     },
     address: {
-      street: { vi: "Đường Võ Chí Công", en: "Vo Chi Cong Street" },
-      ward: { vi: "Phường Hòa Xuân", en: "Hoa Xuan Ward" },
+      street: "Đường Võ Chí Công",
+      ward: "Hòa Xuân",
       district: "cam-le",
     },
     coords: { lat: 15.9975, lng: 108.1868 },
@@ -427,8 +415,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Regular 250 m² plot in an established neighbourhood with a 5 m concrete road. Near markets, schools and Hoa Khanh industrial park.",
     },
     address: {
-      street: { vi: "Đường Nguyễn Sinh Sắc", en: "Nguyen Sinh Sac Street" },
-      ward: { vi: "Phường Hòa Khánh", en: "Hoa Khanh Ward" },
+      street: "Đường Nguyễn Sinh Sắc",
+      ward: "Hòa Khánh Bắc",
       district: "lien-chieu",
     },
     coords: { lat: 16.0652, lng: 108.1438 },
@@ -456,8 +444,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "88 m² townhouse over three floors with three bedrooms and a roof terrace. Quiet neighbourhood near the University of Science and Technology.",
     },
     address: {
-      street: { vi: "Đường Hoàng Thị Loan", en: "Hoang Thi Loan Street" },
-      ward: { vi: "Phường Hòa Khánh", en: "Hoa Khanh Ward" },
+      street: "Đường Hoàng Thị Loan",
+      ward: "Hòa Khánh Bắc",
       district: "lien-chieu",
     },
     coords: { lat: 16.0578, lng: 108.1502 },
@@ -485,8 +473,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Well-kept single-storey house with three bedrooms and car access to the door. Convenient for the city center and airport.",
     },
     address: {
-      street: { vi: "Đường Hàm Nghi", en: "Ham Nghi Street" },
-      ward: { vi: "Phường Xuân Hà", en: "Xuan Ha Ward" },
+      street: "Đường Hàm Nghi",
+      ward: "Xuân Hà",
       district: "thanh-khe",
     },
     coords: { lat: 16.0645, lng: 108.2012 },
@@ -514,8 +502,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "65 m² apartment on Nguyen Tat Thanh with a river-facing balcony. Building has an elevator and 24/7 security.",
     },
     address: {
-      street: { vi: "Đường Nguyễn Tất Thành", en: "Nguyen Tat Thanh Street" },
-      ward: { vi: "Phường Xuân Hà", en: "Xuan Ha Ward" },
+      street: "Đường Nguyễn Tất Thành",
+      ward: "Xuân Hà",
       district: "thanh-khe",
     },
     coords: { lat: 16.0702, lng: 108.1934 },
@@ -543,8 +531,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Spacious garden plot with concrete road access, ten minutes from Hoa Vang center. Suited to a weekend garden home.",
     },
     address: {
-      street: { vi: "Đường ĐT 602", en: "Provincial Road 602" },
-      ward: { vi: "Xã Hòa Ninh", en: "Hoa Ninh Commune" },
+      street: "Đường ĐT 602",
+      ward: "Hòa Ninh",
       district: "hoa-vang",
     },
     coords: { lat: 15.9821, lng: 108.1287 },
@@ -572,8 +560,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Mountain-view villa with a pool and 300 m² garden. Quiet setting suited to family retreats.",
     },
     address: {
-      street: { vi: "Đường Quốc lộ 14B", en: "National Highway 14B" },
-      ward: { vi: "Xã Hòa Bắc", en: "Hoa Bac Commune" },
+      street: "Đường Quốc lộ 14B",
+      ward: "Hòa Bắc",
       district: "hoa-vang",
     },
     coords: { lat: 16.0234, lng: 108.1156 },
@@ -601,8 +589,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "130 m² house in a coastal neighbourhood, 300 m from Man Thai beach. Roof terrace and parking.",
     },
     address: {
-      street: { vi: "Đường Lê Đức Thọ", en: "Le Duc Tho Street" },
-      ward: { vi: "Phường Mân Thái", en: "Man Thai Ward" },
+      street: "Đường Lê Đức Thọ",
+      ward: "Mân Thái",
       district: "son-tra",
     },
     coords: { lat: 16.0798, lng: 108.2551 },
@@ -630,8 +618,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Two-bedroom apartment with a compact layout and plenty of natural light. Near Tho Quang fishing port and the Han River bridge.",
     },
     address: {
-      street: { vi: "Đường Ngô Quyền", en: "Ngo Quyen Street" },
-      ward: { vi: "Phường Thọ Quang", en: "Tho Quang Ward" },
+      street: "Đường Ngô Quyền",
+      ward: "Thọ Quang",
       district: "son-tra",
     },
     coords: { lat: 16.0921, lng: 108.2287 },
@@ -663,8 +651,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "92 m² apartment with three bedrooms, a wide balcony and full furnishings. The complex includes a pool and children's play area.",
     },
     address: {
-      street: { vi: "Đường Nguyễn Khắc Viện", en: "Nguyen Khac Vien Street" },
-      ward: { vi: "Phường Khuê Mỹ", en: "Khue My Ward" },
+      street: "Đường Nguyễn Khắc Viện",
+      ward: "Khuê Mỹ",
       district: "ngu-hanh-son",
     },
     coords: { lat: 16.0102, lng: 108.2534 },
@@ -697,8 +685,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Modern three-bedroom villa five minutes' walk from My Khe beach. Small garden and on-site parking.",
     },
     address: {
-      street: { vi: "Đường Đỗ Bá", en: "Do Ba Street" },
-      ward: { vi: "Phường Mỹ An", en: "My An Ward" },
+      street: "Đường Đỗ Bá",
+      ward: "Mỹ An",
       district: "ngu-hanh-son",
     },
     coords: { lat: 16.0287, lng: 108.2478 },
@@ -726,8 +714,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "85 m² shophouse on a busy commercial street, suited to retail or a representative office. Elevator and security in place.",
     },
     address: {
-      street: { vi: "Đường Trần Phú", en: "Tran Phu Street" },
-      ward: { vi: "Phường Hải Châu 1", en: "Hai Chau 1 Ward" },
+      street: "Đường Trần Phú",
+      ward: "Hải Châu 1",
       district: "hai-chau",
     },
     coords: { lat: 16.0543, lng: 108.2211 },
@@ -760,8 +748,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "74 m² mid-floor apartment, fully furnished with an open balcony. Close to the Dragon Bridge and central amenities.",
     },
     address: {
-      street: { vi: "Đường 2 Tháng 9", en: "2 Thang 9 Street" },
-      ward: { vi: "Phường Hòa Cường", en: "Hoa Cuong Ward" },
+      street: "Đường 2 Tháng 9",
+      ward: "Hòa Cường Bắc",
       district: "hai-chau",
     },
     coords: { lat: 16.0498, lng: 108.2248 },
@@ -793,8 +781,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "Corner shophouse with two frontages, suited to food service or offices. Parking and a separate kitchen area.",
     },
     address: {
-      street: { vi: "Đường Điện Biên Phủ", en: "Dien Bien Phu Street" },
-      ward: { vi: "Phường Tân Chính", en: "Tan Chinh Ward" },
+      street: "Đường Điện Biên Phủ",
+      ward: "Tân Chính",
       district: "thanh-khe",
     },
     coords: { lat: 16.0629, lng: 108.1876 },
@@ -822,11 +810,8 @@ export const SALE_LISTINGS: Listing[] = [
       en: "100 m² townhouse with four bedrooms and a large roof terrace. Secure neighbourhood near schools and supermarkets.",
     },
     address: {
-      street: {
-        vi: "Đường Nguyễn Phước Nguyên",
-        en: "Nguyen Phuoc Nguyen Street",
-      },
-      ward: { vi: "Phường Khuê Trung", en: "Khue Trung Ward" },
+      street: "Đường Nguyễn Phước Nguyên",
+      ward: "Khuê Trung",
       district: "cam-le",
     },
     coords: { lat: 16.021, lng: 108.2065 },

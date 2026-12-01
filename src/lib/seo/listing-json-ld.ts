@@ -26,14 +26,14 @@ export function buildListingStructuredData(
   { breadcrumbs, cityLabel }: ListingStructuredDataOptions,
 ): JsonLd[] {
   const summary = getListingSummary(listing);
-  const districtName = getDistrict(listing.address.district)?.name[locale];
+  const districtName = getDistrict(listing.address.district)?.name;
   const isBuilding = listing.listingType === "building";
-  const path = `/${locale}/homes/${listing.slug}`;
+  const path = `/${locale}/homes/${listing.urlPath ?? listing.slug}`;
   const url = absoluteUrl(path);
 
   const address = {
     "@type": "PostalAddress",
-    streetAddress: `${listing.address.street[locale]}, ${listing.address.ward[locale]}`,
+    streetAddress: `${listing.address.street}, ${listing.address.ward}`,
     addressLocality: districtName ?? cityLabel,
     addressRegion: cityLabel,
     addressCountry: "VN",
@@ -58,7 +58,7 @@ export function buildListingStructuredData(
         priceCurrency: "VND",
         lowPrice: summary.minPriceVnd,
         highPrice: summary.maxPriceVnd,
-        offerCount: listing.unitsAvailable,
+        offerCount: summary.unitsAvailable ?? 0,
         availability: "https://schema.org/InStock",
         url,
       }
@@ -96,7 +96,7 @@ export function buildListingStructuredData(
   }
 
   if (isBuilding) {
-    listingLd.numberOfAvailableAccommodationUnits = listing.unitsAvailable;
+    listingLd.numberOfAvailableAccommodationUnits = summary.unitsAvailable ?? 0;
   } else if (listing.beds > 0) {
     listingLd.numberOfRooms = listing.beds;
   }

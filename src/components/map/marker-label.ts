@@ -4,7 +4,7 @@ import { getListingSummary } from "@/lib/listings/summary";
 import type { Listing } from "@/types/listing";
 
 /**
- * Price pill text. Buildings use their cheapest floor plan with a localized
+ * Price pill text. Buildings use their cheapest available unit with a localized
  * "from" prefix; singles and rentals just show the short price.
  */
 export function getMarkerPriceLabel(

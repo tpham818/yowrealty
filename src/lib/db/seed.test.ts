@@ -59,26 +59,13 @@ describe("seed", () => {
 
     const fixtureUnits = ALL_LISTINGS.reduce(
       (total, listing) =>
-        total +
-        (listing.listingType === "building" ? listing.unitsAvailable : 0),
+        total + (listing.listingType === "building" ? listing.units.length : 0),
       0,
     );
-    const seededUnits = rows.reduce(
-      (total, row) => total + (row.unitsAvailable ?? 0),
-      0,
-    );
+    const seededUnits = await db.select().from(schema.units);
 
-    expect(seededUnits).toBe(fixtureUnits);
-
-    const plans = await db.select().from(schema.floorPlans);
-    const fixturePlans = ALL_LISTINGS.reduce(
-      (total, listing) =>
-        total +
-        (listing.listingType === "building" ? listing.floorPlans.length : 0),
-      0,
-    );
-
-    expect(plans).toHaveLength(fixturePlans);
+    expect(seededUnits).toHaveLength(fixtureUnits);
+    expect(seededUnits.length).toBeGreaterThan(0);
   });
 
   it("stores one public source per image and image metadata", async () => {
@@ -261,13 +248,15 @@ describe("filter parity", () => {
       return;
     }
 
-    expect(listing.unitsAvailable).toBe(fixture.unitsAvailable);
     expect(listing.websiteUrl).toBe(fixture.websiteUrl);
-    expect(listing.floorPlans.map((plan) => plan.priceVnd)).toEqual(
-      fixture.floorPlans.map((plan) => plan.priceVnd),
+    expect(listing.units.map((unit) => unit.name)).toEqual(
+      fixture.units.map((unit) => unit.name),
     );
-    expect(listing.floorPlans.map((plan) => plan.available)).toEqual(
-      fixture.floorPlans.map((plan) => plan.available),
+    expect(listing.units.map((unit) => unit.priceVnd)).toEqual(
+      fixture.units.map((unit) => unit.priceVnd),
+    );
+    expect(listing.units.map((unit) => unit.status)).toEqual(
+      fixture.units.map((unit) => unit.status),
     );
     expect(listing.images.map((image) => image.url)).toEqual(
       fixture.images.map((image) => image.url),

@@ -102,7 +102,8 @@ export function SearchInput({ value, onChange, className }: SearchInputProps) {
         aria-label={t("label")}
         autoComplete="off"
         className={cn(
-          "h-10 rounded-full border-input bg-card pr-9 pl-9",
+          // The custom clear button below replaces WebKit's native search X.
+          "h-10 rounded-full border-input bg-card pr-9 pl-9 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden",
           query ? "border-brand" : undefined,
         )}
       />

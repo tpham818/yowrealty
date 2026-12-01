@@ -36,10 +36,10 @@ export function ListingPopup({ listing, locale }: ListingPopupProps) {
     : formatPriceShort(summary.minPriceVnd, locale);
   const pricePrefix = isBuilding ? `${t("priceFrom")} ` : "";
 
-  const districtName = getDistrict(listing.address.district)?.name[locale];
+  const districtName = getDistrict(listing.address.district)?.name;
   const address = [
-    listing.address.street[locale],
-    listing.address.ward[locale],
+    listing.address.street,
+    listing.address.ward,
     districtName,
     t("city"),
   ]

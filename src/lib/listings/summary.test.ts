@@ -33,12 +33,12 @@ describe("getListingSummary", () => {
     });
   });
 
-  it("derives ranges and availability from floor plans", () => {
+  it("derives ranges and availability from units", () => {
     const listing = findBySlug("son-tra-azura-da-nang-03");
 
     expect(listing.listingType).toBe("building");
     expect(getListingSummary(listing)).toEqual({
-      minPriceVnd: 2_100_000_000,
+      minPriceVnd: 2_050_000_000,
       maxPriceVnd: 4_600_000_000,
       minAreaM2: 45,
       maxAreaM2: 100,
@@ -50,18 +50,18 @@ describe("getListingSummary", () => {
     });
   });
 
-  it("keeps sold-out plans in the display ranges", () => {
+  it("ignores sold and rented units while available stock remains", () => {
     const listing: BuildingListing = {
-      id: "building-sold-out",
-      slug: "building-sold-out",
+      id: "building-sold-unit",
+      slug: "building-sold-unit",
       kind: "sale",
       listingType: "building",
       propertyType: "apartment",
       title: { vi: "Tòa nhà", en: "Building" },
       description: { vi: "Mô tả", en: "Description" },
       address: {
-        street: { vi: "Đường A", en: "A Street" },
-        ward: { vi: "Phường A", en: "A Ward" },
+        street: "Đường A",
+        ward: "Phường A",
         district: "hai-chau",
       },
       coords: { lat: 16.05, lng: 108.2 },
@@ -74,25 +74,97 @@ describe("getListingSummary", () => {
         },
       ],
       listedAt: "2026-11-01",
-      unitsAvailable: 2,
-      floorPlans: [
+      units: [
         {
-          id: "plan-a",
-          name: { vi: "1 phòng ngủ", en: "1 bedroom" },
+          id: "unit-a",
+          name: "A-0801",
+          floor: 8,
+          description: null,
           beds: 1,
           baths: 1,
           areaM2: 40,
           priceVnd: 2_000_000_000,
-          available: 2,
+          status: "available",
+          ownerType: "developer",
+          views: [],
+          features: [],
+          images: [],
         },
         {
-          id: "plan-b",
-          name: { vi: "3 phòng ngủ", en: "3 bedrooms" },
+          id: "unit-b",
+          name: "A-1201",
+          floor: 12,
+          description: null,
           beds: 3,
           baths: 2,
           areaM2: 90,
           priceVnd: 5_000_000_000,
-          available: 0,
+          status: "sold",
+          ownerType: "developer",
+          views: [],
+          features: [],
+          images: [],
+        },
+      ],
+    };
+
+    const summary = getListingSummary(listing);
+
+    expect(summary.minBeds).toBe(1);
+    expect(summary.maxBeds).toBe(1);
+    expect(summary.maxPriceVnd).toBe(2_000_000_000);
+    expect(summary.unitsAvailable).toBe(1);
+  });
+
+  it("falls back to all units when nothing is available", () => {
+    const listing: BuildingListing = {
+      id: "building-sold-out",
+      slug: "building-sold-out",
+      kind: "sale",
+      listingType: "building",
+      propertyType: "apartment",
+      title: { vi: "Tòa nhà", en: "Building" },
+      description: { vi: "Mô tả", en: "Description" },
+      address: {
+        street: "Đường A",
+        ward: "Phường A",
+        district: "hai-chau",
+      },
+      coords: { lat: 16.05, lng: 108.2 },
+      amenities: [],
+      views: [],
+      images: [],
+      listedAt: "2026-11-01",
+      units: [
+        {
+          id: "unit-a",
+          name: "Unit A",
+          floor: 1,
+          description: null,
+          beds: 1,
+          baths: 1,
+          areaM2: 40,
+          priceVnd: 2_000_000_000,
+          status: "sold",
+          ownerType: "developer",
+          views: [],
+          features: [],
+          images: [],
+        },
+        {
+          id: "unit-b",
+          name: "Unit B",
+          floor: 2,
+          description: null,
+          beds: 3,
+          baths: 2,
+          areaM2: 90,
+          priceVnd: 5_000_000_000,
+          status: "sold",
+          ownerType: "developer",
+          views: [],
+          features: [],
+          images: [],
         },
       ],
     };
@@ -102,10 +174,10 @@ describe("getListingSummary", () => {
     expect(summary.minBeds).toBe(1);
     expect(summary.maxBeds).toBe(3);
     expect(summary.maxPriceVnd).toBe(5_000_000_000);
-    expect(summary.unitsAvailable).toBe(2);
+    expect(summary.unitsAvailable).toBe(0);
   });
 
-  it("throws when a building has no floor plans", () => {
+  it("throws when a building has no units", () => {
     const listing: BuildingListing = {
       id: "building-empty",
       slug: "building-empty",
@@ -115,8 +187,8 @@ describe("getListingSummary", () => {
       title: { vi: "Tòa nhà", en: "Building" },
       description: { vi: "Mô tả", en: "Description" },
       address: {
-        street: { vi: "Đường A", en: "A Street" },
-        ward: { vi: "Phường A", en: "A Ward" },
+        street: "Đường A",
+        ward: "Phường A",
         district: "hai-chau",
       },
       coords: { lat: 16.05, lng: 108.2 },
@@ -124,11 +196,10 @@ describe("getListingSummary", () => {
       views: [],
       images: [],
       listedAt: "2026-11-01",
-      unitsAvailable: 0,
-      floorPlans: [],
+      units: [],
     };
 
-    expect(() => getListingSummary(listing)).toThrow(/no floor plans/);
+    expect(() => getListingSummary(listing)).toThrow(/no units/);
   });
 
   it("reports the same ranges for singles and buildings through one shape", () => {

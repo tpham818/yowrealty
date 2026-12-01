@@ -5,6 +5,9 @@
 **Blocks:** YOW-0012
 **Size:** L
 
+> Updated by [YOW-0018](./YOW-0018-unit-inventory.md): the pricing &
+> availability table now lists individual units instead of floor plans.
+
 ## Goal
 
 A complete-but-simple detail page reachable from every card and marker, with correct Zillow-style handling of apartment buildings and their units.

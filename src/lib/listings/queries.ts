@@ -13,6 +13,7 @@ import {
   getListingsPage,
   getMaxPrice,
   getPublishedListingSlugs,
+  getPublishedUnitPaths,
   getSimilarListings,
 } from "./repository";
 
@@ -88,4 +89,14 @@ export async function getPublishedListingSlugsCached(): Promise<string[]> {
   cacheTag(LISTINGS_TAG);
 
   return getPublishedListingSlugs();
+}
+
+export async function getPublishedUnitPathsCached(): Promise<
+  { slug: string; unitId: string }[]
+> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG);
+
+  return getPublishedUnitPaths();
 }

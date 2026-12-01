@@ -11,15 +11,20 @@ const SIMILAR_LIMIT = 3;
 export interface ListingSimilarHomesProps {
   listing: Listing;
   locale: Locale;
+  /** Hide a listing that is already the parent context (e.g. a unit page). */
+  excludeListingId?: string;
 }
 
 /** Up to three same-kind listings, ranked by district and property type. */
 export async function ListingSimilarHomes({
   listing,
   locale,
+  excludeListingId,
 }: ListingSimilarHomesProps) {
   const t = await getTranslations({ locale, namespace: "listing.detail" });
-  const similar = await getSimilarListingsCached(listing, SIMILAR_LIMIT);
+  const similar = (
+    await getSimilarListingsCached(listing, SIMILAR_LIMIT)
+  ).filter((candidate) => candidate.id !== excludeListingId);
 
   if (similar.length === 0) {
     return null;

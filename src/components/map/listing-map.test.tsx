@@ -246,10 +246,10 @@ describe("ListingMap", () => {
     renderMap([listing], { selectedListingId: listing.id });
 
     const popup = screen.getByRole("dialog");
-    const district = getDistrict(listing.address.district)?.name.vi;
+    const district = getDistrict(listing.address.district)?.name;
     const address = [
-      listing.address.street.vi,
-      listing.address.ward.vi,
+      listing.address.street,
+      listing.address.ward,
       district,
       "Đà Nẵng",
     ]

@@ -3,20 +3,17 @@ import { notFound } from "next/navigation";
 import { ArrowLeftIcon } from "lucide-react";
 
 import { AuditList } from "@/components/admin/audit-list";
-import { FloorPlanEditor } from "@/components/admin/floor-plan-editor";
+import { DeleteListingButton } from "@/components/admin/delete-listing-button";
+import { DuplicateListingButton } from "@/components/admin/duplicate-listing-button";
 import { ListingForm } from "@/components/admin/listing-form";
-import {
-  PhotoManager,
-  type PhotoManagerImage,
-} from "@/components/admin/photo-manager";
-import { PublishPanel } from "@/components/admin/publish-panel";
+import type { PhotoManagerImage } from "@/components/admin/photo-manager";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Button } from "@/components/ui/button";
 import { getAdminDictionary } from "@/lib/admin/locale";
 import { getAdminRepository } from "@/lib/admin/repository";
 import type { AdminImage } from "@/lib/admin/types";
 import { resolveMediaUrl } from "@/lib/media/url";
-import { isMediaStorageConfigured } from "@/lib/media/r2";
+import { isMediaUploadConfigured } from "@/lib/media/storage";
 
 export const instant = false;
 
@@ -53,6 +50,13 @@ export default async function AdminListingEditPage({
     repository.unfinishedMediaJobs(listing.id),
   ]);
   const images = listing.images.map((image) => imageUrl(image, listing.slug));
+  const listingForForm = {
+    ...listing,
+    units: listing.units.map((unit) => ({
+      ...unit,
+      images: unit.images.map((image) => imageUrl(image, listing.slug)),
+    })),
+  };
   const today = new Date().toISOString().slice(0, 10);
   const title =
     (locale === "vi"
@@ -84,48 +88,34 @@ export default async function AdminListingEditPage({
           ) : null}
         </div>
 
-        <p className="mt-1 font-mono text-xs text-muted-foreground">
-          {listing.slug} · {t.editor.fields.version} {listing.version}
-        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-3">
+          <p className="font-mono text-xs text-muted-foreground">
+            {listing.slug} · {t.editor.fields.version} {listing.version}
+          </p>
+          <DuplicateListingButton listingId={listing.id} t={t} />
+          <DeleteListingButton
+            listingId={listing.id}
+            status={listing.status}
+            t={t}
+          />
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         <div className="min-w-0 space-y-6">
           <ListingForm
             mode="edit"
-            listing={listing}
+            listing={listingForForm}
             locale={locale}
             t={t}
             today={today}
-          />
-
-          {listing.listingType === "building" ? (
-            <FloorPlanEditor
-              listingId={listing.id}
-              version={listing.version}
-              plans={listing.floorPlans}
-              t={t}
-            />
-          ) : null}
-
-          <PhotoManager
-            key={`${listing.id}:${images
-              .map(
-                (image) =>
-                  `${image.id}-${image.sortOrder}-${image.isCover}-${image.altVi}-${image.altEn}`,
-              )
-              .join("|")}`}
-            listingId={listing.id}
             images={images}
-            jobs={mediaJobs}
-            t={t}
-            uploadEnabled={isMediaStorageConfigured()}
+            mediaJobs={mediaJobs}
+            uploadEnabled={isMediaUploadConfigured()}
           />
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-6">
-          <PublishPanel listing={listing} t={t} />
-
           <section className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
             <h2 className="font-display text-lg font-semibold text-ink">
               {t.audit.title}

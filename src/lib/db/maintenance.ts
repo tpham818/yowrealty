@@ -3,7 +3,7 @@ import { sql } from "drizzle-orm";
 import type { Database } from "@/lib/listings/db-repository";
 
 /**
- * Refresh the materialized summary view after any listing/floor-plan write.
+ * Refresh the materialized summary view after any listing/unit write.
  *
  * Call this before revalidating caches: the public query joins
  * `listing_summary`, so a new or edited listing is invisible until the view is

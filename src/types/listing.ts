@@ -40,9 +40,12 @@ export interface Coords {
 
 export interface District {
   id: DistrictId;
-  name: LocalizedText;
+  /** Vietnamese display name. Shown unchanged on both locales. */
+  name: string;
   /** Representative point for the district (map centering only). */
   coords: Coords;
+  /** Static ward names for the editor dropdown. Also Vietnamese-only. */
+  wards: readonly string[];
 }
 
 export interface ListingImage {
@@ -55,8 +58,10 @@ export interface ListingImage {
 }
 
 export interface ListingAddress {
-  street: LocalizedText;
-  ward: LocalizedText;
+  /** Vietnamese street line. Not translated for the English site. */
+  street: string;
+  /** Vietnamese ward name from `District.wards`. */
+  ward: string;
   district: DistrictId;
 }
 
@@ -75,6 +80,12 @@ interface ListingBase {
   /** ISO date (`YYYY-MM-DD`), newest first when sorting by "newest". */
   listedAt: string;
   featured?: boolean;
+  /**
+   * Public path after `/homes/` when it differs from `slug`. Unit pages use
+   * `building-slug/units/unit-id` while keeping `slug` as the building slug so
+   * contact links still resolve the parent listing.
+   */
+  urlPath?: string;
 }
 
 export interface SingleListing extends ListingBase {
@@ -85,22 +96,58 @@ export interface SingleListing extends ListingBase {
   baths: number;
 }
 
-export interface FloorPlan {
+export const UNIT_STATUSES = [
+  "available",
+  "reserved",
+  "sold",
+  "rented",
+  "off_market",
+] as const;
+
+export type UnitStatus = (typeof UNIT_STATUSES)[number];
+
+export const UNIT_OWNER_TYPES = ["developer", "individual"] as const;
+
+export type UnitOwnerType = (typeof UNIT_OWNER_TYPES)[number];
+
+/** Features that belong to one unit rather than the whole building. */
+export const UNIT_FEATURES = [
+  "balcony",
+  "windows",
+  "western_bathroom",
+] as const;
+
+export type UnitFeature = (typeof UNIT_FEATURES)[number];
+
+/**
+ * One physical unit inside a building. Units are the source of truth for
+ * availability and price; the building page aggregates them.
+ */
+export interface Unit {
   id: string;
-  name: LocalizedText;
+  /** Required identifier; usually the room number, but can be any label. */
+  name: string;
+  floor: number;
+  /** Unit-specific copy; null falls back to the building description. */
+  description: LocalizedText | null;
   beds: number;
   baths: number;
   areaM2: number;
   priceVnd: number;
-  /** Remaining units for this plan; may be 0 while the plan stays listed. */
-  available: number;
+  status: UnitStatus;
+  ownerType: UnitOwnerType;
+  /** Subset of the building's views, specific to this unit. */
+  views: ViewId[];
+  /** Unit-only features such as a balcony or an enclosed western bathroom. */
+  features: UnitFeature[];
+  /** Unit-specific photos; the unit page falls back to building photos. */
+  images: ListingImage[];
 }
 
 export interface BuildingListing extends ListingBase {
   listingType: "building";
-  /** Sum of `floorPlans[].available`; there is no single beds/baths/area. */
-  unitsAvailable: number;
-  floorPlans: FloorPlan[];
+  /** There is no single beds/baths/area; ranges come from available units. */
+  units: Unit[];
   /** Optional official project website, shown on the detail page. */
   websiteUrl?: string;
 }

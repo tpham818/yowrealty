@@ -94,7 +94,7 @@ const PUBLISH_PROBLEM_KEYS: Record<
   coords: "coords",
   price: "price",
   image: "image",
-  floorPlan: "floorPlan",
+  unit: "unit",
   slug: "slug",
 };
 

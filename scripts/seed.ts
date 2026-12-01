@@ -7,8 +7,8 @@
  * Uses the direct/unpooled connection because the seed performs many
  * dependent writes; the app's runtime reads stay on the pooled HTTP driver.
  */
-import { neonConfig, Pool } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-serverless";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
 
 import { assertResetAllowed, seedDatabase } from "../src/lib/db/seed";
 import * as schema from "../src/lib/db/schema";
@@ -19,10 +19,6 @@ for (const file of [".env.local", ".env"]) {
   } catch {
     // Optional; CI injects env vars directly.
   }
-}
-
-if (typeof WebSocket !== "undefined") {
-  neonConfig.webSocketConstructor = WebSocket;
 }
 
 const reset = process.argv.includes("--reset");

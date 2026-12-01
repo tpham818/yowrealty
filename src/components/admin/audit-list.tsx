@@ -7,6 +7,7 @@ function formatTimestamp(iso: string, locale: AdminLocale): string {
   return new Intl.DateTimeFormat(locale === "vi" ? "vi-VN" : "en-US", {
     dateStyle: "medium",
     timeStyle: "short",
+    timeZone: "Asia/Ho_Chi_Minh",
   }).format(new Date(iso));
 }
 
@@ -17,7 +18,28 @@ function actionLabel(action: string, t: AdminMessages): string {
 }
 
 function changedFields(changes: Record<string, unknown>): string[] {
-  return Object.keys(changes).slice(0, 6);
+  return Object.keys(changes)
+    .filter((key) => key !== "deletedListing")
+    .slice(0, 6);
+}
+
+interface DeletedListingSnapshot {
+  slug?: string;
+  titleVi?: string;
+  titleEn?: string;
+}
+
+/** Deleted rows have no join target, so the audit entry carries a snapshot. */
+function deletedSnapshot(
+  changes: Record<string, unknown>,
+): DeletedListingSnapshot | null {
+  const value = changes.deletedListing;
+
+  if (!value || typeof value !== "object") {
+    return null;
+  }
+
+  return value as DeletedListingSnapshot;
 }
 
 export function AuditList({
@@ -39,10 +61,17 @@ export function AuditList({
     <ul className={compact ? "space-y-2" : "divide-y divide-border"}>
       {entries.map((entry) => {
         const fields = changedFields(entry.changes);
+        const snapshot = deletedSnapshot(entry.changes);
         const title =
           locale === "vi"
-            ? (entry.listingTitleVi ?? entry.listingSlug)
-            : (entry.listingTitleEn ?? entry.listingSlug);
+            ? (entry.listingTitleVi ??
+              entry.listingSlug ??
+              snapshot?.titleVi ??
+              snapshot?.slug)
+            : (entry.listingTitleEn ??
+              entry.listingSlug ??
+              snapshot?.titleEn ??
+              snapshot?.slug);
 
         return (
           <li
@@ -64,6 +93,10 @@ export function AuditList({
               >
                 {title || entry.listingId}
               </Link>
+            ) : snapshot ? (
+              <span className="truncate text-muted-foreground">
+                {title ?? snapshot.slug}
+              </span>
             ) : (
               <span className="text-muted-foreground">
                 {t.dashboard.noActivity}

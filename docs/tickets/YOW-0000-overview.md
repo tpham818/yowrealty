@@ -33,7 +33,7 @@ Design target is Zillow's information hierarchy, with deliberate differences:
 | Auth           | No public accounts. Staff dashboard uses one shared password (signed cookie); header top-right remains a Contact link             |
 | Database       | Neon serverless Postgres via the Vercel Marketplace; Drizzle ORM + migrations; no Supabase                                        |
 | Listings data  | Postgres listings (~40 seeded from current fixtures, incl. 3 apartment buildings) behind the async repository                     |
-| Apartments     | Modeled as buildings with floor plans/units; cards show ranges + units available (Zillow behavior)                                |
+| Apartments     | Modeled as buildings with individual units; cards show ranges + units available (Zillow behavior)                                 |
 | Map            | MapLibre GL + self-hosted Protomaps **PMTiles** archive on Cloudflare R2 (no tile vendor, no key)                                 |
 | Rendering      | Static/revalidated home + detail; `/buy`/`/rent` server-render Postgres queries with URL filter state; contact + `/admin` dynamic |
 | Edge & DDoS    | Cloudflare proxy in front of Vercel (WAF, DDoS mitigation, HTML/asset cache); R2 for images, video, and tiles                     |
@@ -145,22 +145,23 @@ type Listing =
     })
   | (ListingBase & {
       listingType: "building";
-      unitsAvailable: number;
-      floorPlans: FloorPlan[];
+      units: Unit[];
     });
 
-interface FloorPlan {
+interface Unit {
   id: string;
-  name: LocalizedText;
+  name: string;
+  floor: number;
   beds: number;
   baths: number;
   areaM2: number;
   priceVnd: number;
-  available: number;
+  status: "available" | "reserved" | "sold" | "rented" | "off_market";
+  ownerType: "developer" | "individual";
 }
 ```
 
-**Apartment semantics (Zillow-like):** a building is one listing, not one row per unit. `getListingSummary(listing)` returns `min/max` for price, area, beds, baths and is the single source used by cards, filters, sorting and the map. For single listings min = max. Filtering uses **range overlap** (e.g. `beds=2` matches a building whose plans include a 2-bed unit; a max-price filter matches if any unit falls under it). The detail page lists floor plans with availability. Hearts/favorites are intentionally absent because there are no public accounts.
+**Apartment semantics (Zillow-like):** a building is one listing; each physical unit is a row under it. `getListingSummary(listing)` returns `min/max` for price, area, beds, baths and is the single source used by cards, filters, sorting and the map. For single listings min = max. Building ranges use available units (falling back to all units when everything is sold). Filtering uses **range overlap** (e.g. `beds=2` matches a building whose available units include a 2-bed unit; a max-price filter matches if any available unit falls under it). The detail page lists individual units with availability. Hearts/favorites are intentionally absent because there are no public accounts.
 
 ## 7. Filter specification (traceability to your notes)
 

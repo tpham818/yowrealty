@@ -35,6 +35,12 @@ write target: the deployed build is immutable and Vercel functions have no
 persistent filesystem. Page weight, pagination and content freshness are
 additional benefits.
 
+> **Amendment 2026-12-01 (YOW-0015 follow-up):** district names, wards and
+> street addresses are Vietnamese proper nouns, not translated copy. Migrations
+> `0003`/`0004` replace `districts.name_vi/name_en` with `name`, and
+> `listings.street_vi/street_en/ward_vi/ward_en` with `street`/`ward`. The
+> schema sketches below show the original proposal.
+
 ## Goal
 
 Replace the fixture-backed listing repository with a serverless Postgres

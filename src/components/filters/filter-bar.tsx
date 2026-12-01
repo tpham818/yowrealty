@@ -26,8 +26,10 @@ export interface FilterBarProps {
 }
 
 /**
- * Sticky quick-filter bar. Every control writes the URL with nuqs, which the
- * results explorer already reads; filtering itself stays in the browser.
+ * Sticky quick-filter bar. Every control writes the URL with nuqs
+ * (`shallow: false`), so each change re-renders the server component and
+ * Postgres runs the filter, sort and page query. This component only owns the
+ * controls and their draft state.
  */
 export function FilterBar({ kind, locale, priceCeiling }: FilterBarProps) {
   const [state, setState] = useQueryStates(filterParsers, {

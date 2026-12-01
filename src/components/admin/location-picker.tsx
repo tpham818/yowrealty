@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
+import "maplibre-gl/dist/maplibre-gl.css";
+
 import {
   AttributionControl,
   Map,
@@ -32,9 +34,9 @@ export function LocationPicker({
   label: string;
   onChange: (lat: number, lng: number) => void;
 }) {
-  useEffect(() => {
-    ensurePmtilesProtocol();
-  }, []);
+  // Register before the first Map render; doing it in an effect can race the
+  // style's initial source load and leave a blank canvas.
+  ensurePmtilesProtocol();
 
   const style = useMemo(() => buildMapStyle(getPmtilesUrl(), locale), [locale]);
 
@@ -50,6 +52,14 @@ export function LocationPicker({
         maxBounds={[107.9, 15.85, 108.45, 16.25]}
         onClick={(event) => onChange(event.lngLat.lat, event.lngLat.lng)}
         cursor="crosshair"
+        // Turbopack cannot resolve MapLibre's bundled worker URL under `next
+        // dev`; the public map uses the same committed copy.
+        workerUrl="/maplibre/maplibre-gl-worker.mjs"
+        attributionControl={false}
+        renderWorldCopies={false}
+        minZoom={9.5}
+        maxZoom={18}
+        style={{ width: "100%", height: "100%" }}
       >
         <Marker longitude={lng} latitude={lat} color="#E34D48" />
         <NavigationControl position="top-right" showCompass={false} />

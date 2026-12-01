@@ -20,7 +20,7 @@ export function getListingBreadcrumbs(
 ): ListingBreadcrumb[] {
   const kindPath = listing.kind === "sale" ? "/buy" : "/rent";
   const district = getDistrict(listing.address.district);
-  const districtName = district?.name[locale];
+  const districtName = district?.name;
   const items: ListingBreadcrumb[] = [{ name: kindLabel, href: kindPath }];
 
   if (districtName) {

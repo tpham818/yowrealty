@@ -20,7 +20,10 @@ function buckets(): Map<string, number[]> {
   return (globalState.__yowAdminWriteBuckets ??= new Map<string, number[]>());
 }
 
-export function consumeAdminWrite(ip: string, now: number = Date.now()): boolean {
+export function consumeAdminWrite(
+  ip: string,
+  now: number = Date.now(),
+): boolean {
   const store = buckets();
   const key = ip.trim() || "unknown";
   const cutoff = now - ADMIN_WRITE_RATE_LIMIT.windowMs;

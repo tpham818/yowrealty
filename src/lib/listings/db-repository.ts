@@ -6,6 +6,7 @@ import {
   gt,
   inArray,
   lt,
+  ne,
   or,
   sql,
   type SQL,
@@ -14,6 +15,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
 import type { Locale } from "@/i18n/routing";
 import * as schema from "@/lib/db/schema";
+import { getDistrict } from "@/lib/data/districts";
 import { normalizeSearchText } from "@/lib/filters/text";
 import { resolveMediaUrl } from "@/lib/media/url";
 import type {
@@ -21,13 +23,16 @@ import type {
   BuildingListing,
   District,
   DistrictId,
-  FloorPlan,
   Listing,
   ListingFilters,
   ListingImage,
   ListingKind,
   ListingSort,
   PropertyType,
+  Unit,
+  UnitFeature,
+  UnitOwnerType,
+  UnitStatus,
   ViewId,
 } from "@/types/listing";
 
@@ -38,8 +43,7 @@ import {
   type ListingCursor,
   type ListingPage,
 } from "./pagination";
-import { compareSlugs } from "./slug";
-import { rankSimilarListings } from "./similar";
+import { getListingSummary } from "./summary";
 
 /**
  * Postgres implementation of the listing repository.
@@ -56,7 +60,7 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 
 type ListingRow = typeof schema.listings.$inferSelect;
 type ImageRow = typeof schema.listingImages.$inferSelect;
-type FloorPlanRow = typeof schema.floorPlans.$inferSelect;
+type UnitRow = typeof schema.units.$inferSelect;
 
 export interface PageOptions {
   cursor?: string | null;
@@ -243,22 +247,41 @@ function imageFromRow(row: ImageRow, slug: string): ListingImage {
   };
 }
 
-function planFromRow(row: FloorPlanRow): FloorPlan {
+function unitFromRow(
+  row: UnitRow,
+  images: readonly ImageRow[],
+  slug: string,
+): Unit {
+  const description =
+    row.descriptionVi || row.descriptionEn
+      ? toLocalized(
+          row.descriptionVi ?? row.descriptionEn ?? "",
+          row.descriptionEn ?? row.descriptionVi ?? "",
+        )
+      : null;
+
   return {
     id: row.id,
-    name: toLocalized(row.nameVi, row.nameEn),
+    name: row.name,
+    floor: row.floor,
+    description,
     beds: row.beds,
     baths: row.baths,
     areaM2: row.areaM2,
     priceVnd: row.priceVnd,
-    available: row.available,
+    status: row.status as UnitStatus,
+    ownerType: row.ownerType as UnitOwnerType,
+    views: row.views as ViewId[],
+    features: row.features as UnitFeature[],
+    images: images.map((image) => imageFromRow(image, slug)),
   };
 }
 
 function toListing(
   row: ListingRow,
   images: readonly ImageRow[],
-  floorPlans: readonly FloorPlanRow[],
+  units: readonly UnitRow[],
+  unitImages: ReadonlyMap<string, ImageRow[]>,
 ): Listing {
   const base = {
     id: row.id,
@@ -268,8 +291,8 @@ function toListing(
     title: toLocalized(row.titleVi, row.titleEn),
     description: toLocalized(row.descriptionVi, row.descriptionEn),
     address: {
-      street: toLocalized(row.streetVi, row.streetEn),
-      ward: toLocalized(row.wardVi, row.wardEn),
+      street: row.street,
+      ward: row.ward,
       district: row.districtId as DistrictId,
     },
     coords: { lat: row.lat, lng: row.lng },
@@ -281,16 +304,12 @@ function toListing(
   };
 
   if (row.listingType === "building") {
-    const plans = floorPlans.map(planFromRow);
-    const unitsAvailable =
-      row.unitsAvailable ??
-      plans.reduce((total, plan) => total + plan.available, 0);
-
     return {
       ...base,
       listingType: "building",
-      unitsAvailable,
-      floorPlans: plans,
+      units: units.map((unit) =>
+        unitFromRow(unit, unitImages.get(unit.id) ?? [], row.slug),
+      ),
       websiteUrl: row.websiteUrl ?? undefined,
     } satisfies BuildingListing;
   }
@@ -309,25 +328,35 @@ function toListing(
   };
 }
 
+interface ListingChildren {
+  /** Building/listing photos, never unit photos. */
+  images: ImageRow[];
+  units: UnitRow[];
+  /** Unit photos keyed by unit id. */
+  unitImages: Map<string, ImageRow[]>;
+}
+
 async function loadChildren(
   db: Database,
   rows: readonly ListingRow[],
-): Promise<Map<string, { images: ImageRow[]; plans: FloorPlanRow[] }>> {
-  const result = new Map<
-    string,
-    { images: ImageRow[]; plans: FloorPlanRow[] }
-  >();
+): Promise<Map<string, ListingChildren>> {
+  const result = new Map<string, ListingChildren>();
 
   if (rows.length === 0) {
     return result;
   }
 
   const ids = rows.map((row) => row.id);
-  const [images, plans] = await Promise.all([
+  const [images, units] = await Promise.all([
     db
       .select()
       .from(schema.listingImages)
-      .where(inArray(schema.listingImages.listingId, ids))
+      .where(
+        and(
+          inArray(schema.listingImages.listingId, ids),
+          eq(schema.listingImages.pending, false),
+        ),
+      )
       // The chosen cover leads the gallery/card, then the staff sort order.
       .orderBy(
         desc(schema.listingImages.isCover),
@@ -335,21 +364,34 @@ async function loadChildren(
       ),
     db
       .select()
-      .from(schema.floorPlans)
-      .where(inArray(schema.floorPlans.listingId, ids))
-      .orderBy(asc(schema.floorPlans.sortOrder)),
+      .from(schema.units)
+      .where(inArray(schema.units.listingId, ids))
+      .orderBy(asc(schema.units.sortOrder)),
   ]);
 
   for (const row of rows) {
-    result.set(row.id, { images: [], plans: [] });
+    result.set(row.id, { images: [], units: [], unitImages: new Map() });
   }
 
   for (const image of images) {
-    result.get(image.listingId)?.images.push(image);
+    const child = result.get(image.listingId);
+
+    if (!child) {
+      continue;
+    }
+
+    if (image.unitId) {
+      const unitImages = child.unitImages.get(image.unitId) ?? [];
+
+      unitImages.push(image);
+      child.unitImages.set(image.unitId, unitImages);
+    } else {
+      child.images.push(image);
+    }
   }
 
-  for (const plan of plans) {
-    result.get(plan.listingId)?.plans.push(plan);
+  for (const unit of units) {
+    result.get(unit.listingId)?.units.push(unit);
   }
 
   return result;
@@ -364,7 +406,12 @@ async function hydrate(
   return rows.map((row) => {
     const child = children.get(row.id);
 
-    return toListing(row, child?.images ?? [], child?.plans ?? []);
+    return toListing(
+      row,
+      child?.images ?? [],
+      child?.units ?? [],
+      child?.unitImages ?? new Map(),
+    );
   });
 }
 
@@ -501,28 +548,12 @@ export function createDbListingRepository(db: Database) {
       return [];
     }
 
-    const featuredListings = await featured(limit);
+    // `recommended` orders featured rows first, then newest, which is exactly
+    // the home-page mix. Keeping it in one query avoids fetching a pool of
+    // rows just to filter and re-sort them in memory.
+    const { rows } = await selectListings(db, {}, { limit });
 
-    if (featuredListings.length >= limit) {
-      return featuredListings;
-    }
-
-    const featuredIds = new Set(featuredListings.map((listing) => listing.id));
-    const { rows } = await selectListings(
-      db,
-      {},
-      { limit: Math.max(limit * 3, limit + featuredIds.size) },
-    );
-    const newest = rows
-      .filter((row) => !featuredIds.has(row.id))
-      .sort(
-        (a, b) =>
-          b.listedAt.getTime() - a.listedAt.getTime() ||
-          compareSlugs(a.slug, b.slug),
-      )
-      .slice(0, limit - featuredListings.length);
-
-    return [...featuredListings, ...(await hydrate(db, newest))];
+    return hydrate(db, rows);
   }
 
   async function similar(listing: Listing, limit: number): Promise<Listing[]> {
@@ -530,10 +561,51 @@ export function createDbListingRepository(db: Database) {
       return [];
     }
 
-    const { rows } = await selectListings(db, { kind: listing.kind });
-    const candidates = await hydrate(db, rows);
+    const { minPriceVnd, maxPriceVnd } = getListingSummary(listing);
+    const midpoint = (minPriceVnd + maxPriceVnd) / 2;
 
-    return rankSimilarListings(listing, candidates, limit);
+    // Mirrors `rankSimilarListings` in SQL: shared district, then property
+    // type, then featured, then the smallest relative price gap. Only the top
+    // rows are hydrated, so a larger catalogue no longer loads every
+    // same-kind listing (and all of their images/units) to rank them.
+    const score = sql<number>`(
+      case when ${LISTINGS.districtId} = ${listing.address.district} then 4 else 0 end +
+      case when ${LISTINGS.propertyType} = ${listing.propertyType} then 2 else 0 end +
+      case when ${LISTINGS.featured} then 1 else 0 end
+    )`;
+    const candidateMidpoint = sql<number>`((
+      ${SUMMARY.minPriceVnd}::double precision +
+      ${SUMMARY.maxPriceVnd}::double precision
+    ) / 2)`;
+    const priceDistance =
+      midpoint > 0
+        ? sql<number>`abs(
+            ${candidateMidpoint} - ${midpoint}::double precision
+          ) / ${midpoint}::double precision`
+        : sql<number>`0`;
+
+    const rows = await db
+      .select({ listing: LISTINGS })
+      .from(LISTINGS)
+      .innerJoin(SUMMARY, eq(SUMMARY.id, LISTINGS.id))
+      .where(
+        and(
+          eq(LISTINGS.status, "published"),
+          eq(LISTINGS.kind, listing.kind),
+          ne(LISTINGS.slug, listing.slug),
+        ),
+      )
+      .orderBy(
+        desc(score),
+        asc(priceDistance),
+        asc(sql`${LISTINGS.slug} collate "C"`),
+      )
+      .limit(limit);
+
+    return hydrate(
+      db,
+      rows.map((row) => row.listing),
+    );
   }
 
   async function districts(): Promise<District[]> {
@@ -544,8 +616,9 @@ export function createDbListingRepository(db: Database) {
 
     return rows.map((row) => ({
       id: row.id as DistrictId,
-      name: { vi: row.nameVi, en: row.nameEn },
+      name: row.name,
       coords: { lat: row.lat, lng: row.lng },
+      wards: getDistrict(row.id as DistrictId)?.wards ?? [],
     }));
   }
 
@@ -570,6 +643,25 @@ export function createDbListingRepository(db: Database) {
     return rows.map((row) => row.slug);
   }
 
+  async function publishedUnitPaths(): Promise<
+    { slug: string; unitId: string }[]
+  > {
+    return db
+      .select({ slug: LISTINGS.slug, unitId: schema.units.id })
+      .from(LISTINGS)
+      .innerJoin(schema.units, eq(schema.units.listingId, LISTINGS.id))
+      .where(
+        and(
+          eq(LISTINGS.status, "published"),
+          eq(LISTINGS.listingType, "building"),
+        ),
+      )
+      .orderBy(
+        asc(sql`${LISTINGS.slug} collate "C"`),
+        asc(schema.units.sortOrder),
+      );
+  }
+
   return {
     getListings: list,
     getListingsPage: page,
@@ -580,6 +672,7 @@ export function createDbListingRepository(db: Database) {
     getDistricts: districts,
     getMaxPrice: maxPrice,
     getPublishedListingSlugs: publishedSlugs,
+    getPublishedUnitPaths: publishedUnitPaths,
   };
 }
 

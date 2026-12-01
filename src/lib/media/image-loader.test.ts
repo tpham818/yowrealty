@@ -64,6 +64,15 @@ describe("imageLoader", () => {
     ).toBe("https://cdn.example.com/listings/villa/abc-1600.avif");
   });
 
+  it("rewrites local development uploads by width", () => {
+    expect(
+      imageLoader({ src: "/uploads/listings/home/abc-1200.avif", width: 400 }),
+    ).toBe("/uploads/listings/home/abc-400.avif");
+    expect(
+      imageLoader({ src: "/uploads/listings/home/abc.avif", width: 1600 }),
+    ).toBe("/uploads/listings/home/abc-1600.avif");
+  });
+
   it("leaves local assets and other origins alone", () => {
     expect(imageLoader({ src: "/brand/logo.svg", width: 400 })).toBe(
       "/brand/logo.svg",

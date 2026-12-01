@@ -92,7 +92,7 @@ How it works:
 | `/admin/login`                 | Shared password, Turnstile                             |
 | `/admin`                       | Dashboard: counts by status, recent edits, quick links |
 | `/admin/listings`              | Table with search, status/kind filters, pagination     |
-| `/admin/listings/new`          | Create draft                                           |
+| `/admin/listings/new`          | Create draft, then continue to photos                  |
 | `/admin/listings/[id]`         | Edit listing, floor plans, photos, publish controls    |
 | `/admin/listings/[id]/preview` | Render draft with the public components                |
 
@@ -140,8 +140,10 @@ create table media_jobs (
   `created_at` if pruning becomes routine.
 - Use `version` for optimistic concurrency: an edit submits the version it
   loaded; a mismatch returns a conflict instead of silently overwriting.
-- Delete means archive (soft), not `DELETE`. Hard deletion is an admin-only
-  maintenance task, not a UI action.
+- Delete means archive (soft) for listings that were public. Staff can also
+  permanently delete any listing, drafts included, from the editor; deletion
+  cascades floor plans, photos and media jobs, cleans stored objects and keeps
+  an audit snapshot.
 
 ## Listing editor
 
@@ -159,7 +161,7 @@ Sections, validated with zod on the server (reuse types where possible):
 6. **Floor plans** — add/remove/reorder; each plan has bilingual name, beds,
    baths, area, price, availability.
 7. **Photos** — upload, reorder, cover, alt text VI/EN, delete.
-8. **Publish** — save draft, preview, publish, unpublish, archive.
+8. **Publish** — save draft, preview, publish, unpublish, archive, delete.
 
 Behavior:
 
@@ -361,9 +363,17 @@ npm run build
 - **Preview language:** the preview renders the public components in Vietnamese
   (the default public locale) inside `NextIntlClientProvider`, because the admin
   chrome is outside `/[locale]`. The editor itself stays bilingual.
+- **Address:** street and ward are single Vietnamese values, not bilingual
+  columns. District and ward are both dropdowns in the location section (district
+  on the left), and the server rejects a ward outside the selected district.
+  The public VI and EN pages now show exactly the same address, district and
+  ward names; migration `0003`/`0004` consolidates the old `*_vi`/`*_en`
+  columns and backfills them. The editor's slug field sits at the top of the
+  form.
 - **Location:** the editor pairs the numeric lat/lng inputs (server-validated
   against the Da Nang bbox) with a small click-to-place MapLibre/PMTiles picker;
-  no external geocoder or API key is involved.
+  no external geocoder or API key is involved. The picker loads MapLibre's CSS
+  and the committed worker URL, matching the public map.
 - **Write limits:** login, photo processing and ordinary admin writes each have
   a best-effort in-memory limit; the Cloudflare edge rules in
   `docs/CLOUDFLARE.md` are authoritative. Save is explicit and
@@ -373,6 +383,27 @@ npm run build
 - **Verification:** `npm run lint`, `npm run typecheck`, `npm test` (406 tests)
   and `npm run build` pass. Manual keyboard-only/375/768/1280 passes and the
   optional Playwright E2E remain in the YOW-0017 launch checklist.
+
+## Editor follow-up (2026-12-01)
+
+- **One Save bar.** The editor is a single form: fields, floor plans, photo
+  order/cover/alt text and deletions are local state. Nothing is written until
+  the bottom action bar submits. The bar offers `Save as draft` (new/draft),
+  `Save changes` (published/archived), `Publish`, `Unpublish` and `Archive`;
+  publishing always saves the current form first and then validates it.
+- **Draft meaning.** A new listing is only created by `Save as draft`; it stays
+  invisible on every public route. `Publish` moves it to `published`; `Unpublish`
+  returns a published listing to `draft`; `Archive` hides it without deleting.
+- **Pending photos.** A file selected in the editor is uploaded and processed
+  immediately, but the `listing_images` row is marked `pending`. Public queries
+  exclude pending rows; `Save` commits order/cover/alt changes and clears the
+  flag. Uploaded photos therefore show an "Unsaved" badge until the bottom Save
+  runs, and abandoning the page cannot publish them.
+- **Upload only.** The temporary "add photo by URL" fallback was removed. The
+  editor only accepts JPEG/PNG/WebP files up to 15 MB. Production uses R2;
+  without R2 credentials in local development, a filesystem fallback stores
+  originals in `.data/media` and derivatives in `public/uploads` (both
+  git-ignored), so upload works end to end before R2 is configured.
 
 ## Resolved decisions (2026-11-30)
 

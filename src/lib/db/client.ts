@@ -1,11 +1,20 @@
 import "server-only";
 
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 
 import * as schema from "./schema";
 
 export type AppDatabase = NeonHttpDatabase<typeof schema>;
+
+// Local development only: `docker-compose.yml` runs the Neon HTTP proxy in
+// front of the local Postgres container. Deployed environments leave this
+// unset and talk to Neon directly.
+const localProxyUrl = process.env.NEON_LOCAL_PROXY_URL?.trim();
+
+if (localProxyUrl) {
+  neonConfig.fetchEndpoint = localProxyUrl;
+}
 
 let database: AppDatabase | null = null;
 

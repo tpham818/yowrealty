@@ -8,9 +8,13 @@ import type { AdminActionFailure } from "@/lib/admin/types";
 import {
   buildOriginalKey,
   extensionForContentType,
-  isMediaStorageConfigured,
+  isMediaStorageConfigured as isR2Configured,
   presignOriginalPut,
 } from "@/lib/media/r2";
+import {
+  buildLocalUploadUrl,
+  isMediaUploadConfigured,
+} from "@/lib/media/storage";
 
 /**
  * Presign one private original upload (YOW-0015).
@@ -31,6 +35,7 @@ export interface UploadRequestSuccess {
 export async function requestUploadAction(
   listingId: string,
   contentType: string,
+  unitId?: string | null,
 ): Promise<UploadRequestSuccess | AdminActionFailure> {
   const guard = await adminGuard();
 
@@ -38,7 +43,7 @@ export async function requestUploadAction(
     return guard;
   }
 
-  if (!isMediaStorageConfigured()) {
+  if (!isMediaUploadConfigured()) {
     return {
       ok: false,
       code: "config",
@@ -75,18 +80,36 @@ export async function requestUploadAction(
     };
   }
 
+  if (unitId && !listing.units.some((unit) => unit.id === unitId)) {
+    return {
+      ok: false,
+      code: "notFound",
+      message: guard.t.common.notFound,
+    };
+  }
+
   const key = buildOriginalKey(listing.id, crypto.randomUUID(), mediaType);
-  const job = await repository.createMediaJob(listing.id, key);
+  const job = await repository.createMediaJob(listing.id, key, unitId ?? null);
 
   try {
-    const presigned = await presignOriginalPut(key, mediaType);
+    if (isR2Configured()) {
+      const presigned = await presignOriginalPut(key, mediaType);
+
+      return {
+        ok: true,
+        jobId: job.id,
+        uploadUrl: presigned.url,
+        key: presigned.key,
+        expiresInSeconds: presigned.expiresInSeconds,
+      };
+    }
 
     return {
       ok: true,
       jobId: job.id,
-      uploadUrl: presigned.url,
-      key: presigned.key,
-      expiresInSeconds: presigned.expiresInSeconds,
+      uploadUrl: buildLocalUploadUrl(key),
+      key,
+      expiresInSeconds: 15 * 60,
     };
   } catch (error) {
     console.error("[admin] presign failed", error);

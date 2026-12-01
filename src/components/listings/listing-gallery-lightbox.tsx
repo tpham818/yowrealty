@@ -29,7 +29,7 @@ import { formatDate } from "@/lib/format/date";
 import { getListingPriceLabel } from "@/lib/listings/price-label";
 import { getListingSummary } from "@/lib/listings/summary";
 import { cn } from "@/lib/utils";
-import type { Listing } from "@/types/listing";
+import type { Listing, ListingImage } from "@/types/listing";
 
 import { RangeSpecRow, SpecRow } from "./spec-row";
 
@@ -38,6 +38,12 @@ export interface ListingGalleryLightboxProps {
   locale: Locale;
   initialIndex: number;
   onClose: () => void;
+  /** Main photo set; defaults to `listing.images`. */
+  photos?: ListingImage[];
+  /** Additional photo set rendered as its own section in the thumbnail strip. */
+  extraPhotos?: ListingImage[];
+  photosLabel?: string;
+  extraPhotosLabel?: string;
 }
 
 function contactHref(slug: string): string {
@@ -53,6 +59,10 @@ export function ListingGalleryLightbox({
   locale,
   initialIndex,
   onClose,
+  photos,
+  extraPhotos,
+  photosLabel,
+  extraPhotosLabel,
 }: ListingGalleryLightboxProps) {
   const t = useTranslations("listing");
   const detailT = useTranslations("listing.detail");
@@ -60,7 +70,26 @@ export function ListingGalleryLightbox({
   const footerT = useTranslations("footer");
   const [activeIndex, setActiveIndex] = useState(initialIndex);
 
-  const images = listing.images;
+  const primaryPhotos = photos ?? listing.images;
+  const extras = extraPhotos ?? [];
+  const images = [...primaryPhotos, ...extras];
+  const groups: { label?: string; photos: ListingImage[]; start: number }[] =
+    [];
+  let groupStart = 0;
+
+  for (const group of [
+    { label: photosLabel, photos: primaryPhotos },
+    { label: extraPhotosLabel, photos: extras },
+  ]) {
+    if (group.photos.length === 0) {
+      continue;
+    }
+
+    groups.push({ ...group, start: groupStart });
+    groupStart += group.photos.length;
+  }
+
+  const showGroupLabels = groups.length > 1 || Boolean(photosLabel);
   const safeIndex = Math.min(Math.max(activeIndex, 0), images.length - 1);
   const activeImage = images[safeIndex];
   const summary = getListingSummary(listing);
@@ -68,9 +97,9 @@ export function ListingGalleryLightbox({
   const isLand = listing.propertyType === "land";
   const district = getDistrict(listing.address.district);
   const address = [
-    listing.address.street[locale],
-    listing.address.ward[locale],
-    district?.name[locale],
+    listing.address.street,
+    listing.address.ward,
+    district?.name,
     t("city"),
   ]
     .filter(Boolean)
@@ -187,27 +216,57 @@ export function ListingGalleryLightbox({
             </div>
 
             {images.length > 1 ? (
-              <div className="shrink-0 overflow-x-auto border-t border-border bg-card p-3">
-                <ul className="flex gap-2">
-                  {images.map((image, index) => (
-                    <li key={`${image.url}-${index}`} className="shrink-0">
-                      <button
-                        type="button"
-                        aria-label={t("showPhoto", { number: index + 1 })}
-                        aria-current={index === safeIndex ? "true" : undefined}
-                        onClick={() => setActiveIndex(index)}
-                        className={cn(
-                          "relative block h-16 w-24 overflow-hidden rounded-md border-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none",
-                          index === safeIndex
-                            ? "border-highlight"
-                            : "border-transparent hover:border-border",
-                        )}
-                      >
-                        <RemoteImage src={image.url} alt="" fill sizes="96px" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+              <div className="shrink-0 space-y-2 border-t border-border bg-card p-3">
+                {groups.map((group) => (
+                  <section
+                    key={`${group.label ?? "photos"}-${group.start}`}
+                    className="space-y-1"
+                    aria-label={group.label}
+                  >
+                    {showGroupLabels && group.label ? (
+                      <p className="px-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                        {group.label} ({group.photos.length})
+                      </p>
+                    ) : null}
+
+                    <ul className="flex gap-2 overflow-x-auto">
+                      {group.photos.map((image, index) => {
+                        const photoIndex = group.start + index;
+
+                        return (
+                          <li
+                            key={`${image.url}-${photoIndex}`}
+                            className="shrink-0"
+                          >
+                            <button
+                              type="button"
+                              aria-label={t("showPhoto", {
+                                number: photoIndex + 1,
+                              })}
+                              aria-current={
+                                photoIndex === safeIndex ? "true" : undefined
+                              }
+                              onClick={() => setActiveIndex(photoIndex)}
+                              className={cn(
+                                "relative block h-16 w-24 overflow-hidden rounded-md border-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none",
+                                photoIndex === safeIndex
+                                  ? "border-highlight"
+                                  : "border-transparent hover:border-border",
+                              )}
+                            >
+                              <RemoteImage
+                                src={image.url}
+                                alt=""
+                                fill
+                                sizes="96px"
+                              />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                ))}
               </div>
             ) : null}
           </div>

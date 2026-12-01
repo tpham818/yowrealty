@@ -75,8 +75,12 @@ export default function imageLoader({
     return url.toString();
   }
 
-  // Only rewrite URLs that are clearly R2 derivatives. A relative path from
-  // `/public` must never gain a `-1200` suffix.
+  // Local development stores uploads under `/public/uploads`; they use the
+  // same `<base>-<width>.<format>` convention as R2.
+  const isLocalUpload = !url && src.startsWith("/uploads/");
+
+  // Only rewrite URLs that are clearly generated derivatives. Another relative
+  // path from `/public` must never gain a `-1200` suffix.
   const path = url ? url.pathname : src;
   const match = path.match(/^(.*?)(?:-(\d+))?\.([a-z0-9]+)$/i);
 
@@ -92,12 +96,20 @@ export default function imageLoader({
 
   // Only rewrite URLs served from the configured media CDN. Arbitrary third
   // party URLs may use similar names without sibling derivatives.
-  if (!url || !isMediaOrigin(url)) {
+  if (!isLocalUpload && (!url || !isMediaOrigin(url))) {
     return src;
   }
 
   const targetWidth = nearestImageWidth(width);
   const nextPath = `${prefix}-${targetWidth}.${extension.toLowerCase()}`;
+
+  if (isLocalUpload) {
+    return nextPath;
+  }
+
+  if (!url) {
+    return src;
+  }
 
   url.pathname = nextPath;
 

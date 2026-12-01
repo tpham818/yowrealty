@@ -14,7 +14,9 @@ import type {
  * Results-page URL state.
  *
  * The URL is the only source of filter state. Parsing is pure and synchronous
- * so it can be unit-tested and used by the browser without a server round trip.
+ * so it can be unit-tested and reused by both the server route and the client
+ * controls. Filtering, sorting and pagination themselves run in Postgres; this
+ * module only normalizes URL values into a `ListingFilters` object.
  * Invalid or unknown values are ignored individually rather than failing the
  * whole object.
  */

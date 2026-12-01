@@ -36,9 +36,9 @@ export function ListingDetailHeader({
   const isNew = isNewListing(listing.listedAt);
   const district = getDistrict(listing.address.district);
   const address = [
-    listing.address.street[locale],
-    listing.address.ward[locale],
-    district?.name[locale],
+    listing.address.street,
+    listing.address.ward,
+    district?.name,
     t("city"),
   ]
     .filter(Boolean)

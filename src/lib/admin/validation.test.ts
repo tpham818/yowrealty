@@ -6,12 +6,12 @@ import {
   DA_NANG_BOUNDS,
   diffAdminListing,
   fieldIssues,
-  floorPlansInputSchema,
   getPublishProblems,
   listingInputSchema,
   parseListingFormData,
   slugify,
   uniqueSlug,
+  unitsInputSchema,
 } from "./validation";
 
 function formData(overrides: Record<string, string> = {}): FormData {
@@ -26,10 +26,8 @@ function formData(overrides: Record<string, string> = {}): FormData {
     titleEn: "Beautiful coastal home",
     descriptionVi: "Mô tả",
     descriptionEn: "Description",
-    streetVi: "Đường Nguyễn Văn Linh",
-    streetEn: "Nguyen Van Linh Street",
-    wardVi: "Phước Mỹ",
-    wardEn: "Phuoc My",
+    street: "Đường Nguyễn Văn Linh",
+    ward: "Hải Châu 1",
     lat: "16.0544",
     lng: "108.2022",
     listedAt: "2026-12-01",
@@ -58,16 +56,14 @@ function candidate(
     titleEn: "Nice home",
     descriptionVi: "Mô tả",
     descriptionEn: "Description",
-    streetVi: "Đường A",
-    streetEn: "Street A",
-    wardVi: "Phường B",
-    wardEn: "Ward B",
+    street: "Đường A",
+    ward: "Phước Mỹ",
     lat: 16.05,
     lng: 108.2,
     priceVnd: 1_000,
     areaM2: 50,
     images: [{}],
-    floorPlans: [],
+    units: [],
     ...overrides,
   };
 }
@@ -142,6 +138,20 @@ describe("listing form validation", () => {
     }
   });
 
+  it("rejects a ward that does not belong to the district", () => {
+    const parsed = listingInputSchema.safeParse(
+      parseListingFormData(
+        formData({ districtId: "hai-chau", ward: "Phước Mỹ" }),
+      ),
+    );
+
+    expect(parsed.success).toBe(false);
+
+    if (!parsed.success) {
+      expect(fieldIssues(parsed.error).ward).toBe("invalidChoice");
+    }
+  });
+
   it("validates slug shape", () => {
     const parsed = listingInputSchema.safeParse(
       parseListingFormData(formData({ slug: "Not A Slug" })),
@@ -151,34 +161,117 @@ describe("listing form validation", () => {
   });
 });
 
-describe("floor plan validation", () => {
-  it("accepts plans and rejects invalid numbers", () => {
-    const valid = floorPlansInputSchema.safeParse([
+describe("unit validation", () => {
+  it("accepts units and rejects invalid numbers", () => {
+    const valid = unitsInputSchema.safeParse([
       {
-        nameVi: "Căn 2PN",
-        nameEn: "2BR unit",
+        name: "A-1203",
+        floor: 12,
+        descriptionVi: "",
+        descriptionEn: "",
         beds: 2,
         baths: 2,
         areaM2: 75,
         priceVnd: 3_000_000_000,
-        available: 4,
+        status: "available",
+        ownerType: "developer",
+        views: [],
+        features: [],
       },
     ]);
 
     expect(valid.success).toBe(true);
     expect(
-      floorPlansInputSchema.safeParse([
+      unitsInputSchema.safeParse([
         {
-          nameVi: "Căn",
-          nameEn: "Unit",
+          name: "Unit 1",
+          floor: 1,
+          descriptionVi: "",
+          descriptionEn: "",
           beds: 2,
           baths: 2,
           areaM2: -1,
           priceVnd: 3_000_000_000,
-          available: 0,
+          status: "available",
+          ownerType: "developer",
+          views: [],
+          features: [],
         },
       ]).success,
     ).toBe(false);
+  });
+
+  it("requires a positive area", () => {
+    const parsed = unitsInputSchema.safeParse([
+      {
+        name: "Unit 1",
+        floor: 1,
+        descriptionVi: "",
+        descriptionEn: "",
+        beds: 1,
+        baths: 1,
+        areaM2: 0,
+        priceVnd: 2_000_000_000,
+        status: "available",
+        ownerType: "developer",
+        views: [],
+        features: [],
+      },
+    ]);
+
+    expect(parsed.success).toBe(false);
+
+    if (!parsed.success) {
+      expect(parsed.error.issues[0]?.path).toEqual([0, "areaM2"]);
+      expect(parsed.error.issues[0]?.message).toBe("mustBePositive");
+    }
+  });
+
+  it("requires a unit name and floor", () => {
+    const parsed = unitsInputSchema.safeParse([
+      {
+        name: " ",
+        floor: null,
+        descriptionVi: "",
+        descriptionEn: "",
+        beds: 1,
+        baths: 1,
+        areaM2: 45,
+        priceVnd: 2_000_000_000,
+        status: "available",
+        ownerType: "developer",
+        views: [],
+        features: [],
+      },
+    ]);
+
+    expect(parsed.success).toBe(false);
+
+    if (!parsed.success) {
+      expect(parsed.error.issues.map((issue) => issue.path[1])).toEqual([
+        "name",
+        "floor",
+      ]);
+    }
+  });
+
+  it("rejects unknown status and owner values", () => {
+    const parsed = unitsInputSchema.safeParse([
+      {
+        name: "Unit 1",
+        floor: 1,
+        descriptionVi: "",
+        descriptionEn: "",
+        beds: 1,
+        baths: 1,
+        areaM2: 45,
+        priceVnd: 2_000_000_000,
+        status: "pending",
+        ownerType: "bank",
+      },
+    ]);
+
+    expect(parsed.success).toBe(false);
   });
 });
 
@@ -195,10 +288,8 @@ describe("publish gating", () => {
         titleEn: "",
         descriptionVi: "",
         descriptionEn: "",
-        streetVi: "",
-        streetEn: "",
-        wardVi: "",
-        wardEn: "",
+        street: "",
+        ward: "",
         lat: 0,
         priceVnd: null,
         images: [],
@@ -218,12 +309,10 @@ describe("publish gating", () => {
     );
   });
 
-  it("requires at least one floor plan for a building", () => {
+  it("requires at least one unit for a building", () => {
     expect(
-      getPublishProblems(
-        candidate({ listingType: "building", floorPlans: [] }),
-      ),
-    ).toContain("floorPlan");
+      getPublishProblems(candidate({ listingType: "building", units: [] })),
+    ).toContain("unit");
   });
 });
 
@@ -240,10 +329,8 @@ describe("audit diff", () => {
     titleEn: "A",
     descriptionVi: "",
     descriptionEn: "",
-    streetVi: "",
-    streetEn: "",
-    wardVi: "",
-    wardEn: "",
+    street: "",
+    ward: "",
     lat: 16,
     lng: 108,
     listedAt: "2026-12-01",
@@ -255,7 +342,6 @@ describe("audit diff", () => {
     areaM2: 1,
     beds: 1,
     baths: 1,
-    unitsAvailable: null,
     websiteUrl: null,
     amenities: [],
     views: [],

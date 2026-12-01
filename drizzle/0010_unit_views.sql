@@ -1,0 +1,1 @@
+ALTER TABLE "units" ADD COLUMN "views" text[] DEFAULT '{}'::text[] NOT NULL;

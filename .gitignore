@@ -16,6 +16,8 @@
 
 # private originals and generated media derivatives (never commit)
 /media/
+/.data/
+/public/uploads/
 
 # testing
 /coverage

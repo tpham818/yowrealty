@@ -41,7 +41,8 @@ export function buildListingMetadata(
   locale: Locale,
   { siteName }: ListingMetadataOptions,
 ): Metadata {
-  const path = `/${locale}/homes/${listing.slug}`;
+  const publicPath = listing.urlPath ?? listing.slug;
+  const path = `/${locale}/homes/${publicPath}`;
   const cover = listing.images[0];
   const metadata: Metadata = {
     title: listing.title[locale],
@@ -49,9 +50,9 @@ export function buildListingMetadata(
     alternates: {
       canonical: path,
       languages: {
-        vi: `/vi/homes/${listing.slug}`,
-        en: `/en/homes/${listing.slug}`,
-        "x-default": `/vi/homes/${listing.slug}`,
+        vi: `/vi/homes/${publicPath}`,
+        en: `/en/homes/${publicPath}`,
+        "x-default": `/vi/homes/${publicPath}`,
       },
     },
     openGraph: {

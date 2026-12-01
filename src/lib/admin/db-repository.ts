@@ -5,6 +5,8 @@ import {
   eq,
   ilike,
   inArray,
+  isNotNull,
+  isNull,
   ne,
   or,
   sql,
@@ -25,7 +27,6 @@ import * as schema from "@/lib/db/schema";
 import type {
   AdminAuditEntry,
   AdminCounts,
-  AdminFloorPlan,
   AdminImage,
   AdminListing,
   AdminListingFilters,
@@ -35,11 +36,13 @@ import type {
   AdminListingType,
   AdminMediaJob,
   AdminMediaJobStatus,
+  AdminUnit,
 } from "./types";
 import {
   diffAdminListing,
-  type FloorPlanInput,
+  type ListingImageInput,
   type ListingInput,
+  type UnitInput,
 } from "./validation";
 
 /**
@@ -59,15 +62,25 @@ import {
 const LISTINGS = schema.listings;
 const SUMMARY = schema.listingSummary;
 const IMAGES = schema.listingImages;
-const PLANS = schema.floorPlans;
+const UNITS = schema.units;
 const AUDIT = schema.listingAuditLog;
 const JOBS = schema.mediaJobs;
 
 const PAGE_SIZE = 20;
 
+/**
+ * Building photos and unit photos have independent order and cover slots.
+ * `unitId === null` scopes a query to the listing's own gallery.
+ */
+function imageScope(listingId: string, unitId: string | null): SQL {
+  return unitId
+    ? (and(eq(IMAGES.listingId, listingId), eq(IMAGES.unitId, unitId)) as SQL)
+    : (and(eq(IMAGES.listingId, listingId), isNull(IMAGES.unitId)) as SQL);
+}
+
 type ListingRow = typeof LISTINGS.$inferSelect;
 type ImageRow = typeof IMAGES.$inferSelect;
-type PlanRow = typeof PLANS.$inferSelect;
+type UnitRow = typeof UNITS.$inferSelect;
 
 export type AdminWriteResult =
   | { status: "ok"; listing: AdminListing }
@@ -86,29 +99,38 @@ function isoOrNull(value: Date | null): string | null {
   return value ? value.toISOString() : null;
 }
 
-function planFromRow(row: PlanRow): AdminFloorPlan {
+function unitFromRow(row: UnitRow, images: readonly ImageRow[]): AdminUnit {
   return {
     id: row.id,
-    nameVi: row.nameVi,
-    nameEn: row.nameEn,
+    name: row.name,
+    floor: row.floor,
+    descriptionVi: row.descriptionVi ?? "",
+    descriptionEn: row.descriptionEn ?? "",
     beds: row.beds,
     baths: row.baths,
     areaM2: row.areaM2,
     priceVnd: row.priceVnd,
-    available: row.available,
+    status: row.status as AdminUnit["status"],
+    ownerType: row.ownerType as AdminUnit["ownerType"],
+    views: row.views as ViewId[],
+    features: row.features as AdminUnit["features"],
     sortOrder: row.sortOrder,
+    images: images.map(imageFromRow),
   };
 }
 
 function imageFromRow(row: ImageRow): AdminImage {
   return {
     id: row.id,
+    listingId: row.listingId,
+    unitId: row.unitId,
     storageKey: row.storageKey,
     originalKey: row.originalKey,
     externalUrl: row.externalUrl,
     width: row.width,
     height: row.height,
     blurDataUrl: row.blurDataUrl,
+    pending: row.pending,
     altVi: row.altVi,
     altEn: row.altEn,
     sortOrder: row.sortOrder,
@@ -118,8 +140,9 @@ function imageFromRow(row: ImageRow): AdminImage {
 
 function listingFromRows(
   row: ListingRow,
-  plans: readonly PlanRow[],
+  units: readonly UnitRow[],
   images: readonly ImageRow[],
+  unitImages: ReadonlyMap<string, ImageRow[]>,
 ): AdminListing {
   return {
     id: row.id,
@@ -132,10 +155,8 @@ function listingFromRows(
     titleEn: row.titleEn,
     descriptionVi: row.descriptionVi,
     descriptionEn: row.descriptionEn,
-    streetVi: row.streetVi,
-    streetEn: row.streetEn,
-    wardVi: row.wardVi,
-    wardEn: row.wardEn,
+    street: row.street,
+    ward: row.ward,
     lat: row.lat,
     lng: row.lng,
     listedAt: dateOnly(row.listedAt),
@@ -148,11 +169,12 @@ function listingFromRows(
     areaM2: row.areaM2,
     beds: row.beds,
     baths: row.baths,
-    unitsAvailable: row.unitsAvailable,
     websiteUrl: row.websiteUrl,
     amenities: row.amenities as Amenity[],
     views: row.views as ViewId[],
-    floorPlans: plans.map(planFromRow),
+    units: units.map((unit) =>
+      unitFromRow(unit, unitImages.get(unit.id) ?? []),
+    ),
     images: images.map(imageFromRow),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -209,10 +231,8 @@ type SearchableInput = Pick<
   | "titleEn"
   | "descriptionVi"
   | "descriptionEn"
-  | "streetVi"
-  | "streetEn"
-  | "wardVi"
-  | "wardEn"
+  | "street"
+  | "ward"
   | "districtId"
   | "amenities"
   | "views"
@@ -225,8 +245,8 @@ function searchTextFor(input: SearchableInput): string {
     title: { vi: input.titleVi, en: input.titleEn },
     description: { vi: input.descriptionVi, en: input.descriptionEn },
     address: {
-      street: { vi: input.streetVi, en: input.streetEn },
-      ward: { vi: input.wardVi, en: input.wardEn },
+      street: input.street,
+      ward: input.ward,
       district: input.districtId as DistrictId,
     },
     amenities: input.amenities,
@@ -253,10 +273,8 @@ function listingValues(input: ListingInput, slug: string) {
     titleEn: input.titleEn,
     descriptionVi: input.descriptionVi,
     descriptionEn: input.descriptionEn,
-    streetVi: input.streetVi,
-    streetEn: input.streetEn,
-    wardVi: input.wardVi,
-    wardEn: input.wardEn,
+    street: input.street,
+    ward: input.ward,
     lat: input.lat,
     lng: input.lng,
     listedAt: listedAtDate(input.listedAt),
@@ -265,8 +283,6 @@ function listingValues(input: ListingInput, slug: string) {
     areaM2: isSingle ? input.areaM2 : null,
     beds: isSingle ? (input.beds ?? 0) : null,
     baths: isSingle ? (input.baths ?? 0) : null,
-    unitsAvailable:
-      input.listingType === "building" ? (input.unitsAvailable ?? 0) : null,
     websiteUrl: input.websiteUrl || null,
     amenities: input.amenities,
     views: input.views,
@@ -287,20 +303,38 @@ export function createAdminRepository(db: Database) {
       return null;
     }
 
-    const [plans, images] = await Promise.all([
+    const [units, images, unitImageRows] = await Promise.all([
       db
         .select()
-        .from(PLANS)
-        .where(eq(PLANS.listingId, id))
-        .orderBy(asc(PLANS.sortOrder)),
+        .from(UNITS)
+        .where(eq(UNITS.listingId, id))
+        .orderBy(asc(UNITS.sortOrder)),
       db
         .select()
         .from(IMAGES)
-        .where(eq(IMAGES.listingId, id))
+        .where(and(eq(IMAGES.listingId, id), isNull(IMAGES.unitId)))
+        .orderBy(asc(IMAGES.sortOrder)),
+      db
+        .select()
+        .from(IMAGES)
+        .where(and(eq(IMAGES.listingId, id), isNotNull(IMAGES.unitId)))
         .orderBy(asc(IMAGES.sortOrder)),
     ]);
 
-    return listingFromRows(row, plans, images);
+    const unitImages = new Map<string, ImageRow[]>();
+
+    for (const image of unitImageRows) {
+      if (!image.unitId) {
+        continue;
+      }
+
+      const rows = unitImages.get(image.unitId) ?? [];
+
+      rows.push(image);
+      unitImages.set(image.unitId, rows);
+    }
+
+    return listingFromRows(row, units, images, unitImages);
   }
 
   async function list(
@@ -312,6 +346,7 @@ export function createAdminRepository(db: Database) {
     const imageCount = sql<number>`(
       select count(*)::int from ${IMAGES}
       where ${IMAGES.listingId} = ${LISTINGS.id}
+        and ${IMAGES.pending} = false
     )`;
 
     const [rows, countRows] = await Promise.all([
@@ -507,8 +542,13 @@ export function createAdminRepository(db: Database) {
     }
 
     const listing = (await loadListing(id))!;
+    const changes = diffAdminListing(before, listing);
 
-    await recordAudit(id, "update", diffAdminListing(before, listing));
+    // Opening the editor and changing only the status resubmits every field.
+    // If nothing actually differs, there is no edit worth logging.
+    if (Object.keys(changes).length > 0) {
+      await recordAudit(id, "update", changes);
+    }
 
     return { status: "ok", listing };
   }
@@ -596,10 +636,8 @@ export function createAdminRepository(db: Database) {
         titleEn: source.titleEn,
         descriptionVi: source.descriptionVi,
         descriptionEn: source.descriptionEn,
-        streetVi: source.streetVi,
-        streetEn: source.streetEn,
-        wardVi: source.wardVi,
-        wardEn: source.wardEn,
+        street: source.street,
+        ward: source.ward,
         lat: source.lat,
         lng: source.lng,
         listedAt: new Date(`${source.listedAt}T00:00:00.000Z`),
@@ -612,7 +650,6 @@ export function createAdminRepository(db: Database) {
         areaM2: source.areaM2,
         beds: source.beds,
         baths: source.baths,
-        unitsAvailable: source.unitsAvailable,
         websiteUrl: source.websiteUrl,
         amenities: source.amenities,
         views: source.views,
@@ -624,38 +661,79 @@ export function createAdminRepository(db: Database) {
       throw new Error("Duplicating a listing returned no row.");
     }
 
-    if (source.floorPlans.length > 0) {
-      await db.insert(PLANS).values(
-        source.floorPlans.map((plan, index) => ({
-          listingId: row.id,
-          nameVi: plan.nameVi,
-          nameEn: plan.nameEn,
-          beds: plan.beds,
-          baths: plan.baths,
-          areaM2: plan.areaM2,
-          priceVnd: plan.priceVnd,
-          available: plan.available,
-          sortOrder: index,
-        })),
+    let copiedUnitByOrder = new Map<number, string>();
+
+    if (source.units.length > 0) {
+      const copiedUnits = await db
+        .insert(UNITS)
+        .values(
+          source.units.map((unit, index) => ({
+            listingId: row.id,
+            name: unit.name,
+            floor: unit.floor,
+            descriptionVi: unit.descriptionVi,
+            descriptionEn: unit.descriptionEn,
+            beds: unit.beds,
+            baths: unit.baths,
+            areaM2: unit.areaM2,
+            priceVnd: unit.priceVnd,
+            status: unit.status,
+            ownerType: unit.ownerType,
+            views: unit.views,
+            features: unit.features,
+            sortOrder: index,
+          })),
+        )
+        .returning({ id: UNITS.id, sortOrder: UNITS.sortOrder });
+      copiedUnitByOrder = new Map(
+        copiedUnits.map((unit) => [unit.sortOrder, unit.id]),
       );
     }
 
-    if (source.images.length > 0) {
+    const imagesToCopy = source.images.filter((image) => !image.pending);
+
+    if (imagesToCopy.length > 0) {
       await db.insert(IMAGES).values(
-        source.images.map((image, index) => ({
+        imagesToCopy.map((image, index) => ({
           listingId: row.id,
+          unitId: null,
           storageKey: image.storageKey,
           originalKey: image.originalKey,
           externalUrl: image.externalUrl,
           width: image.width,
           height: image.height,
           blurDataUrl: image.blurDataUrl,
+          pending: false,
           altVi: image.altVi,
           altEn: image.altEn,
           sortOrder: index,
           isCover: index === 0,
         })),
       );
+    }
+
+    const unitImagesToCopy = source.units.flatMap((unit, unitIndex) =>
+      unit.images
+        .filter((image) => !image.pending)
+        .map((image, imageIndex) => ({
+          listingId: row.id,
+          unitId: copiedUnitByOrder.get(unitIndex) ?? null,
+          storageKey: image.storageKey,
+          originalKey: image.originalKey,
+          externalUrl: image.externalUrl,
+          width: image.width,
+          height: image.height,
+          blurDataUrl: image.blurDataUrl,
+          pending: false,
+          altVi: image.altVi,
+          altEn: image.altEn,
+          sortOrder: imageIndex,
+          isCover: imageIndex === 0,
+        })),
+    );
+
+    if (unitImagesToCopy.length > 0) {
+      await db.insert(IMAGES).values(unitImagesToCopy);
     }
 
     await recordAuditSafely(row.id, "duplicate", {
@@ -666,8 +744,43 @@ export function createAdminRepository(db: Database) {
     return loadListing(row.id);
   }
 
+  /**
+   * Hard delete. Floor plans, images and media jobs cascade with the row; the
+   * audit entry keeps a snapshot because its `listing_id` is set to null.
+   */
+  async function remove(id: string): Promise<AdminListing | null> {
+    const before = await loadListing(id);
+
+    if (!before) {
+      return null;
+    }
+
+    const [row] = await db
+      .delete(LISTINGS)
+      .where(eq(LISTINGS.id, id))
+      .returning({ id: LISTINGS.id });
+
+    if (!row) {
+      return null;
+    }
+
+    await recordAuditSafely(null, "delete", {
+      deletedListing: {
+        id: before.id,
+        slug: before.slug,
+        titleVi: before.titleVi,
+        titleEn: before.titleEn,
+      },
+      status: { from: before.status, to: null },
+      images: { from: before.images.length, to: 0 },
+      units: { from: before.units.length, to: 0 },
+    });
+
+    return before;
+  }
+
   async function recordAuditSafely(
-    listingId: string,
+    listingId: string | null,
     action: string,
     changes: Record<string, unknown>,
   ) {
@@ -679,19 +792,15 @@ export function createAdminRepository(db: Database) {
     }
   }
 
-  async function replaceFloorPlans(
+  async function replaceUnits(
     id: string,
     expectedVersion: number,
-    plans: readonly FloorPlanInput[],
+    units: readonly UnitInput[],
   ): Promise<AdminWriteResult> {
-    const unitsAvailable = plans.reduce(
-      (total, plan) => total + plan.available,
-      0,
-    );
+    const before = await loadListing(id);
     const [row] = await db
       .update(LISTINGS)
       .set({
-        unitsAvailable,
         version: sql`${LISTINGS.version} + 1`,
         updatedAt: new Date(),
       })
@@ -704,28 +813,84 @@ export function createAdminRepository(db: Database) {
         : { status: "notFound" };
     }
 
-    await db.delete(PLANS).where(eq(PLANS.listingId, id));
+    // The editor submits the full unit list, in display order. Keep ids for
+    // existing rows so unit URLs and unit photos survive an edit; rows omitted
+    // from the payload are deleted (their photos cascade).
+    const previous = before?.units ?? [];
+    const previousById = new Map(previous.map((unit) => [unit.id, unit]));
+    const keptIds = new Set<string>();
 
-    if (plans.length > 0) {
-      await db.insert(PLANS).values(
-        plans.map((plan, index) => ({
-          listingId: id,
-          nameVi: plan.nameVi,
-          nameEn: plan.nameEn,
-          beds: plan.beds,
-          baths: plan.baths,
-          areaM2: plan.areaM2,
-          priceVnd: plan.priceVnd,
-          available: plan.available,
-          sortOrder: index,
-        })),
-      );
+    for (const [index, unit] of units.entries()) {
+      const values = {
+        name: unit.name,
+        floor: unit.floor,
+        descriptionVi: unit.descriptionVi || null,
+        descriptionEn: unit.descriptionEn || null,
+        beds: unit.beds,
+        baths: unit.baths,
+        areaM2: unit.areaM2,
+        priceVnd: unit.priceVnd,
+        status: unit.status,
+        ownerType: unit.ownerType,
+        views: unit.views,
+        features: unit.features,
+        sortOrder: index,
+      };
+
+      if (unit.id && previousById.has(unit.id)) {
+        keptIds.add(unit.id);
+        await db
+          .update(UNITS)
+          .set(values)
+          .where(and(eq(UNITS.id, unit.id), eq(UNITS.listingId, id)));
+      } else {
+        await db.insert(UNITS).values({ listingId: id, ...values });
+      }
     }
 
-    await recordAudit(id, "floor_plans", {
-      count: { from: null, to: plans.length },
-      unitsAvailable: { from: null, to: unitsAvailable },
-    });
+    const removedIds = previous
+      .filter((unit) => !keptIds.has(unit.id))
+      .map((unit) => unit.id);
+
+    if (removedIds.length > 0) {
+      await db.delete(UNITS).where(inArray(UNITS.id, removedIds));
+    }
+
+    const unitsChanged =
+      previous.length !== units.length ||
+      units.some((unit, index) => {
+        const current = previous[index];
+
+        return (
+          !current ||
+          current.name !== unit.name ||
+          current.floor !== unit.floor ||
+          current.descriptionVi !== unit.descriptionVi ||
+          current.descriptionEn !== unit.descriptionEn ||
+          current.beds !== unit.beds ||
+          current.baths !== unit.baths ||
+          current.areaM2 !== unit.areaM2 ||
+          current.priceVnd !== unit.priceVnd ||
+          current.status !== unit.status ||
+          current.ownerType !== unit.ownerType ||
+          current.views.join("|") !== unit.views.join("|") ||
+          current.features.join("|") !== unit.features.join("|")
+        );
+      });
+
+    if (unitsChanged) {
+      const available = units.filter(
+        (unit) => unit.status === "available",
+      ).length;
+
+      await recordAudit(id, "units", {
+        count: { from: previous.length, to: units.length },
+        unitsAvailable: {
+          from: previous.filter((unit) => unit.status === "available").length,
+          to: available,
+        },
+      });
+    }
 
     return { status: "ok", listing: (await loadListing(id))! };
   }
@@ -785,16 +950,10 @@ export function createAdminRepository(db: Database) {
       return null;
     }
 
-    const listingId = await imageListingId(id);
-
-    if (!listingId) {
-      return null;
-    }
-
     await db
       .update(IMAGES)
       .set({ isCover: false })
-      .where(eq(IMAGES.listingId, listingId));
+      .where(imageScope(image.listingId, image.unitId));
 
     const [row] = await db
       .update(IMAGES)
@@ -815,30 +974,21 @@ export function createAdminRepository(db: Database) {
     return imageFromRow(row);
   }
 
-  async function imageListingId(id: string): Promise<string | null> {
-    const [row] = await db
-      .select({ listingId: IMAGES.listingId })
-      .from(IMAGES)
-      .where(eq(IMAGES.id, id))
-      .limit(1);
-
-    return row?.listingId ?? null;
-  }
-
   async function moveImage(
     id: string,
     direction: "up" | "down",
   ): Promise<boolean> {
-    const listingId = await imageListingId(id);
+    const image = await getImage(id);
 
-    if (!listingId) {
+    if (!image) {
       return false;
     }
 
+    const listingId = image.listingId;
     const rows = await db
       .select()
       .from(IMAGES)
-      .where(eq(IMAGES.listingId, listingId))
+      .where(imageScope(listingId, image.unitId))
       .orderBy(asc(IMAGES.sortOrder));
     const index = rows.findIndex((row) => row.id === id);
     const neighbourIndex = direction === "up" ? index - 1 : index + 1;
@@ -890,6 +1040,118 @@ export function createAdminRepository(db: Database) {
     return imageFromRow(row);
   }
 
+  /**
+   * Commit the editor's photo list: order, cover, alt text, deletions and the
+   * pending flag. Called by the one Save action, never per button.
+   */
+  async function applyImageChanges(
+    listingId: string,
+    changes: readonly ListingImageInput[],
+    unitId: string | null = null,
+  ): Promise<{ deleted: AdminImage[] }> {
+    const rows = await db
+      .select()
+      .from(IMAGES)
+      .where(imageScope(listingId, unitId))
+      .orderBy(asc(IMAGES.sortOrder));
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const deletedRows = changes
+      .filter((change) => change.deleted)
+      .map((change) => byId.get(change.id))
+      .filter((row): row is ImageRow => Boolean(row));
+    const deletedIds = new Set(deletedRows.map((row) => row.id));
+    const kept = changes
+      .filter((change) => !change.deleted)
+      .map((change) => ({ change, row: byId.get(change.id) }))
+      .filter((entry): entry is { change: ListingImageInput; row: ImageRow } =>
+        Boolean(entry.row),
+      );
+
+    const coverIndex = Math.max(
+      0,
+      kept.findIndex((entry) => entry.change.isCover),
+    );
+
+    // A status-only save resubmits the unchanged photo list, so compare the
+    // before/after state and only log real edits.
+    const previousOrder = rows
+      .filter((row) => !deletedIds.has(row.id))
+      .map((row) => row.id);
+    const nextOrder = kept.map((entry) => entry.row.id);
+    const orderChanged = previousOrder.join("|") !== nextOrder.join("|");
+    const coverBefore = rows.find((row) => row.isCover)?.id ?? null;
+    const coverAfter = kept[coverIndex]?.row.id ?? null;
+    const altsChanged = kept.some(
+      ({ change, row }) =>
+        change.altVi !== row.altVi || change.altEn !== row.altEn,
+    );
+
+    if (deletedRows.length > 0) {
+      await db.delete(IMAGES).where(
+        inArray(
+          IMAGES.id,
+          deletedRows.map((row) => row.id),
+        ),
+      );
+    }
+
+    // Park every kept row outside the current range before assigning the final
+    // unique (listing_id, sort_order) values.
+    for (const [index, entry] of kept.entries()) {
+      await db
+        .update(IMAGES)
+        .set({
+          sortOrder: 10_000 + index,
+          altVi: entry.change.altVi,
+          altEn: entry.change.altEn,
+          isCover: false,
+          pending: false,
+        })
+        .where(eq(IMAGES.id, entry.row.id));
+    }
+
+    for (const [index, entry] of kept.entries()) {
+      await db
+        .update(IMAGES)
+        .set({ sortOrder: index, isCover: index === coverIndex })
+        .where(eq(IMAGES.id, entry.row.id));
+    }
+
+    await touchListing(listingId);
+
+    const auditChanges: Record<string, { from: unknown; to: unknown }> = {};
+
+    if (deletedRows.length > 0) {
+      auditChanges.deleted = { from: deletedRows.map((row) => row.id), to: [] };
+    }
+
+    if (orderChanged) {
+      auditChanges.order = { from: previousOrder, to: nextOrder };
+    }
+
+    if (coverBefore !== coverAfter) {
+      auditChanges.cover = { from: coverBefore, to: coverAfter };
+    }
+
+    if (altsChanged) {
+      auditChanges.alt = {
+        from: null,
+        to: kept
+          .filter(
+            ({ change, row }) =>
+              change.altVi !== row.altVi || change.altEn !== row.altEn,
+          )
+          .map((entry) => entry.row.id),
+      };
+    }
+
+    if (Object.keys(auditChanges).length > 0) {
+      await recordAuditSafely(listingId, "image_update", auditChanges);
+    }
+
+    return { deleted: deletedRows.map(imageFromRow) };
+  }
+
   async function insertImage(
     listingId: string,
     image: {
@@ -901,14 +1163,16 @@ export function createAdminRepository(db: Database) {
       altVi?: string;
       altEn?: string;
     },
+    options: { pending?: boolean; unitId?: string | null } = {},
   ): Promise<AdminImage> {
+    const unitId = options.unitId ?? null;
     const [aggregate] = await db
       .select({
         count: sql<number>`count(*)::int`,
         maxOrder: sql<number>`coalesce(max(${IMAGES.sortOrder}), -1)::int`,
       })
       .from(IMAGES)
-      .where(eq(IMAGES.listingId, listingId));
+      .where(imageScope(listingId, unitId));
     const [listing] = await db
       .select({ titleVi: LISTINGS.titleVi, titleEn: LISTINGS.titleEn })
       .from(LISTINGS)
@@ -918,12 +1182,14 @@ export function createAdminRepository(db: Database) {
       .insert(IMAGES)
       .values({
         listingId,
+        unitId,
         storageKey: image.storageKey,
         originalKey: image.originalKey,
         externalUrl: null,
         width: image.width,
         height: image.height,
         blurDataUrl: image.blurDataUrl,
+        pending: options.pending ?? false,
         altVi: image.altVi ?? listing?.titleVi ?? "",
         altEn: image.altEn ?? listing?.titleEn ?? "",
         sortOrder: (aggregate?.maxOrder ?? -1) + 1,
@@ -999,10 +1265,11 @@ export function createAdminRepository(db: Database) {
   async function createMediaJob(
     listingId: string,
     originalKey: string,
+    unitId: string | null = null,
   ): Promise<AdminMediaJob> {
     const [row] = await db
       .insert(JOBS)
-      .values({ listingId, originalKey })
+      .values({ listingId, unitId, originalKey })
       .returning();
 
     if (!row) {
@@ -1022,8 +1289,16 @@ export function createAdminRepository(db: Database) {
     id: string,
     status: AdminMediaJobStatus,
     error: string | null = null,
+    originalKey?: string,
   ): Promise<void> {
-    await db.update(JOBS).set({ status, error }).where(eq(JOBS.id, id));
+    await db
+      .update(JOBS)
+      .set({
+        status,
+        error,
+        ...(originalKey ? { originalKey } : {}),
+      })
+      .where(eq(JOBS.id, id));
   }
 
   /**
@@ -1056,13 +1331,15 @@ export function createAdminRepository(db: Database) {
     update,
     updateStatus,
     duplicate,
-    replaceFloorPlans,
+    remove,
+    replaceUnits,
     getImage,
     updateImageAlt,
     setCoverImage,
     moveImage,
     deleteImage,
     insertImage,
+    applyImageChanges,
     countImages,
     isImageSourceShared,
     unfinishedMediaJobs,
@@ -1077,6 +1354,7 @@ function jobFromRow(row: typeof JOBS.$inferSelect): AdminMediaJob {
   return {
     id: row.id,
     listingId: row.listingId,
+    unitId: row.unitId,
     originalKey: row.originalKey,
     status: row.status as AdminMediaJobStatus,
     error: row.error,

@@ -58,6 +58,6 @@ describe("getListingPriceLabel", () => {
         "en",
         "From",
       ),
-    ).toBe("From $81K – $177K");
+    ).toBe("From $79K – $177K");
   });
 });

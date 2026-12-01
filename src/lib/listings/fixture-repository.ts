@@ -138,3 +138,16 @@ export async function getMaxPrice(kind: ListingKind): Promise<number> {
 export async function getPublishedListingSlugs(): Promise<string[]> {
   return ALL_LISTINGS.map((listing) => listing.slug);
 }
+
+export async function getPublishedUnitPaths(): Promise<
+  { slug: string; unitId: string }[]
+> {
+  return ALL_LISTINGS.flatMap((listing) =>
+    listing.listingType === "building"
+      ? listing.units.map((unit) => ({
+          slug: listing.slug,
+          unitId: unit.id,
+        }))
+      : [],
+  );
+}

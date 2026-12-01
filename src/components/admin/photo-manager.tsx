@@ -1,28 +1,20 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, type KeyboardEvent } from "react";
 import {
-  ArrowDownIcon,
-  ArrowUpIcon,
+  GripVerticalIcon,
   ImageUpIcon,
   StarIcon,
   Trash2Icon,
 } from "lucide-react";
 
-import {
-  deleteImageAction,
-  moveImageAction,
-  saveImageAltsAction,
-  setCoverImageAction,
-} from "@/app/admin/actions/listings";
 import { requestUploadAction } from "@/app/admin/actions/media";
+import { usePhotoUploads } from "@/components/admin/photo-upload-context";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { RemoteImage } from "@/components/media/remote-image";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ADMIN_FORM_IDLE, type AdminFormState } from "@/lib/admin/action-types";
 import type { AdminMessages } from "@/lib/admin/messages";
 import type { AdminImage, AdminMediaJob } from "@/lib/admin/types";
 import { cn } from "@/lib/utils";
@@ -31,74 +23,11 @@ export interface PhotoManagerImage extends AdminImage {
   url: string;
 }
 
-type Action = (
-  previous: AdminFormState,
-  formData: FormData,
-) => Promise<AdminFormState>;
-
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_BYTES = 15 * 1024 * 1024;
 
-function ImageActionForm({
-  action,
-  listingId,
-  imageId,
-  direction,
-  label,
-  icon,
-  confirmText,
-  variant = "ghost",
-}: {
-  action: Action;
-  listingId: string;
-  imageId: string;
-  direction?: "up" | "down";
-  label: string;
-  icon: "up" | "down" | "cover" | "delete";
-  confirmText?: string;
-  variant?: "ghost" | "outline";
-}) {
-  const router = useRouter();
-  const [state, formAction] = useActionState(action, ADMIN_FORM_IDLE);
-
-  useEffect(() => {
-    if (state.status === "success") {
-      router.refresh();
-    }
-  }, [state, router]);
-
-  return (
-    <form
-      action={formAction}
-      onSubmit={(event) => {
-        if (confirmText && !window.confirm(confirmText)) {
-          event.preventDefault();
-        }
-      }}
-    >
-      <input type="hidden" name="id" value={listingId} />
-      <input type="hidden" name="imageId" value={imageId} />
-      {direction ? (
-        <input type="hidden" name="direction" value={direction} />
-      ) : null}
-      <SubmitButton
-        variant={variant}
-        size="icon-sm"
-        aria-label={label}
-        title={label}
-      >
-        {icon === "up" ? (
-          <ArrowUpIcon aria-hidden="true" />
-        ) : icon === "down" ? (
-          <ArrowDownIcon aria-hidden="true" />
-        ) : icon === "cover" ? (
-          <StarIcon aria-hidden="true" />
-        ) : (
-          <Trash2Icon aria-hidden="true" />
-        )}
-      </SubmitButton>
-    </form>
-  );
+interface EditorImage extends AdminImage {
+  deleted: boolean;
 }
 
 function jobStatusLabel(job: AdminMediaJob, t: AdminMessages): string {
@@ -114,42 +43,156 @@ function jobStatusLabel(job: AdminMediaJob, t: AdminMessages): string {
   }
 }
 
+/**
+ * Photo editor for the one-Save listing form.
+ *
+ * Cover choice, order, alt text and deletions are local state until the page's
+ * Save action submits the hidden `images` payload. Uploaded files are processed
+ * immediately into the private/public storage, but their rows stay `pending`
+ * and are invisible publicly until Save commits them.
+ */
 export function PhotoManager({
+  mode,
   listingId,
+  unitId = null,
   images: initialImages,
   jobs,
   t,
   uploadEnabled,
 }: {
+  mode: "create" | "edit";
   listingId: string;
-  images: PhotoManagerImage[];
+  /** Set to manage one unit's photos instead of the listing's own gallery. */
+  unitId?: string | null;
+  images: AdminImage[];
   jobs: AdminMediaJob[];
   t: AdminMessages;
   uploadEnabled: boolean;
 }) {
-  const router = useRouter();
-  const [images, setImages] = useState(initialImages);
-  const [state, formAction] = useActionState(
-    saveImageAltsAction,
-    ADMIN_FORM_IDLE,
+  const [images, setImages] = useState<EditorImage[]>(() =>
+    initialImages.map((image) => ({ ...image, deleted: false })),
   );
-  const [uploading, setUploading] = useState(false);
+  const [uploading, setUploading] = useState<boolean>(false);
   const [uploadMessage, setUploadMessage] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [failedJobId, setFailedJobId] = useState<string | null>(null);
+  const [draggedId, setDraggedId] = useState<string | null>(null);
+  const [dragOverId, setDragOverId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploads = usePhotoUploads();
+  const visible = images.filter((image) => !image.deleted);
 
-  useEffect(() => {
-    if (state.status === "success") {
-      router.refresh();
+  function updateImage(id: string, patch: Partial<EditorImage>) {
+    setImages((current) =>
+      current.map((image) =>
+        image.id === id ? { ...image, ...patch } : image,
+      ),
+    );
+  }
+
+  function makeCover(id: string) {
+    uploads?.markDirty();
+    setImages((current) =>
+      current.map((image) => ({
+        ...image,
+        isCover: image.id === id,
+      })),
+    );
+  }
+
+  function move(id: string, direction: -1 | 1) {
+    uploads?.markDirty();
+    setImages((current) => {
+      const active = current.filter((image) => !image.deleted);
+      const index = active.findIndex((image) => image.id === id);
+      const target = index + direction;
+
+      if (index < 0 || target < 0 || target >= active.length) {
+        return current;
+      }
+
+      const nextActive = [...active];
+      const [item] = nextActive.splice(index, 1);
+
+      if (!item) {
+        return current;
+      }
+
+      nextActive.splice(target, 0, item);
+
+      return [...nextActive, ...current.filter((image) => image.deleted)];
+    });
+  }
+
+  function reorder(dragged: string, target: string) {
+    if (dragged === target) {
+      return;
     }
-  }, [state, router]);
 
-  const alts = images.map(({ id, altVi, altEn }) => ({ id, altVi, altEn }));
+    uploads?.markDirty();
+    setImages((current) => {
+      const active = current.filter((image) => !image.deleted);
+      const from = active.findIndex((image) => image.id === dragged);
+      const to = active.findIndex((image) => image.id === target);
+
+      if (from < 0 || to < 0) {
+        return current;
+      }
+
+      const nextActive = [...active];
+      const [item] = nextActive.splice(from, 1);
+
+      if (!item) {
+        return current;
+      }
+
+      nextActive.splice(to, 0, item);
+
+      return [...nextActive, ...current.filter((image) => image.deleted)];
+    });
+  }
+
+  function reorderWithKeyboard(event: KeyboardEvent<HTMLElement>, id: string) {
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      move(id, -1);
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      move(id, 1);
+    }
+  }
+
+  function remove(id: string) {
+    if (!window.confirm(t.photos.deleteConfirm)) {
+      return;
+    }
+
+    uploads?.markDirty();
+    setImages((current) =>
+      current.map((image) =>
+        image.id === id ? { ...image, deleted: true, isCover: false } : image,
+      ),
+    );
+
+    // Keep a valid cover among the remaining photos.
+    setImages((current) => {
+      const active = current.filter((image) => !image.deleted);
+
+      if (active.length === 0 || active.some((image) => image.isCover)) {
+        return current;
+      }
+
+      return current.map((image) => ({
+        ...image,
+        isCover: image.id === active[0]?.id,
+      }));
+    });
+  }
 
   async function upload(file: File) {
     setUploadError(null);
     setFailedJobId(null);
+    setUploadMessage(null);
 
     if (!ALLOWED_TYPES.includes(file.type)) {
       setUploadError(t.photos.mimeRejected);
@@ -164,9 +207,10 @@ export function PhotoManager({
     }
 
     setUploading(true);
+    uploads?.begin();
 
     try {
-      const request = await requestUploadAction(listingId, file.type);
+      const request = await requestUploadAction(listingId, file.type, unitId);
 
       if (!request.ok) {
         setUploadError(request.message);
@@ -183,7 +227,6 @@ export function PhotoManager({
       if (!put.ok) {
         setUploadError(t.photos.jobFailed);
         setFailedJobId(request.jobId);
-        router.refresh();
 
         return;
       }
@@ -197,17 +240,29 @@ export function PhotoManager({
       if (!processed.ok) {
         setUploadError(t.photos.jobFailed);
         setFailedJobId(request.jobId);
-        router.refresh();
 
         return;
       }
 
+      const result = (await processed.json()) as {
+        status: string;
+        image?: PhotoManagerImage;
+      };
+
+      if (result.image) {
+        uploads?.markDirty();
+        setImages((current) => [
+          ...current,
+          { ...result.image!, deleted: false },
+        ]);
+      }
+
       setUploadMessage(t.photos.jobReady);
-      router.refresh();
     } catch {
       setUploadError(t.photos.jobFailed);
     } finally {
       setUploading(false);
+      uploads?.end();
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -217,6 +272,7 @@ export function PhotoManager({
 
   async function retry(jobId: string) {
     setUploading(true);
+    uploads?.begin();
     setUploadError(null);
 
     try {
@@ -232,29 +288,72 @@ export function PhotoManager({
         return;
       }
 
+      const result = (await processed.json()) as {
+        status: string;
+        image?: PhotoManagerImage;
+      };
+
+      if (result.image) {
+        uploads?.markDirty();
+        setImages((current) => [
+          ...current,
+          { ...result.image!, deleted: false },
+        ]);
+      }
+
       setFailedJobId(null);
       setUploadMessage(t.photos.jobReady);
-      router.refresh();
     } catch {
       setUploadError(t.photos.jobFailed);
     } finally {
       setUploading(false);
+      uploads?.end();
     }
   }
 
+  const imagePayload = images.map((image) => ({
+    id: image.id,
+    altVi: image.altVi,
+    altEn: image.altEn,
+    isCover: image.isCover,
+    deleted: image.deleted,
+  }));
+  const isUnit = Boolean(unitId);
+  const payload = isUnit ? { unitId, images: imagePayload } : imagePayload;
+  const sectionId = isUnit ? `unit-photos-${unitId}` : "photos";
+  const headingId = `${sectionId}-heading`;
+
+  const canUpload = Boolean(listingId) && uploadEnabled;
+  // Photos need a saved listing id, so creation shows a callout that saves the
+  // draft and lands on this same section instead of an inert empty manager.
+  const isCreateStep = mode === "create" && !listingId;
+
   return (
-    <section className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
+    <section
+      id={sectionId}
+      aria-labelledby={headingId}
+      className="scroll-mt-6 rounded-xl border border-border bg-card p-4 shadow-card sm:p-6"
+    >
+      <input
+        type="hidden"
+        name={isUnit ? "unitImages" : "images"}
+        value={JSON.stringify(payload)}
+      />
+
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="font-display text-lg font-semibold text-ink">
-            {t.photos.title}
+          <h2
+            id={headingId}
+            className="font-display text-lg font-semibold text-ink"
+          >
+            {isUnit ? t.units.photos : t.photos.title}
           </h2>
           <p className="mt-1 max-w-2xl text-xs text-muted-foreground">
-            {t.photos.description}
+            {isUnit ? t.units.photosDescription : t.photos.description}
           </p>
         </div>
 
-        {uploadEnabled ? (
+        {canUpload ? (
           <label
             className={cn(
               buttonVariants({ variant: "outline", size: "sm" }),
@@ -282,9 +381,18 @@ export function PhotoManager({
         ) : null}
       </div>
 
-      <p className="mt-1 text-xs text-muted-foreground">
-        {uploadEnabled ? t.photos.uploadHint : t.photos.uploadUnavailable}
-      </p>
+      {isCreateStep ? null : (
+        <>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {uploadEnabled ? t.photos.uploadHint : t.photos.uploadUnavailable}
+          </p>
+          {visible.length > 1 ? (
+            <p className="mt-1 text-xs text-muted-foreground">
+              {t.photos.reorderHint}
+            </p>
+          ) : null}
+        </>
+      )}
 
       {uploadError ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -349,136 +457,157 @@ export function PhotoManager({
         </div>
       ) : null}
 
-      {images.length === 0 ? (
+      {isCreateStep ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-dashed border-border px-3 py-4">
+          <p className="text-sm text-muted-foreground">
+            {uploadEnabled ? t.photos.addAfterSave : t.photos.uploadUnavailable}
+          </p>
+          {uploadEnabled ? (
+            <SubmitButton
+              name="intent"
+              value="draft-photos"
+              size="sm"
+              pendingLabel={t.editor.savingChanges}
+            >
+              {t.editor.saveAndAddPhotos}
+            </SubmitButton>
+          ) : null}
+        </div>
+      ) : visible.length === 0 ? (
         <p className="mt-4 rounded-md border border-dashed border-border px-3 py-4 text-sm text-muted-foreground">
           {t.photos.empty}
         </p>
       ) : (
-        <form action={formAction} className="mt-4 space-y-3">
-          <input type="hidden" name="id" value={listingId} />
-          <input type="hidden" name="images" value={JSON.stringify(alts)} />
+        <ul className="mt-4 space-y-3">
+          {visible.map((image) => (
+            <li
+              key={image.id}
+              className={cn(
+                "grid gap-3 rounded-lg border border-border p-3 transition-colors sm:grid-cols-[6rem_minmax(0,1fr)]",
+                draggedId === image.id && "opacity-50",
+                dragOverId === image.id &&
+                  draggedId !== image.id &&
+                  "border-ring bg-muted/40",
+              )}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setDragOverId((current) =>
+                  current === image.id ? current : image.id,
+                );
+              }}
+              onDragLeave={() =>
+                setDragOverId((current) =>
+                  current === image.id ? null : current,
+                )
+              }
+              onDrop={(event) => {
+                event.preventDefault();
 
-          <ul className="space-y-3">
-            {images.map((image) => (
-              <li
-                key={image.id}
-                className="grid gap-3 rounded-lg border border-border p-3 sm:grid-cols-[6rem_minmax(0,1fr)]"
-              >
-                <div className="relative h-18 w-24 overflow-hidden rounded-md bg-muted">
-                  {image.url ? (
-                    <RemoteImage
-                      src={image.url}
-                      alt={image.altEn || image.altVi}
-                      width={image.width || 1200}
-                      height={image.height || 800}
-                      sizes="96px"
-                      className="size-full"
+                if (draggedId) {
+                  reorder(draggedId, image.id);
+                }
+
+                setDraggedId(null);
+                setDragOverId(null);
+              }}
+            >
+              <div className="relative h-18 w-24 overflow-hidden rounded-md bg-muted">
+                {image.url ? (
+                  <RemoteImage
+                    src={image.url}
+                    alt={image.altEn || image.altVi}
+                    width={image.width || 1200}
+                    height={image.height || 800}
+                    sizes="96px"
+                    className="size-full"
+                  />
+                ) : null}
+                {image.isCover ? (
+                  <span className="absolute top-1 left-1 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-brand-foreground">
+                    {t.photos.cover}
+                  </span>
+                ) : null}
+                {image.pending ? (
+                  <span className="absolute right-1 bottom-1 rounded-full bg-highlight px-1.5 py-0.5 text-[10px] font-semibold text-highlight-foreground">
+                    {t.photos.pending}
+                  </span>
+                ) : null}
+              </div>
+
+              <div className="min-w-0 space-y-2">
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <Label htmlFor={`alt-vi-${image.id}`}>
+                      {t.photos.altVi}
+                    </Label>
+                    <Input
+                      id={`alt-vi-${image.id}`}
+                      value={image.altVi}
+                      onChange={(event) =>
+                        updateImage(image.id, { altVi: event.target.value })
+                      }
                     />
-                  ) : null}
-                  {image.isCover ? (
-                    <span className="absolute top-1 left-1 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-brand-foreground">
-                      {t.photos.cover}
-                    </span>
-                  ) : null}
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor={`alt-en-${image.id}`}>
+                      {t.photos.altEn}
+                    </Label>
+                    <Input
+                      id={`alt-en-${image.id}`}
+                      value={image.altEn}
+                      onChange={(event) =>
+                        updateImage(image.id, { altEn: event.target.value })
+                      }
+                    />
+                  </div>
                 </div>
 
-                <div className="min-w-0 space-y-2">
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <div className="space-y-1">
-                      <Label htmlFor={`alt-vi-${image.id}`}>
-                        {t.photos.altVi}
-                      </Label>
-                      <Input
-                        id={`alt-vi-${image.id}`}
-                        value={image.altVi}
-                        onChange={(event) =>
-                          setImages((current) =>
-                            current.map((candidate) =>
-                              candidate.id === image.id
-                                ? { ...candidate, altVi: event.target.value }
-                                : candidate,
-                            ),
-                          )
-                        }
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <Label htmlFor={`alt-en-${image.id}`}>
-                        {t.photos.altEn}
-                      </Label>
-                      <Input
-                        id={`alt-en-${image.id}`}
-                        value={image.altEn}
-                        onChange={(event) =>
-                          setImages((current) =>
-                            current.map((candidate) =>
-                              candidate.id === image.id
-                                ? { ...candidate, altEn: event.target.value }
-                                : candidate,
-                            ),
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1">
-                    {!image.isCover ? (
-                      <ImageActionForm
-                        action={setCoverImageAction}
-                        listingId={listingId}
-                        imageId={image.id}
-                        label={t.photos.makeCover}
-                        icon="cover"
-                      />
-                    ) : null}
-                    <ImageActionForm
-                      action={moveImageAction}
-                      listingId={listingId}
-                      imageId={image.id}
-                      direction="up"
-                      label={t.photos.moveUp}
-                      icon="up"
-                    />
-                    <ImageActionForm
-                      action={moveImageAction}
-                      listingId={listingId}
-                      imageId={image.id}
-                      direction="down"
-                      label={t.photos.moveDown}
-                      icon="down"
-                    />
-                    <ImageActionForm
-                      action={deleteImageAction}
-                      listingId={listingId}
-                      imageId={image.id}
-                      label={t.photos.delete}
-                      icon="delete"
-                      confirmText={t.photos.deleteConfirm}
+                <div className="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    draggable
+                    aria-label={t.photos.reorder}
+                    title={t.photos.reorder}
+                    onDragStart={(event) => {
+                      setDraggedId(image.id);
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", image.id);
+                    }}
+                    onDragEnd={() => {
+                      setDraggedId(null);
+                      setDragOverId(null);
+                    }}
+                    onKeyDown={(event) => reorderWithKeyboard(event, image.id)}
+                    className="inline-flex size-8 cursor-grab items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none active:cursor-grabbing"
+                  >
+                    <GripVerticalIcon aria-hidden="true" className="size-4" />
+                  </button>
+                  {!image.isCover ? (
+                    <Button
+                      type="button"
                       variant="outline"
-                    />
-                  </div>
+                      size="sm"
+                      onClick={() => makeCover(image.id)}
+                    >
+                      <StarIcon aria-hidden="true" />
+                      {t.photos.makeCover}
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label={t.photos.delete}
+                    title={t.photos.delete}
+                    onClick={() => remove(image.id)}
+                  >
+                    <Trash2Icon aria-hidden="true" />
+                  </Button>
                 </div>
-              </li>
-            ))}
-          </ul>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <SubmitButton pendingLabel={t.photos.saving}>
-              {t.photos.save}
-            </SubmitButton>
-            {state.status === "success" && state.message ? (
-              <p role="status" className="text-sm font-medium text-success">
-                {state.message}
-              </p>
-            ) : null}
-            {state.status === "error" && state.message ? (
-              <p role="alert" className="text-sm font-medium text-destructive">
-                {state.message}
-              </p>
-            ) : null}
-          </div>
-        </form>
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

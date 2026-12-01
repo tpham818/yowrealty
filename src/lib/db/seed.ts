@@ -20,7 +20,7 @@ export { refreshListingSummary };
  * stay in code (they are UI vocabulary), so only their codes are stored.
  */
 
-const { districts, listings, floorPlans, listingImages } = schema;
+const { districts, listings, units, listingImages } = schema;
 
 export interface SeedOptions {
   /** Delete listings and districts before inserting. Local development only. */
@@ -59,10 +59,8 @@ function listingRow(listing: Listing) {
     titleEn: listing.title.en,
     descriptionVi: listing.description.vi,
     descriptionEn: listing.description.en,
-    streetVi: listing.address.street.vi,
-    streetEn: listing.address.street.en,
-    wardVi: listing.address.ward.vi,
-    wardEn: listing.address.ward.en,
+    street: listing.address.street,
+    ward: listing.address.ward,
     lat: listing.coords.lat,
     lng: listing.coords.lng,
     listedAt: listedAt(listing),
@@ -75,7 +73,6 @@ function listingRow(listing: Listing) {
     areaM2: isBuilding ? null : listing.areaM2,
     beds: isBuilding ? null : listing.beds,
     baths: isBuilding ? null : listing.baths,
-    unitsAvailable: isBuilding ? listing.unitsAvailable : null,
     websiteUrl: isBuilding ? (listing.websiteUrl ?? null) : null,
     amenities: listing.amenities,
     views: listing.views,
@@ -100,8 +97,7 @@ export async function seedDatabase(
     .values(
       DISTRICTS.map((district, index) => ({
         id: district.id,
-        nameVi: district.name.vi,
-        nameEn: district.name.en,
+        name: district.name,
         lat: district.coords.lat,
         lng: district.coords.lng,
         sortOrder: index,
@@ -110,8 +106,7 @@ export async function seedDatabase(
     .onConflictDoUpdate({
       target: districts.id,
       set: {
-        nameVi: sql`excluded.name_vi`,
-        nameEn: sql`excluded.name_en`,
+        name: sql`excluded.name`,
         lat: sql`excluded.lat`,
         lng: sql`excluded.lng`,
         sortOrder: sql`excluded.sort_order`,
@@ -133,23 +128,57 @@ export async function seedDatabase(
       throw new Error(`Seeding listing "${listing.slug}" returned no id.`);
     }
 
-    await db.delete(floorPlans).where(eq(floorPlans.listingId, saved.id));
+    await db.delete(units).where(eq(units.listingId, saved.id));
     await db.delete(listingImages).where(eq(listingImages.listingId, saved.id));
 
     if (listing.listingType === "building") {
-      await db.insert(floorPlans).values(
-        listing.floorPlans.map((plan, index) => ({
+      const insertedUnits = await db
+        .insert(units)
+        .values(
+          listing.units.map((unit, index) => ({
+            listingId: saved.id,
+            name: unit.name,
+            floor: unit.floor,
+            descriptionVi: unit.description?.vi ?? null,
+            descriptionEn: unit.description?.en ?? null,
+            beds: unit.beds,
+            baths: unit.baths,
+            areaM2: unit.areaM2,
+            priceVnd: unit.priceVnd,
+            status: unit.status,
+            ownerType: unit.ownerType,
+            views: unit.views,
+            features: unit.features,
+            sortOrder: index,
+          })),
+        )
+        .returning({ id: units.id, sortOrder: units.sortOrder });
+      const unitIdByOrder = new Map(
+        insertedUnits.map((unit) => [unit.sortOrder, unit.id]),
+      );
+
+      // Unit photos are stored in the shared image table, scoped by unitId.
+      const unitImages = listing.units.flatMap((unit, index) =>
+        unit.images.map((image, imageIndex) => ({
           listingId: saved.id,
-          nameVi: plan.name.vi,
-          nameEn: plan.name.en,
-          beds: plan.beds,
-          baths: plan.baths,
-          areaM2: plan.areaM2,
-          priceVnd: plan.priceVnd,
-          available: plan.available,
-          sortOrder: index,
+          unitId: unitIdByOrder.get(index) ?? null,
+          storageKey: null,
+          originalKey: null,
+          externalUrl: image.url,
+          width: image.width ?? IMAGE_MEDIA.width,
+          height: image.height ?? IMAGE_MEDIA.height,
+          blurDataUrl: image.blurDataUrl ?? IMAGE_MEDIA.blurDataUrl,
+          pending: false,
+          altVi: image.alt.vi,
+          altEn: image.alt.en,
+          sortOrder: imageIndex,
+          isCover: imageIndex === 0,
         })),
       );
+
+      if (unitImages.length > 0) {
+        await db.insert(listingImages).values(unitImages);
+      }
     }
 
     await db.insert(listingImages).values(
@@ -161,6 +190,7 @@ export async function seedDatabase(
         width: image.width ?? IMAGE_MEDIA.width,
         height: image.height ?? IMAGE_MEDIA.height,
         blurDataUrl: image.blurDataUrl ?? IMAGE_MEDIA.blurDataUrl,
+        pending: false,
         altVi: image.alt.vi,
         altEn: image.alt.en,
         sortOrder: index,

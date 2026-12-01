@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { LocaleToggle } from "@/components/admin/locale-toggle";
 import { LoginForm } from "@/components/admin/login-form";
@@ -20,6 +21,10 @@ export default async function AdminLoginPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  // The page reads the session cookie and the current time, so it must render
+  // per request instead of being prerendered.
+  await connection();
+
   if (await isAdminSessionValid()) {
     redirect("/admin");
   }

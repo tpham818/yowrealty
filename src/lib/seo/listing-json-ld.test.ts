@@ -38,7 +38,7 @@ describe("buildListingStructuredData", () => {
     expect(listingLd?.offers).toMatchObject({
       "@type": "AggregateOffer",
       priceCurrency: "VND",
-      lowPrice: 2_100_000_000,
+      lowPrice: 2_050_000_000,
       highPrice: 4_600_000_000,
       offerCount: 12,
     });

@@ -9,7 +9,7 @@ import {
 } from "@/components/listings/listing-contact-cta";
 import { ListingDetailHeader } from "@/components/listings/listing-detail-header";
 import { ListingFeatures } from "@/components/listings/listing-features";
-import { ListingFloorPlans } from "@/components/listings/listing-floor-plans";
+import { ListingUnits } from "@/components/listings/listing-units";
 import { ListingGallery } from "@/components/listings/listing-gallery";
 import { ListingSimilarHomes } from "@/components/listings/listing-similar-homes";
 import { ListingMapLoader } from "@/components/map/listing-map-loader";
@@ -70,7 +70,23 @@ export default async function ListingDetailPage({
     breadcrumbs,
     cityLabel: t("city"),
   });
-  const isBuilding = listing.listingType === "building";
+  const unitTableListing =
+    listing.listingType === "building"
+      ? {
+          slug: listing.slug,
+          kind: listing.kind,
+          units: listing.units.map((unit) => ({
+            id: unit.id,
+            name: unit.name,
+            floor: unit.floor,
+            beds: unit.beds,
+            baths: unit.baths,
+            areaM2: unit.areaM2,
+            priceVnd: unit.priceVnd,
+            status: unit.status,
+          })),
+        }
+      : null;
 
   return (
     <>
@@ -113,8 +129,8 @@ export default async function ListingDetailPage({
 
             <ListingFeatures listing={listing} locale={locale} />
 
-            {isBuilding ? (
-              <ListingFloorPlans listing={listing} locale={locale} />
+            {unitTableListing ? (
+              <ListingUnits listing={unitTableListing} locale={locale} />
             ) : null}
 
             <section

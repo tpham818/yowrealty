@@ -1,0 +1,87 @@
+# Local development stack (YOW-0013/YOW-0015).
+#
+# The app talks to Neon over HTTP, which Postgres does not speak natively.
+# `neon-proxy` translates the Neon serverless driver's HTTP traffic into a normal
+# Postgres connection, so local development keeps the same client as production.
+#
+# Usage:
+#   docker compose up -d --build
+#   docker compose exec app npm run db:seed   # once, or whenever fixtures change
+#
+# Postgres is exposed on 5433 because 5432 is commonly already in use. The
+# credentials below are local-only and intentionally simple. GUI tools should
+# connect to 127.0.0.1:5433 with user/password/database `yow`/`yow`/`yowrealty`.
+services:
+  postgres:
+    image: postgres:17
+    container_name: yow-postgres
+    environment:
+      POSTGRES_USER: yow
+      POSTGRES_PASSWORD: yow
+      POSTGRES_DB: yowrealty
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - yow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yow -d yowrealty"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  neon-proxy:
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+    container_name: yow-neon-proxy
+    environment:
+      PG_CONNECTION_STRING: postgres://yow:yow@postgres:5432/yowrealty
+    ports:
+      - "127.0.0.1:4444:4444"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # One-shot migration runner. Compose waits for it before starting the app, so
+  # the schema is ready on the first request.
+  migrate:
+    build:
+      context: .
+      target: dev
+    container_name: yow-migrate
+    environment:
+      DIRECT_URL: postgres://yow:yow@postgres:5432/yowrealty
+    command: ["npm", "run", "db:migrate"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: dev
+    container_name: yow-app
+    # Do not add `env_file: .env.local` here. Compose interpolates `$` in env
+    # file values, which corrupts the bcrypt `ADMIN_PASSWORD_HASH`. Next reads
+    # the bind-mounted `.env.local` itself, so a restart picks up edits without
+    # corrupting the hash.
+    environment:
+      # Inside Compose, use service names rather than host ports. These override
+      # the host-oriented values in .env.local.
+      DATABASE_URL: postgres://yow:yow@neon-proxy:5432/yowrealty
+      DIRECT_URL: postgres://yow:yow@postgres:5432/yowrealty
+      NEON_LOCAL_PROXY_URL: http://neon-proxy:4444/sql
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - .:/app
+      - yow_node_modules:/app/node_modules
+      - yow_next_cache:/app/.next
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      neon-proxy:
+        condition: service_started
+
+volumes:
+  yow_pgdata:
+  yow_node_modules:
+  yow_next_cache:

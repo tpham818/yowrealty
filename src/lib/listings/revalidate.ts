@@ -97,5 +97,11 @@ export async function revalidateListings(
     revalidatePath(path);
   }
 
+  // Unit pages live under the building, so a building write can change any of
+  // them (price, status, photos). Invalidate the whole nested route pattern.
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}/homes/[slug]/units/[unitId]`, "page");
+  }
+
   await purgeCloudflare(paths);
 }

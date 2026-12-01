@@ -1,3 +1,5 @@
+import { connection } from "next/server";
+
 import { AdminShell } from "@/components/admin/shell";
 import { requireAdmin } from "@/lib/admin/auth";
 import { getAdminDictionary } from "@/lib/admin/locale";
@@ -13,6 +15,9 @@ export default async function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Auth reads the clock (session expiry), so this segment must render at
+  // request time rather than being prerendered into the static shell.
+  await connection();
   await requireAdmin();
 
   const { locale, t } = await getAdminDictionary();
