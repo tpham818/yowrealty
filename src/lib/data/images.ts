@@ -4,8 +4,8 @@ import type { ListingImage } from "@/types/listing";
  * Single source of listing photos. Every URL is an HTTPS Unsplash image at
  * 1200px wide; the card/detail components handle the 4:3 or 16:9 crop.
  *
- * Listings reference pool entries through `listingImages(...)`, so swapping
- * the media pool for a CDN (YOW-0014) is a one-file change.
+ * Listings reference pool entries through `listingImages(...)`, so the pool is
+ * a single place to swap in real R2 media when the upload job lands (YOW-0015).
  */
 
 function unsplash(id: string): string {

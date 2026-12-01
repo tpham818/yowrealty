@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * Best-effort in-memory contact rate limit.
  *

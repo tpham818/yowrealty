@@ -1,6 +1,6 @@
 # YOW-0014 — Security, caching & media CDN
 
-**Status:** Todo — part of launch (after YOW-0013 database).
+**Status:** Done — 2026-12-01 (repo implementation; Cloudflare/R2 dashboard rules and production verification are applied in YOW-0017)
 **Depends on:** YOW-0013 (Postgres, server-side search)
 **Blocks:** YOW-0015 (staff dashboard)
 **Size:** L
@@ -242,3 +242,15 @@ npx lighthouse https://<domain>/buy --preset=desktop
 - R2 requires a payment method to enable, even on the free allowance. Budget alerts are not a hard cap; the cache rules are.
 - Do not proxy API/Server Action POSTs through a cached path; the cache rules must exclude non-GET methods.
 - If Cloudflare's free rate-limiting limits change, fall back to a small Worker or Vercel Firewall and document it.
+
+## Implementation notes (2026-12-01)
+
+- **Headers/CSP:** `src/lib/security/headers.ts` builds the static policy consumed by `next.config.ts`. The policy stays nonce-free so HTML remains edge-cacheable; `script-src 'unsafe-inline'` is required for Next's bootstrap and JSON-LD. HSTS is production-only, previews get `X-Robots-Tag: noindex`, and `/admin/*` is `no-store` + `noindex` before YOW-0015 creates those routes. `poweredByHeader: false`.
+- **Images:** a custom loader (`src/lib/media/image-loader.ts`) replaces `images.unoptimized`. R2 derivative URLs follow `<base>-<width>.{avif,webp}` and are rewritten to the configured 400/800/1200/1600 widths; Unsplash fixture URLs get a responsive `w` parameter. Production therefore makes no `/_next/image` requests. `remotePatterns` is restricted to `NEXT_PUBLIC_MEDIA_BASE_URL` (Unsplash only when no CDN is configured).
+- **Media pipeline:** `scripts/build-media.ts` generates content-hashed AVIF/WebP derivatives (400/800/1200/1600), strips EXIF/GPS, normalizes orientation, produces 24px LQIPs, and rewrites `src/lib/media/manifest.json`. Listing reads still take width/height/blur from Postgres; the manifest is for the upload job and non-database media. Upload remains a `wrangler r2 object put` step with immutable `Cache-Control`, documented in `docs/CLOUDFLARE.md`.
+- **Edge cache:** `src/lib/cache/edge.ts` and `proxy.ts` emit `Cloudflare-CDN-Cache-Control`. Normalized `/buy`/`/rent` filter tuples get `s-maxage=60, stale-while-revalidate=30`; free-text searches and opaque cursors are `no-store`. The proxy 308-redirects non-canonical results URLs (unknown/invalid/unsorted parameters) to a no-store URL, so arbitrary query strings cannot create cache entries even if the dashboard rule is misconfigured. Cloudflare cache-key allow-listing is in `docs/CLOUDFLARE.md`.
+- **Rate limits:** the authoritative contact/admin/results rules are Cloudflare rate-limiting rules; the app-level limiter stays as defense in depth. `docs/CLOUDFLARE.md` includes the expressions and a Worker fallback note for plans without native rules.
+- **Operations:** `docs/CLOUDFLARE.md` covers DNS/TLS, cache rules, R2 buckets/CORS, preview protection and verification; `docs/RUNBOOK.md` covers incident response, cost alerts, media/tile refresh and rollback.
+- **Supply chain:** `scripts/check-secrets.mjs` scans `.next/static` and `.next/server` for server-only env values and `r2.dev` URLs. `scripts/verify-production.sh` checks headers, cache status, `/admin`, CDN immutability and tile range/CORS after deploy.
+
+**Deviation from the ticket:** the `imageId → srcset/LQIP` manifest is generated for the upload tooling, but public rows continue to store width/height/blur per image in `listing_images` (YOW-0013) and derive srcsets by naming convention in the loader. This avoids a second lookup and keeps the database as the single source of truth for listing photos. Cloudflare/R2 account configuration is documented rather than applied by the app; YOW-0017 performs it and closes the production acceptance boxes below.

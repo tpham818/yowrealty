@@ -2,6 +2,10 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { routing } from "./i18n/routing";
+import {
+  canonicalResultsPath,
+  resultsEdgeCacheControl,
+} from "./lib/cache/edge";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -18,17 +22,65 @@ function isUnsupportedLocale(segment: string): boolean {
   );
 }
 
+/**
+ * Attach Cloudflare-specific cache directives to the final response.
+ *
+ * Cloudflare reads `Cloudflare-CDN-Cache-Control` in preference to
+ * `Cache-Control`, so this lets Next keep its dynamic response headers while
+ * still allowing a 60-second edge cache for the normalized filter tuple.
+ * Searches and paginated cursors bypass the cache entirely.
+ */
+function applyEdgeCacheHeaders(response: NextResponse, request: NextRequest) {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return response;
+  }
+
+  const cacheControl = resultsEdgeCacheControl(request.nextUrl);
+
+  if (!cacheControl) {
+    return response;
+  }
+
+  response.headers.set("Cloudflare-CDN-Cache-Control", cacheControl);
+  response.headers.set("CDN-Cache-Control", cacheControl);
+
+  return response;
+}
+
 export default function proxy(request: NextRequest) {
+  if (request.method === "GET" || request.method === "HEAD") {
+    const canonical = canonicalResultsPath(request.nextUrl);
+
+    if (
+      canonical &&
+      canonical !== `${request.nextUrl.pathname}${request.nextUrl.search}`
+    ) {
+      const redirect = NextResponse.redirect(
+        new URL(canonical, request.nextUrl.origin),
+        308,
+      );
+
+      // An arbitrary query string must not create a cache entry, even for the
+      // redirect that normalizes it.
+      redirect.headers.set("Cache-Control", "no-store");
+      redirect.headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+
+      return redirect;
+    }
+  }
+
   const firstSegment = request.nextUrl.pathname.split("/")[1] ?? "";
 
   if (isUnsupportedLocale(firstSegment)) {
     const url = request.nextUrl.clone();
     url.pathname = `/${routing.defaultLocale}${request.nextUrl.pathname}`;
 
-    return NextResponse.rewrite(url);
+    const response = NextResponse.rewrite(url);
+
+    return applyEdgeCacheHeaders(response, request);
   }
 
-  return handleI18nRouting(request);
+  return applyEdgeCacheHeaders(handleI18nRouting(request), request);
 }
 
 export const config = {

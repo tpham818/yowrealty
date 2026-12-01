@@ -35,21 +35,24 @@ per locale from canonical VND/m² values.
 
 ## Commands
 
-| Command                 | Purpose                           |
-| ----------------------- | --------------------------------- |
-| `npm run dev`           | Start the Turbopack dev server    |
-| `npm run build`         | Production build                  |
-| `npm start`             | Serve the production build        |
-| `npm run lint`          | ESLint (`eslint .`)               |
-| `npm run typecheck`     | TypeScript, no emit               |
-| `npm test`              | Vitest, single run                |
-| `npm run test:watch`    | Vitest, watch mode                |
-| `npm run format`        | Prettier + Tailwind class sorting |
-| `npm run db:generate`   | Generate a Drizzle migration      |
-| `npm run db:migrate`    | Apply migrations (`DIRECT_URL`)   |
-| `npm run db:seed`       | Upsert fixture data (idempotent)  |
-| `npm run db:seed:reset` | Delete + reseed (local only)      |
-| `npm run db:studio`     | Open Drizzle Studio               |
+| Command                     | Purpose                              |
+| --------------------------- | ------------------------------------ |
+| `npm run dev`               | Start the Turbopack dev server       |
+| `npm run build`             | Production build                     |
+| `npm start`                 | Serve the production build           |
+| `npm run lint`              | ESLint (`eslint .`)                  |
+| `npm run typecheck`         | TypeScript, no emit                  |
+| `npm test`                  | Vitest, single run                   |
+| `npm run test:watch`        | Vitest, watch mode                   |
+| `npm run format`            | Prettier + Tailwind class sorting    |
+| `npm run db:generate`       | Generate a Drizzle migration         |
+| `npm run db:migrate`        | Apply migrations (`DIRECT_URL`)      |
+| `npm run db:seed`           | Upsert fixture data (idempotent)     |
+| `npm run db:seed:reset`     | Delete + reseed (local only)         |
+| `npm run db:studio`         | Open Drizzle Studio                  |
+| `npm run media:build`       | Generate R2 derivatives + manifest   |
+| `npm run secrets:check`     | Scan build output for secret values  |
+| `npm run verify:production` | Post-deploy cache/header/tile checks |
 
 ## Environment
 
@@ -94,9 +97,10 @@ npm run db:seed:reset    # local development only
   `CLOUDFLARE_ZONE_ID`/`CLOUDFLARE_API_TOKEN` are set.
 - **Media:** rows store R2 object keys, never absolute CDN URLs. Public URLs are
   derived from `NEXT_PUBLIC_MEDIA_BASE_URL` at read time; only the temporary
-  Unsplash `external_url` used by mock data is absolute. `RemoteImage` currently
-  renders pre-sized remote URLs (`unoptimized`) so no `/_next/image` request is
-  made; YOW-0014 switches the loader to R2 derivatives.
+  Unsplash `external_url` used by mock data is absolute. `RemoteImage` uses the
+  custom loader in `src/lib/media/image-loader.ts`, so it requests
+  pre-generated R2 derivatives and **never** `/_next/image`; fixture Unsplash
+  URLs get their width rewritten without touching Vercel's optimizer.
 
 SQL integration tests run the real migrations and seed against in-process
 PGlite, so `npm test` needs no database server.
@@ -131,6 +135,42 @@ because Turbopack cannot resolve the package's built-in worker URL under
 `next dev`. Run `bash scripts/sync-maplibre-worker.sh` after upgrading
 `maplibre-gl`.
 
+## Security, caching & media CDN
+
+`next.config.ts` sends HSTS (production), CSP, `nosniff`, `Referrer-Policy`,
+`Permissions-Policy`, `X-Frame-Options` and `poweredByHeader: false`. Previews
+get `X-Robots-Tag: noindex`; `/admin/*` is always `no-store` and `noindex`.
+The CSP is source-restricted rather than nonce-based so HTML stays cacheable.
+`src/lib/cache/edge.ts` emits `Cloudflare-CDN-Cache-Control`: normalized
+`/buy` and `/rent` filter tuples are cacheable for 60s, while `q`, `keywords`,
+`cursor` and `trail` bypass the edge cache. The proxy also 308-redirects
+non-canonical results URLs (unknown parameters, invalid values, unstable order)
+to a no-store URL, so arbitrary query strings cannot become cache keys.
+
+Media derivatives are generated offline and served from R2:
+
+```bash
+MEDIA_ORIGINALS_DIR=media/originals npm run media:build
+```
+
+This writes content-hashed 400/800/1200/1600 px AVIF + WebP files under
+`media/derived/`, strips EXIF, normalizes orientation, and refreshes
+`src/lib/media/manifest.json` with srcsets and LQIPs. Upload each object with
+`Cache-Control: public, max-age=31536000, immutable`; see
+[`docs/CLOUDFLARE.md`](./docs/CLOUDFLARE.md) for the buckets, DNS, cache rules,
+rate limits, CORS and verification commands. Incident and cost procedures live
+in [`docs/RUNBOOK.md`](./docs/RUNBOOK.md).
+
+Before launch, run `npm run build`, `npm run secrets:check`, and the production
+verification script:
+
+```bash
+BASE_URL=https://<domain> \
+CDN_ASSET_URL=https://cdn.<domain>/listings/example-1600.avif \
+TILES_URL=https://tiles.<domain>/vietnam-YYYY-MM.pmtiles \
+npm run verify:production
+```
+
 ## Project layout
 
 ```
@@ -141,15 +181,18 @@ src/
     layout/ home/ listings/ filters/ map/ contact/
   i18n/           # routing, request config, navigation, locale guard
   lib/
+    cache/        # edge cache policy (Cloudflare headers)
     data/         # fixtures (test data + rollback), taxonomy, media pool
     db/           # Drizzle schema, Neon client, seed, maintenance
+    media/        # R2 derivative keys, loader, generated manifest
+    security/     # CSP + static security header rules
     filters/ format/ i18n/ listings/ seo/
   messages/       # vi.json, en.json
   types/
-  proxy.ts        # next-intl locale middleware
+  proxy.ts        # next-intl locale middleware + edge cache headers
 drizzle/          # committed SQL migrations + snapshots
-scripts/          # seed and asset helpers
-docs/tickets/     # implementation tickets
+scripts/          # seed, media build, secret scan, verification helpers
+docs/             # tickets, Cloudflare setup, runbook
 public/brand/
 ```
 

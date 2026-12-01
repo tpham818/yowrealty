@@ -3,7 +3,9 @@
  *
  * Postgres stores R2 object keys, never absolute CDN URLs, so a domain change
  * or preview/production split needs no data migration. Mock rows still carry a
- * temporary `external_url` while the R2 pipeline (YOW-0014/0015) is built.
+ * temporary `external_url` until real photography is uploaded (YOW-0015).
+ * The custom loader in `image-loader.ts` expands the returned 1200px key into
+ * the pre-generated responsive widths.
  */
 const MEDIA_BASE_URL = process.env.NEXT_PUBLIC_MEDIA_BASE_URL?.trim().replace(
   /\/+$/,

@@ -21,19 +21,18 @@ export interface RemoteImageProps extends Omit<
  * The single image wrapper for remote listing/media URLs.
  *
  * Cards and pages must render photos through this component, never
- * `next/image` directly. YOW-0014 replaces the loader here with R2
- * derivatives without touching call sites.
+ * `next/image` directly. The custom loader in `src/lib/media/image-loader.ts`
+ * points every request at a pre-generated R2 derivative, so production never
+ * hits `/_next/image` and Cloudflare can cache the bytes immutably.
  *
- * `unoptimized` defaults to true because the current Unsplash URLs already
- * request a 1200px derivative; routing them through `/_next/image` would add a
- * second optimizer hop. YOW-0014 can opt specific R2 keys back in.
+ * Fixture photos use Unsplash URLs; the loader keeps them responsive by
+ * rewriting the `w` query parameter rather than rounding through Vercel.
  */
 export function RemoteImage({
   src,
   alt,
   sizes,
   priority = false,
-  unoptimized = true,
   className,
   ...props
 }: RemoteImageProps) {
@@ -44,7 +43,6 @@ export function RemoteImage({
       alt={alt}
       sizes={sizes}
       preload={priority}
-      unoptimized={unoptimized}
       className={cn("object-cover", className)}
     />
   );

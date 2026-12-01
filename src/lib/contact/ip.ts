@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * Resolve the visitor IP used for contact rate limiting.
  *
