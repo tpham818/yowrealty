@@ -38,7 +38,7 @@ be cached; Cloudflare does not cache POST by default, but make it explicit.
 
 | Name              | Expression                                                                                                                                                                                                                                     | Action       |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Admin bypass      | `starts_with(http.request.uri.path, "/admin")`                                                                                                                                                                                                 | Bypass cache |
+| Admin bypass      | `starts_with(http.request.uri.path, "/admin") or starts_with(http.request.uri.path, "/api/admin")`                                                                                                                                              | Bypass cache |
 | Contact POST      | `http.request.method eq "POST" and http.request.uri.path matches "^/(vi\|en)/contact/?$"`                                                                                                                                                      | Bypass cache |
 | Unbounded results | `http.request.uri.path matches "^/(vi\|en)/(buy\|rent)/?$" and (http.request.uri.query contains "q=" or http.request.uri.query contains "keywords=" or http.request.uri.query contains "cursor=" or http.request.uri.query contains "trail=")` | Bypass cache |
 
@@ -113,6 +113,8 @@ burst.
 | Results per IP | `http.request.method eq "GET" and http.request.uri.path matches "^/(vi\|en)/(buy\|rent)/?$"` | IP              | 120 / 1 minute   |
 | Admin login    | `http.request.method eq "POST" and http.request.uri.path eq "/admin/login"`                  | IP              | 5 / 15 minutes   |
 | Admin global   | same                                                                                         | IP (high cap)   | 100 / 15 minutes |
+| Admin uploads  | `http.request.method eq "POST" and http.request.uri.path eq "/api/admin/media/process"`       | IP              | 10 / 1 minute    |
+| Admin writes   | `http.request.method eq "POST" and starts_with(http.request.uri.path, "/admin")`               | IP              | 120 / 1 minute   |
 | CDN burst      | `http.host eq "cdn.<domain>"`                                                                | IP              | 600 / 1 minute   |
 | Tiles burst    | `http.host eq "tiles.<domain>"`                                                              | IP              | 600 / 1 minute   |
 
@@ -141,6 +143,30 @@ burst.
   50/80/100%; there is no guaranteed hard cap.
 - Expected launch usage: ~40 listings × 5 photos × 4 widths × 2 formats ≈ 1,600
   objects, well under 100 MB → $0. Video storage is the only likely charge.
+- **Admin upload CORS.** The browser PUTs a presigned URL directly into
+  `yow-originals`, so that bucket needs a CORS policy allowing `PUT` from the
+  site origin (`content-type` signed):
+
+  ```json
+  [
+    {
+      "AllowedOrigins": ["https://<domain>"],
+      "AllowedMethods": ["PUT", "GET", "HEAD"],
+      "AllowedHeaders": ["content-type"],
+      "ExposeHeaders": ["ETag"],
+      "MaxAgeSeconds": 3600
+    }
+  ]
+  ```
+
+  `yow-public` only needs `GET`/`HEAD` (the custom domain serves it). Keep
+  Cloudflare Access or a WAF origin check off the presigned host: the signed URL
+  is the authorization.
+- **R2 API tokens (server-only):** one token for the upload route with Object
+  Read + Write on both buckets (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+  `R2_ACCOUNT_ID`). Scope it to these two buckets only and use separate Preview
+  and Production tokens; the values never reach the browser. The only browser
+  credential is the 15-minute presigned PUT for one non-guessable key.
 
 ### Tiles CORS
 

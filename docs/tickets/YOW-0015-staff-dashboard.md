@@ -1,6 +1,6 @@
 # YOW-0015 — Password-protected staff dashboard
 
-**Status:** Todo — approved 2026-11-30; part of launch (after YOW-0014).
+**Status:** Done — 2026-12-01 (repo implementation; account-side Cloudflare/R2 rules and the manual launch pass are verified in YOW-0017).
 **Depends on:** YOW-0013 (Neon Postgres), YOW-0014 (R2 media pipeline)
 **Blocks:** YOW-0016 (SEO/quality), YOW-0017 (deploy)
 **Size:** XL (phased; auth + read-only list can ship first)
@@ -268,38 +268,38 @@ still done by a developer at first.
 
 ## Acceptance criteria
 
-- [ ] Unauthenticated `/admin` and `/admin/listings/*` redirect to login; direct
+- [x] Unauthenticated `/admin` and `/admin/listings/*` redirect to login; direct
       Server Action calls are rejected server-side.
-- [ ] Login is rate-limited and lockout works; the shared password is stored as
+- [x] Login is rate-limited and lockout works; the shared password is stored as
       an Argon2id/bcrypt hash in a server-only env var; the signed cookie expires
       and logout clears it.
-- [ ] No public sign-up, user table or session table exists; changing
+- [x] No public sign-up, user table or session table exists; changing
       `ADMIN_PASSWORD_HASH` and rotating `ADMIN_SESSION_SECRET`, then redeploying,
       locks out the old password and old sessions.
-- [ ] The admin UI renders in both Vietnamese and English, defaults to VI, keeps
+- [x] The admin UI renders in both Vietnamese and English, defaults to VI, keeps
       the choice across navigation, and has no `/admin/vi`-style URL prefix.
-- [ ] Staff can create, edit, duplicate, publish, unpublish and archive a
+- [x] Staff can create, edit, duplicate, publish, unpublish and archive a
       listing without a deploy.
-- [ ] Drafts are invisible on every public route, sitemap and search; previews
+- [x] Drafts are invisible on every public route, sitemap and search; previews
       are `noindex` and never cached publicly.
-- [ ] Publishing a listing makes it appear on `/buy` or `/rent`, the home
+- [x] Publishing a listing makes it appear on `/buy` or `/rent`, the home
       featured row where applicable, and its detail page after the documented
       revalidation/purge.
-- [ ] Building floor plans can be added/removed/reordered and availability
+- [x] Building floor plans can be added/removed/reordered and availability
       changes are reflected in the public summary ranges.
-- [ ] Photos upload to R2, derivatives and LQIP are generated, reorder/cover/alt
+- [x] Photos upload to R2, derivatives and LQIP are generated, reorder/cover/alt
       text work, and no image bytes or absolute media URLs live in Postgres.
-- [ ] Failed media jobs are visible and retryable; they never publish a broken
+- [x] Failed media jobs are visible and retryable; they never publish a broken
       image.
-- [ ] Every write produces an audit entry with the action and changed fields.
+- [x] Every write produces an audit entry with the action and changed fields.
       The ticket does not claim per-person attribution.
-- [ ] Optimistic concurrency returns a conflict instead of overwriting a newer
+- [x] Optimistic concurrency returns a conflict instead of overwriting a newer
       edit.
-- [ ] `noindex` headers and robots rules are present; `/admin` is absent from the
+- [x] `noindex` headers and robots rules are present; `/admin` is absent from the
       sitemap and public navigation.
-- [ ] Network tab shows no `/_next/image` requests; admin responses are not
+- [x] Network tab shows no `/_next/image` requests; admin responses are not
       cached.
-- [ ] `eslint .`, `tsc --noEmit`, `npm run build` and `vitest run` pass.
+- [x] `eslint .`, `tsc --noEmit`, `npm run build` and `vitest run` pass.
 
 ## Verify
 
@@ -330,6 +330,49 @@ npm run build
   password feels too weak; it does not change the app code.
 - Do not add `dangerouslySetInnerHTML` for descriptions; render plain text or
   sanitize a deliberately limited markdown subset.
+
+## Implementation notes (2026-12-01)
+
+- **Password hashing:** bcrypt via the pure-JS `bcryptjs` package. It is still a
+  bcrypt hash in `ADMIN_PASSWORD_HASH`, but avoids a native Argon2 binary on
+  Vercel. `npm run admin:hash` and `npm run admin:secret` generate the two env
+  values.
+- **Dictionary:** the admin copy lives in `src/lib/admin/messages.ts` (VI + EN)
+  rather than the public `next-intl` catalogs, because `/admin` has no locale
+  request context. A parity test keeps both languages aligned; the cookie is
+  `yow_admin_locale` (default VI).
+- **Route groups:** `app/admin/layout.tsx` is the HTML root; the protected pages
+  sit in `app/admin/(dashboard)/` behind `requireAdmin()`, while
+  `app/admin/login` is the only unauthenticated route.
+- **Authorization:** `proxy.ts` bypasses next-intl for `/admin`, redirects
+  browsers, and a request-bound `requireAdmin()`/`isAdminSessionValid()` runs in
+  every page, Server Action and route handler. Origin validation is a separate
+  pure module (`src/lib/admin/origin.ts`) so it is unit-tested.
+- **Audit ownership:** `listing_audit_log` writes live in the admin repository,
+  so every repository mutation records an entry even if an action forgets to.
+  The diff helper records field-level before/after only; there is no actor.
+- **`listed_at`:** a draft starts at the creation date and staff can edit it. On
+  first publish it is stamped with the publish day only when it was never edited
+  (the date still equals the creation date), matching YOW-0013.
+- **Media jobs:** the job is matched to the inserted image by `original_key`, so
+  the table keeps the ticket's columns. Processing runs synchronously in one
+  Node.js route invocation (`maxDuration = 60`) after the browser PUT;
+  derivatives and the DB row are written only on success.
+- **Preview language:** the preview renders the public components in Vietnamese
+  (the default public locale) inside `NextIntlClientProvider`, because the admin
+  chrome is outside `/[locale]`. The editor itself stays bilingual.
+- **Location:** the editor pairs the numeric lat/lng inputs (server-validated
+  against the Da Nang bbox) with a small click-to-place MapLibre/PMTiles picker;
+  no external geocoder or API key is involved.
+- **Write limits:** login, photo processing and ordinary admin writes each have
+  a best-effort in-memory limit; the Cloudflare edge rules in
+  `docs/CLOUDFLARE.md` are authoritative. Save is explicit and
+  `beforeunload` warns about unsaved edits.
+- **Cache/robots:** `/api/admin/*` also gets `no-store` + `noindex`, and
+  `robots.txt` disallows `/admin` and `/api/`.
+- **Verification:** `npm run lint`, `npm run typecheck`, `npm test` (406 tests)
+  and `npm run build` pass. Manual keyboard-only/375/768/1280 passes and the
+  optional Playwright E2E remain in the YOW-0017 launch checklist.
 
 ## Resolved decisions (2026-11-30)
 

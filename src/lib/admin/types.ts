@@ -1,0 +1,158 @@
+import type {
+  Amenity,
+  DistrictId,
+  ListingKind,
+  PropertyType,
+  ViewId,
+} from "@/types/listing";
+
+/** Dashboard domain model (YOW-0015). Not used by public components. */
+
+export type AdminListingStatus = "draft" | "published" | "archived";
+export type AdminListingType = "single" | "building";
+
+export interface AdminFloorPlan {
+  id: string;
+  nameVi: string;
+  nameEn: string;
+  beds: number;
+  baths: number;
+  areaM2: number;
+  priceVnd: number;
+  available: number;
+  sortOrder: number;
+}
+
+export interface AdminImage {
+  id: string;
+  storageKey: string | null;
+  originalKey: string | null;
+  externalUrl: string | null;
+  width: number;
+  height: number;
+  blurDataUrl: string;
+  altVi: string;
+  altEn: string;
+  sortOrder: number;
+  isCover: boolean;
+}
+
+export interface AdminListing {
+  id: string;
+  slug: string;
+  kind: ListingKind;
+  listingType: AdminListingType;
+  propertyType: PropertyType;
+  districtId: DistrictId;
+  titleVi: string;
+  titleEn: string;
+  descriptionVi: string;
+  descriptionEn: string;
+  streetVi: string;
+  streetEn: string;
+  wardVi: string;
+  wardEn: string;
+  lat: number;
+  lng: number;
+  /** ISO date (`YYYY-MM-DD`) for the form. */
+  listedAt: string;
+  featured: boolean;
+  status: AdminListingStatus;
+  publishedAt: string | null;
+  archivedAt: string | null;
+  version: number;
+  priceVnd: number | null;
+  areaM2: number | null;
+  beds: number | null;
+  baths: number | null;
+  unitsAvailable: number | null;
+  websiteUrl: string | null;
+  amenities: Amenity[];
+  views: ViewId[];
+  floorPlans: AdminFloorPlan[];
+  images: AdminImage[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminListingListItem {
+  id: string;
+  slug: string;
+  titleVi: string;
+  titleEn: string;
+  kind: ListingKind;
+  listingType: AdminListingType;
+  propertyType: PropertyType;
+  status: AdminListingStatus;
+  featured: boolean;
+  minPriceVnd: number | null;
+  maxPriceVnd: number | null;
+  imageCount: number;
+  updatedAt: string;
+}
+
+export interface AdminListingFilters {
+  q?: string;
+  status?: AdminListingStatus | "all";
+  kind?: ListingKind | "all";
+  page?: number;
+}
+
+export interface AdminListingPage {
+  items: AdminListingListItem[];
+  total: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+export interface AdminCounts {
+  draft: number;
+  published: number;
+  archived: number;
+  total: number;
+}
+
+export interface AdminAuditEntry {
+  id: number;
+  listingId: string | null;
+  listingSlug: string | null;
+  listingTitleVi: string | null;
+  listingTitleEn: string | null;
+  action: string;
+  changes: Record<string, unknown>;
+  createdAt: string;
+}
+
+export type AdminMediaJobStatus = "queued" | "processing" | "ready" | "failed";
+
+export interface AdminMediaJob {
+  id: string;
+  listingId: string;
+  originalKey: string;
+  status: AdminMediaJobStatus;
+  error: string | null;
+  attempts: number;
+  createdAt: string;
+}
+
+/** Failed-action result shared by admin Server Actions. */
+export interface AdminActionFailure {
+  ok: false;
+  code:
+    | "unauthorized"
+    | "validation"
+    | "conflict"
+    | "notFound"
+    | "rate"
+    | "captcha"
+    | "config"
+    | "server";
+  /** Localized field errors keyed by form field name. */
+  fieldErrors?: Record<string, string>;
+  /** Localized summary message. */
+  message: string;
+}
+
+export type AdminActionResult<T = undefined> =
+  { ok: true; data?: T } | AdminActionFailure;

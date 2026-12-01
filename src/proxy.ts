@@ -6,6 +6,7 @@ import {
   canonicalResultsPath,
   resultsEdgeCacheControl,
 } from "./lib/cache/edge";
+import { adminCookieName, verifySessionToken } from "./lib/admin/session";
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -47,7 +48,75 @@ function applyEdgeCacheHeaders(response: NextResponse, request: NextRequest) {
   return response;
 }
 
-export default function proxy(request: NextRequest) {
+function adminRedirect(request: NextRequest, pathname: string, next?: string) {
+  const url = request.nextUrl.clone();
+
+  url.pathname = pathname;
+  url.search = "";
+
+  if (next) {
+    url.searchParams.set("next", next);
+  }
+
+  const response = NextResponse.redirect(url);
+
+  // Admin responses are never cacheable, not even a redirect.
+  response.headers.set("Cache-Control", "no-store");
+  response.headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+
+  return response;
+}
+
+/**
+ * Admin bootstrap check.
+ *
+ * Middleware only decides whether to show the login screen. Every page,
+ * Server Action and route handler verifies the session again server-side, so a
+ * direct Server Action call or a forged cookie cannot authorize a write.
+ */
+async function handleAdmin(request: NextRequest): Promise<NextResponse> {
+  const pathname = request.nextUrl.pathname;
+  const isLogin = pathname === "/admin/login" || pathname === "/admin/login/";
+  const token = request.cookies.get(adminCookieName())?.value;
+  const session = await verifySessionToken(
+    token,
+    process.env.ADMIN_SESSION_SECRET?.trim(),
+  );
+
+  if (!session && !isLogin) {
+    const next = `${pathname}${request.nextUrl.search}`;
+
+    return adminRedirect(
+      request,
+      "/admin/login",
+      next === "/admin" ? undefined : next,
+    );
+  }
+
+  if (session && isLogin) {
+    return adminRedirect(request, "/admin");
+  }
+
+  const response = NextResponse.next();
+
+  response.headers.set("Cache-Control", "private, no-store, max-age=0");
+  response.headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+
+  return response;
+}
+
+export default async function proxy(request: NextRequest) {
+  // `/admin` is not locale-prefixed, so it must bypass the next-intl routing
+  // middleware entirely; otherwise `/admin` would redirect to `/vi/admin`.
+  if (
+    request.nextUrl.pathname === "/admin" ||
+    request.nextUrl.pathname.startsWith("/admin/")
+  ) {
+    return handleAdmin(request);
+  }
+
   if (request.method === "GET" || request.method === "HEAD") {
     const canonical = canonicalResultsPath(request.nextUrl);
 

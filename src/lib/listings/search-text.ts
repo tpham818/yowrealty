@@ -6,7 +6,35 @@ import {
   VIEW_LABELS,
 } from "@/lib/data/taxonomy";
 import { normalizeSearchText } from "@/lib/filters/text";
-import type { Listing } from "@/types/listing";
+import type {
+  Amenity,
+  DistrictId,
+  ListingKind,
+  LocalizedText,
+  PropertyType,
+  ViewId,
+} from "@/types/listing";
+
+/**
+ * The fields the search document is built from.
+ *
+ * Deliberately narrower than `Listing` so the dashboard can build search text
+ * for a draft (which may be missing publish-only numbers) without pretending
+ * it is a complete listing. `Listing` is structurally compatible.
+ */
+export interface ListingSearchInput {
+  kind: ListingKind;
+  propertyType: PropertyType;
+  title: LocalizedText;
+  description: LocalizedText;
+  address: {
+    street: LocalizedText;
+    ward: LocalizedText;
+    district: DistrictId;
+  };
+  amenities: readonly Amenity[];
+  views: readonly ViewId[];
+}
 
 /**
  * The full, diacritic-free search document for a listing.
@@ -17,7 +45,7 @@ import type { Listing } from "@/types/listing";
  * seed and dashboard write it to `listings.search_text`, and a Postgres trigger
  * turns it into `search_vector`.
  */
-export function buildListingSearchText(listing: Listing): string {
+export function buildListingSearchText(listing: ListingSearchInput): string {
   const district = getDistrict(listing.address.district);
 
   const parts: string[] = [

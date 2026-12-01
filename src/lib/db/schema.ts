@@ -5,6 +5,7 @@ import {
   check,
   index,
   integer,
+  jsonb,
   numeric,
   pgMaterializedView,
   pgTable,
@@ -187,6 +188,71 @@ export const listingImages = pgTable(
       table.listingId,
       table.sortOrder,
     ),
+  ],
+);
+
+/**
+ * Append-only audit trail for dashboard writes (YOW-0015).
+ *
+ * The auth model is one shared password, so there is deliberately no actor
+ * column: each row records the action and the field-level before/after. Rows
+ * are retained for 12 months and pruned by a manual job; the app never updates
+ * or deletes them. `listing_id` is nullable so archiving/hard-deleting a
+ * listing keeps its history (`on delete set null`).
+ */
+export const listingAuditLog = pgTable(
+  "listing_audit_log",
+  {
+    id: bigint("id", { mode: "number" })
+      .primaryKey()
+      .generatedAlwaysAsIdentity(),
+    listingId: uuid("listing_id").references(() => listings.id, {
+      onDelete: "set null",
+    }),
+    /** create | update | publish | unpublish | archive | duplicate | image_add | ... */
+    action: text("action").notNull(),
+    changes: jsonb("changes")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("listing_audit_log_created_at_idx").on(table.createdAt.desc()),
+    index("listing_audit_log_listing_id_idx").on(table.listingId),
+  ],
+);
+
+/**
+ * One row per uploaded photo. The row is created at presign time and moved
+ * through `queued → processing → ready | failed` by the Node.js processing
+ * route; only a `ready` job produces a `listing_images` row, so a failed upload
+ * can never publish a broken image.
+ */
+export const mediaJobs = pgTable(
+  "media_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    originalKey: text("original_key").notNull(),
+    status: text("status").notNull().default("queued"),
+    error: text("error"),
+    attempts: smallint("attempts").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "media_jobs_status_check",
+      sql`${table.status} in ('queued', 'processing', 'ready', 'failed')`,
+    ),
+    index("media_jobs_listing_id_idx").on(table.listingId),
+    index("media_jobs_status_idx").on(table.status),
   ],
 );
 

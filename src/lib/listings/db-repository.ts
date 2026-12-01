@@ -328,7 +328,11 @@ async function loadChildren(
       .select()
       .from(schema.listingImages)
       .where(inArray(schema.listingImages.listingId, ids))
-      .orderBy(asc(schema.listingImages.sortOrder)),
+      // The chosen cover leads the gallery/card, then the staff sort order.
+      .orderBy(
+        desc(schema.listingImages.isCover),
+        asc(schema.listingImages.sortOrder),
+      ),
     db
       .select()
       .from(schema.floorPlans)

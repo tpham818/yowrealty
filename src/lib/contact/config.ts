@@ -11,6 +11,9 @@ export const TURNSTILE_TEST_SITE_KEY = "1x00000000000000000000AA";
 /** Turnstile action name, verified server-side with the token. */
 export const TURNSTILE_CONTACT_ACTION = "contact";
 
+/** Turnstile action used by the shared-password admin login (YOW-0015). */
+export const TURNSTILE_ADMIN_LOGIN_ACTION = "admin_login";
+
 const isProduction = process.env.NODE_ENV === "production";
 
 /**

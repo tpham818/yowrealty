@@ -43,7 +43,7 @@ is Vercel Pro (or Cloudflare R2 storage if video exceeds 10 GB).
 
 ## 3. Cache and content freshness
 
-- A listing write should call `revalidateListings({ slug })` (YOW-0015). It
+- Every dashboard write calls `revalidateListings({ slug })` (YOW-0015). It
   refreshes `listing_summary`, expires Next tags/routes, and purges Cloudflare
   URLs when the API token is configured.
 - If a stale result page is reported:
@@ -75,6 +75,13 @@ wrangler r2 object put "yow-public/<key>" --file "media/derived/<key>" \
   overwrite is unavoidable, purge that URL and its variants.
 - `npm run secrets:check` must report no server-only values in `.next/static`
   or `.next/server`, and no `r2.dev` URLs.
+- **Admin uploads:** the dashboard presigns a PUT into `yow-originals`, then
+  `POST /api/admin/media/process` runs `sharp` once per photo in a Node.js route
+  (`maxDuration` 60s) and writes the public derivatives. Each attempt is a
+  `media_jobs` row. If processing fails, the job stays `failed`, no
+  `listing_images` row is created, and the editor shows a retry action. Check
+  Vercel function logs for `[admin] media processing failed` and confirm the R2
+  token still has read on originals and write on the public bucket.
 
 ## 5. Tiles
 
@@ -133,3 +140,41 @@ wrangler r2 object put "yow-public/<key>" --file "media/derived/<key>" \
   real limit.
 - R2 has no guaranteed hard spend cap; the cache/WAF rules are the control.
 - The shared admin password has no per-person attribution (YOW-0015).
+
+## 10. Staff dashboard access
+
+- **Login:** `/admin/login` with the shared password plus Turnstile. Five failed
+  attempts per IP in 15 minutes lock that IP; 25 failures globally in the same
+  window lock everyone for the rest of the window. Cloudflare's rate-limit rule
+  is authoritative; the in-memory limiter is defense in depth.
+- **Change the password:** generate a new hash with
+  `npm run admin:hash -- "<new password>"`, update `ADMIN_PASSWORD_HASH` in
+  Vercel (Preview and Production separately), redeploy, and tell the team. There
+  is no scheduled rotation and no password-reset email flow.
+- **Invalidate sessions:** rotate `ADMIN_SESSION_SECRET` (e.g.
+  `npm run admin:secret`) and redeploy. Every existing cookie stops verifying
+  immediately; no server-side session table exists to clean up.
+- **Lost password / owner unavailable:** the business owner holds the password;
+  a Vercel project admin can still rotate the two env vars. Treat Vercel access
+  as equivalent to dashboard access.
+- **Suspected abuse:** check Cloudflare analytics for `/admin/login`, tighten the
+  edge rate limit, and rotate both env vars. Enabling Cloudflare Access in front
+  of `/admin` is the cheapest upgrade and needs no app change.
+- **Session model:** `__Host-yow_admin`, 8 hours, `HttpOnly`, `Secure`,
+  `SameSite=Lax`, signed HMAC over issue time/expiry/nonce. Middleware redirects
+  browsers, but pages and every Server Action/route handler re-verify the cookie
+  and the request `Origin`.
+
+## 11. Audit log retention
+
+`listing_audit_log` is append-only and retained for 12 months. Prune quarterly
+with a manual SQL job (no export UI):
+
+```sql
+delete from listing_audit_log
+where created_at < now() - interval '12 months';
+```
+
+The app never updates or deletes these rows. `listing_id` is nullable with
+`on delete set null`, so archiving or hard-deleting a listing keeps its history.
+If pruning becomes routine, the `created_at` index already supports it.

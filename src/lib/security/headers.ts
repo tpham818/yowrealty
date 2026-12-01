@@ -208,8 +208,12 @@ export function buildHeaderRules(
   );
 
   // YOW-0015 adds the routes; the rules are ready before they exist so a
-  // forgotten config change can never expose a cached admin response.
-  rules.push({ source: "/admin/:path*", headers: ADMIN_CACHE_HEADERS });
+  // forgotten config change can never expose a cached admin response. The
+  // media route sits under `/api`, so it needs its own no-store rule.
+  rules.push(
+    { source: "/admin/:path*", headers: ADMIN_CACHE_HEADERS },
+    { source: "/api/admin/:path*", headers: ADMIN_CACHE_HEADERS },
+  );
 
   return rules;
 }

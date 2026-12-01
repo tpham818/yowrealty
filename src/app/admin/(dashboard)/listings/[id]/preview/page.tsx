@@ -1,0 +1,126 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
+import { ArrowLeftIcon, EyeIcon } from "lucide-react";
+
+import { ListingDetailHeader } from "@/components/listings/listing-detail-header";
+import { ListingFeatures } from "@/components/listings/listing-features";
+import { ListingFloorPlans } from "@/components/listings/listing-floor-plans";
+import { ListingGallery } from "@/components/listings/listing-gallery";
+import { StatusBadge } from "@/components/admin/status-badge";
+import { Button } from "@/components/ui/button";
+import { getAdminDictionary } from "@/lib/admin/locale";
+import { toPreviewListing } from "@/lib/admin/preview";
+import { getAdminRepository } from "@/lib/admin/repository";
+import viMessages from "@/messages/vi.json";
+
+export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Preview",
+  robots: { index: false, follow: false, noarchive: true, nosnippet: true },
+};
+
+/**
+ * Draft preview (YOW-0015).
+ *
+ * Renders the real public detail components against unpublished data. The
+ * route lives under `/admin`, so it inherits `no-store` + `noindex`; it is never
+ * added to the sitemap or linked from the public site. `NextIntlClientProvider`
+ * is required because the admin shell is outside `/[locale]`; previews render
+ * in Vietnamese, the default public locale, while the editor stays bilingual.
+ */
+export default async function AdminListingPreviewPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const { t } = await getAdminDictionary();
+  const listing = await getAdminRepository().getById(id);
+
+  if (!listing) {
+    notFound();
+  }
+
+  const preview = toPreviewListing(listing);
+  const title = listing.titleVi || listing.titleEn || t.editor.untitled;
+  // Public components require at least one floor plan for a building; a draft
+  // may not have one yet, so preview the basics instead of throwing.
+  const canRenderDetail =
+    preview.listingType !== "building" || preview.floorPlans.length > 0;
+
+  return (
+    <NextIntlClientProvider locale="vi" messages={viMessages}>
+      <div className="space-y-4">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-highlight/40 bg-accent px-4 py-3">
+          <EyeIcon aria-hidden="true" className="size-4 shrink-0 text-brand" />
+          <p className="text-sm font-medium text-ink">
+            {listing.status === "published"
+              ? t.preview.publishedBanner
+              : t.preview.banner}
+          </p>
+          <StatusBadge
+            status={listing.status}
+            label={t.listings.status[listing.status]}
+            className="ml-auto"
+          />
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/admin/listings/${listing.id}`}>
+              <ArrowLeftIcon aria-hidden="true" />
+              {t.preview.backToEditor}
+            </Link>
+          </Button>
+        </div>
+
+        <div className="rounded-xl border border-border bg-background p-4 sm:p-6">
+          <ListingGallery listing={preview} locale="vi" />
+
+          <div className="mt-8 space-y-10">
+            {canRenderDetail ? (
+              <ListingDetailHeader listing={preview} locale="vi" />
+            ) : (
+              <div className="space-y-2">
+                <h2 className="font-display text-2xl font-semibold text-ink">
+                  {title}
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {t.preview.missingFloorPlans}
+                </p>
+              </div>
+            )}
+
+            <section
+              aria-labelledby="preview-description-heading"
+              className="space-y-3"
+            >
+              <h2
+                id="preview-description-heading"
+                className="font-display text-xl font-semibold text-ink"
+              >
+                {title}
+              </h2>
+              <div className="space-y-3 leading-relaxed text-muted-foreground">
+                {(preview.description.vi || preview.description.en)
+                  .split(/\n{2,}/)
+                  .filter(Boolean)
+                  .map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+              </div>
+            </section>
+
+            {canRenderDetail ? (
+              <ListingFeatures listing={preview} locale="vi" />
+            ) : null}
+
+            {preview.listingType === "building" && canRenderDetail ? (
+              <ListingFloorPlans listing={preview} locale="vi" />
+            ) : null}
+          </div>
+        </div>
+      </div>
+    </NextIntlClientProvider>
+  );
+}

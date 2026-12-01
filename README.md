@@ -91,8 +91,8 @@ npm run db:seed:reset    # local development only
   `search_vector`. Filters, sorting and keyset pagination run in SQL, and every
   public query filters `status = 'published'`.
 - **Caching:** per-filter results are cached for 60s (`cacheLife` in
-  `src/lib/listings/queries.ts`) and tagged `listings`. After a write (YOW-0015)
-  call `revalidateListings({ slug })` in `src/lib/listings/revalidate.ts`; it
+  `src/lib/listings/queries.ts`) and tagged `listings`. Every dashboard write
+  calls `revalidateListings({ slug })` in `src/lib/listings/revalidate.ts`; it
   refreshes the summary view, expires the tags/routes and purges Cloudflare when
   `CLOUDFLARE_ZONE_ID`/`CLOUDFLARE_API_TOKEN` are set.
 - **Media:** rows store R2 object keys, never absolute CDN URLs. Public URLs are
@@ -104,6 +104,50 @@ npm run db:seed:reset    # local development only
 
 SQL integration tests run the real migrations and seed against in-process
 PGlite, so `npm test` needs no database server.
+
+## Staff dashboard (`/admin`)
+
+`/admin` is an internal, shared-password dashboard for creating and editing
+listings without a deploy. It is not locale-prefixed and has no public
+navigation, sitemap entry or indexable preview; every admin response is
+`no-store` + `noindex`.
+
+```bash
+# One shared password lives in Vercel env as a bcrypt hash.
+npm run admin:hash -- "<long shared password>"   # ADMIN_PASSWORD_HASH
+npm run admin:secret                              # ADMIN_SESSION_SECRET
+```
+
+- **Auth:** one shared password (bcrypt hash, server-only), Turnstile on the
+  login form, and a per-IP + global rate limit (5 failures / 15 min, then
+  lockout). A successful login sets a signed stateless cookie
+  (`__Host-yow_admin`, 8 hours, `HttpOnly`, `Secure`, `SameSite=Lax`).
+  Rotating `ADMIN_SESSION_SECRET` logs everyone out; changing
+  `ADMIN_PASSWORD_HASH` invalidates the old password. `proxy.ts` redirects
+  unauthenticated browsers, and every page/Server Action/route handler calls
+  `requireAdmin()`/`isAdminSessionValid()` again — middleware is not
+  authorization.
+- **CSRF:** `SameSite=Lax` plus an explicit `Origin` check on every mutation
+  (`src/lib/admin/origin.ts`).
+- **Editor:** bilingual listing fields, location (Da Nang bbox validated),
+  pricing/specs, amenities/views, floor plans (add/remove/reorder/available),
+  publish/unpublish/archive, duplicate, and a draft preview that renders the
+  public components. Every write bumps `version`; a stale form returns a
+  conflict instead of overwriting. Writes are recorded in the append-only
+  `listing_audit_log` (action + changed fields, no actor) and call
+  `revalidateListings()`.
+- **Language:** the admin UI toggles VI/EN through the `yow_admin_locale`
+  cookie (default VI). Listing content stays bilingual; there is no
+  `/admin/vi` URL.
+- **Photos:** with `R2_*` configured, the browser gets a short-lived presigned
+  PUT into the private `yow-originals` bucket, then
+  `POST /api/admin/media/process` validates the bytes by magic number, writes
+  AVIF/WebP derivatives and a 24px LQIP with `sharp`, and only then inserts the
+  public row. Failed jobs stay visible in the editor and can be retried. See
+  [`docs/CLOUDFLARE.md`](./docs/CLOUDFLARE.md) for bucket CORS and token scopes.
+  Without R2 the editor still manages existing photo metadata.
+- **Not in scope:** per-user accounts, roles, password reset, individual audit
+  attribution, and Cloudflare Access (see the ticket for the accepted risk).
 
 ## Map tiles and assets
 
@@ -175,21 +219,25 @@ npm run verify:production
 
 ```
 src/
-  app/[locale]/   # localized routes; root layout sets <html lang>
+  app/[locale]/   # localized public routes; root layout sets <html lang>
+  app/admin/      # shared-password dashboard (own root layout, no locale prefix)
+  app/api/admin/  # one Node route per photo processing job
   components/
     ui/           # shadcn components we own
+    admin/        # dashboard forms, tables and photo manager
     layout/ home/ listings/ filters/ map/ contact/
   i18n/           # routing, request config, navigation, locale guard
   lib/
+    admin/        # auth, session, validation, audit, admin repository
     cache/        # edge cache policy (Cloudflare headers)
     data/         # fixtures (test data + rollback), taxonomy, media pool
     db/           # Drizzle schema, Neon client, seed, maintenance
-    media/        # R2 derivative keys, loader, generated manifest
+    media/        # R2 derivative keys, loader, upload pipeline, manifest
     security/     # CSP + static security header rules
     filters/ format/ i18n/ listings/ seo/
-  messages/       # vi.json, en.json
+  messages/       # vi.json, en.json (public site)
   types/
-  proxy.ts        # next-intl locale middleware + edge cache headers
+  proxy.ts        # locale middleware, admin guard + edge cache headers
 drizzle/          # committed SQL migrations + snapshots
 scripts/          # seed, media build, secret scan, verification helpers
 docs/             # tickets, Cloudflare setup, runbook

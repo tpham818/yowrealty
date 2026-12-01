@@ -146,12 +146,30 @@ describe("buildHeaderRules", () => {
 
   it("does not noindex production outside /admin", () => {
     const rules = buildHeaderRules({ isProduction: true, isPreview: false });
+    const adminSources = new Set(["/admin/:path*", "/api/admin/:path*"]);
 
     expect(
       rules
-        .filter((rule) => rule.source !== "/admin/:path*")
+        .filter((rule) => !adminSources.has(rule.source))
         .some((rule) => rule.headers.some(({ key }) => key === "X-Robots-Tag")),
     ).toBe(false);
+  });
+
+  it("marks admin media routes no-store and noindex", () => {
+    const rules = buildHeaderRules({ isProduction: true, isPreview: false });
+    const media = rules.find((rule) => rule.source === "/api/admin/:path*");
+
+    expect(
+      media?.headers.some(
+        ({ key, value }) =>
+          key === "Cache-Control" && value.includes("no-store"),
+      ),
+    ).toBe(true);
+    expect(
+      media?.headers.some(
+        ({ key, value }) => key === "X-Robots-Tag" && value.includes("noindex"),
+      ),
+    ).toBe(true);
   });
 
   it("caches brand and font assets immutably", () => {
