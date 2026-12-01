@@ -17,7 +17,6 @@ const messages: ContactValidationMessages = {
   messageRequired: "message-required",
   messageTooShort: "message-too-short",
   messageTooLong: "message-too-long",
-  consentRequired: "consent-required",
   captchaRequired: "captcha-required",
 };
 
@@ -28,7 +27,6 @@ const validValues = {
   email: "an@example.com",
   phone: "+84 912 345 678",
   message: "I would like more information about this home.",
-  consent: true,
   website: "",
   listingSlug: "",
   turnstileToken: "turnstile-token",
@@ -116,10 +114,7 @@ describe("contact schema", () => {
     ).toBe(messages.messageTooLong);
   });
 
-  it("requires consent and a Turnstile token", () => {
-    expect(issueFor({ consent: false }, "consent")).toBe(
-      messages.consentRequired,
-    );
+  it("requires a Turnstile token", () => {
     expect(issueFor({ turnstileToken: "" }, "turnstileToken")).toBe(
       messages.captchaRequired,
     );
@@ -147,7 +142,6 @@ describe("contact schema", () => {
     formData.set("email", "an@example.com");
     formData.set("phone", "0905 123 456");
     formData.set("message", "I would like more information.");
-    formData.set("consent", "on");
     formData.set("website", "");
     formData.set("listingSlug", "my-khe-villa");
     formData.set("turnstileToken", "token");
@@ -157,7 +151,6 @@ describe("contact schema", () => {
       email: "an@example.com",
       phone: "0905 123 456",
       message: "I would like more information.",
-      consent: true,
       website: "",
       listingSlug: "my-khe-villa",
       turnstileToken: "token",

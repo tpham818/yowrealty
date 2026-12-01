@@ -19,28 +19,29 @@ vi.mock("@/app/[locale]/contact/actions", () => ({
 }));
 
 // Auto-solve Turnstile so the form reaches validation/submission.
-vi.mock("@marsidev/react-turnstile", async () => {
+vi.mock("./turnstile-widget", async () => {
   const React = await import("react");
 
   type MockTurnstileProps = {
     onSuccess?: (token: string) => void;
   };
 
-  const Turnstile = React.forwardRef<{ reset: () => void }, MockTurnstileProps>(
-    function MockTurnstile(props, ref) {
-      const latest = React.useRef(props);
-      latest.current = props;
+  const TurnstileWidget = React.forwardRef<
+    { reset: () => void },
+    MockTurnstileProps
+  >(function MockTurnstile(props, ref) {
+    const latest = React.useRef(props);
+    latest.current = props;
 
-      React.useImperativeHandle(ref, () => ({ reset: () => {} }));
-      React.useEffect(() => {
-        latest.current.onSuccess?.("mock-turnstile-token");
-      }, []);
+    React.useImperativeHandle(ref, () => ({ reset: () => {} }));
+    React.useEffect(() => {
+      latest.current.onSuccess?.("mock-turnstile-token");
+    }, []);
 
-      return React.createElement("div", { "data-testid": "turnstile" });
-    },
-  );
+    return React.createElement("div", { "data-testid": "turnstile" });
+  });
 
-  return { Turnstile };
+  return { TurnstileWidget };
 });
 
 vi.mock("@/i18n/navigation", async () => {
@@ -91,7 +92,6 @@ async function fillValidForm(user: ReturnType<typeof userEvent.setup>) {
     screen.getByRole("textbox", { name: /Nội dung/ }),
     "I would like more information about this home.",
   );
-  await user.click(screen.getByRole("checkbox"));
 }
 
 beforeEach(() => {
@@ -121,9 +121,6 @@ describe("ContactForm", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(viMessages.validation.contact.messageRequired),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(viMessages.validation.contact.consentRequired),
     ).toBeInTheDocument();
 
     expect(screen.getByRole("textbox", { name: /Họ và tên/ })).toHaveFocus();
@@ -180,7 +177,6 @@ describe("ContactForm", () => {
 
     expect(sentData.get("name")).toBe("Nguyen Van An");
     expect(sentData.get("turnstileToken")).toBe("mock-turnstile-token");
-    expect(sentData.get("consent")).toBe("on");
     expect(sentData.get("locale")).toBe("vi");
 
     await user.click(
@@ -212,6 +208,17 @@ describe("ContactForm", () => {
       }),
     ).toBeInTheDocument();
     expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it("shows the implied-consent notice with a privacy link", () => {
+    renderForm("vi");
+
+    expect(
+      screen.getByText(/Khi nhấn Gửi tin nhắn, bạn đồng ý với/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Chính sách quyền riêng tư" }),
+    ).toHaveAttribute("href", "/vi/privacy");
   });
 
   it("renders in English", async () => {

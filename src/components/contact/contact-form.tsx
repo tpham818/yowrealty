@@ -11,14 +11,12 @@ import {
   useTransition,
 } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { CheckCircle2Icon, HomeIcon, Loader2Icon } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslations } from "next-intl";
 
 import { submitContact } from "@/app/[locale]/contact/actions";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
@@ -48,6 +46,11 @@ import type {
 } from "@/lib/contact/types";
 import { cn } from "@/lib/utils";
 
+import {
+  TurnstileWidget,
+  type TurnstileWidgetHandle,
+} from "./turnstile-widget";
+
 export interface ContactFormProps {
   locale: Locale;
   listing: ContactListingContext | null;
@@ -72,7 +75,7 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
   const validationT = useTranslations("validation.contact");
   const [sent, setSent] = useState(false);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
-  const turnstileRef = useRef<TurnstileInstance | undefined>(undefined);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
   const captchaLabelId = useId();
   const siteKey = getTurnstileSiteKey();
   const captchaAvailable = siteKey.length > 0;
@@ -109,7 +112,6 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
         messageRequired: validationT("messageRequired"),
         messageTooShort: validationT("messageTooShort"),
         messageTooLong: validationT("messageTooLong"),
-        consentRequired: validationT("consentRequired"),
         captchaRequired: validationT("captchaRequired"),
       }),
     [validationT],
@@ -122,7 +124,6 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
       email: "",
       phone: "",
       message: "",
-      consent: false,
       website: "",
       listingSlug: listing?.slug ?? "",
       turnstileToken: "",
@@ -171,7 +172,6 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
     data.set("email", values.email);
     data.set("phone", values.phone);
     data.set("message", values.message);
-    data.set("consent", values.consent ? "on" : "off");
     data.set("website", values.website);
     data.set("listingSlug", listing?.slug ?? "");
     data.set("turnstileToken", values.turnstileToken);
@@ -347,45 +347,6 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
             )}
           />
 
-          <FormField
-            control={form.control}
-            name="consent"
-            render={({ field }) => (
-              <FormItem className="gap-2">
-                <div className="flex items-start gap-3">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value}
-                      onCheckedChange={(checked) =>
-                        field.onChange(checked === true)
-                      }
-                      onBlur={field.onBlur}
-                      name={field.name}
-                      className="mt-0.5 size-5"
-                    />
-                  </FormControl>
-                  <FormLabel className="items-start text-sm leading-relaxed font-normal">
-                    <RequiredMark />
-                    {t.rich("consent", {
-                      privacy: (chunks) => (
-                        <Link
-                          href="/privacy"
-                          className={cn(
-                            "rounded-sm font-medium text-ink underline underline-offset-4",
-                            fieldFocus,
-                          )}
-                        >
-                          {chunks}
-                        </Link>
-                      ),
-                    })}
-                  </FormLabel>
-                </div>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
           <div className="sr-only" aria-hidden="true">
             <label htmlFor="contact-website">Website</label>
             <input
@@ -407,15 +368,12 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
                 </p>
                 <FormControl>
                   {captchaAvailable ? (
-                    <Turnstile
+                    <TurnstileWidget
                       ref={turnstileRef}
                       siteKey={siteKey}
+                      language={locale}
+                      action={TURNSTILE_CONTACT_ACTION}
                       aria-labelledby={captchaLabelId}
-                      options={{
-                        theme: "light",
-                        language: locale,
-                        action: TURNSTILE_CONTACT_ACTION,
-                      }}
                       onSuccess={(token) => field.onChange(token)}
                       onExpire={() => field.onChange("")}
                       onError={() => field.onChange("")}
@@ -466,6 +424,23 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
                 )}
               </Button>
             </div>
+
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              {t.rich("consentNotice", {
+                button: t("submit"),
+                privacy: (chunks) => (
+                  <Link
+                    href="/privacy"
+                    className={cn(
+                      "rounded-sm font-medium text-ink underline underline-offset-4",
+                      fieldFocus,
+                    )}
+                  >
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </p>
           </div>
         </form>
       </Form>

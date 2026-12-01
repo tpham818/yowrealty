@@ -40,7 +40,6 @@ function contactFormData(overrides: Record<string, string> = {}) {
     email: "visitor@example.com",
     phone: "0905 123 456",
     message: "I would like more information about this home.",
-    consent: "on",
     website: "",
     listingSlug: "",
     turnstileToken: "turnstile-token",

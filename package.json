@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.9",
-    "@marsidev/react-turnstile": "^1.6.3",
     "@protomaps/basemaps": "^5.7.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",

@@ -338,12 +338,14 @@ export function ListingMap({
         />
       ) : (
         <>
+          {/* Do not set `reuseMaps`. React-map-gl then keeps the Map alive
+              across route unmounts, and client-side Back to a listing stalls
+              the main thread when the retained map is reattached. */}
           <Map
             key={mapKey}
             ref={mapRef}
             mapStyle={initialStyle}
             styleDiffing={false}
-            reuseMaps
             initialViewState={initialViewState}
             maxBounds={MAX_BOUNDS}
             minZoom={9.5}

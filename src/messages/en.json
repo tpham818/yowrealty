@@ -264,7 +264,7 @@
       "message": "Message",
       "messageHint": "Tell us about the area, budget, and timing you have in mind.",
       "characterCount": "{count}/{max} characters",
-      "consent": "I agree to the <privacy>Privacy Policy</privacy> and to being contacted about this enquiry.",
+      "consentNotice": "By pressing {button}, you agree to our <privacy>Privacy Policy</privacy> and to being contacted about this enquiry.",
       "captchaLabel": "Verify you are human",
       "captchaUnavailable": "Verification is unavailable right now. Please call or email us instead.",
       "submit": "Send message",
@@ -313,7 +313,6 @@
       "messageRequired": "Please enter a message.",
       "messageTooShort": "Your message must be at least 10 characters.",
       "messageTooLong": "Your message must be 2,000 characters or fewer.",
-      "consentRequired": "Please agree to the Privacy Policy.",
       "captchaRequired": "Please complete the verification."
     }
   },

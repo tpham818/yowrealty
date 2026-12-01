@@ -25,7 +25,6 @@ export interface ContactValidationMessages {
   messageRequired: string;
   messageTooShort: string;
   messageTooLong: string;
-  consentRequired: string;
   captchaRequired: string;
 }
 
@@ -34,7 +33,6 @@ export interface ContactFormValues {
   email: string;
   phone: string;
   message: string;
-  consent: boolean;
   /** Honeypot: must stay empty. */
   website: string;
   listingSlug: string;
@@ -97,9 +95,6 @@ export function createContactSchema(messages: ContactValidationMessages) {
           ctx.addIssue({ code: "custom", message: messages.messageTooLong });
         }
       }),
-    consent: z.boolean().refine((value) => value, {
-      message: messages.consentRequired,
-    }),
     website: z.string(),
     listingSlug: z.string().trim().max(listingSlug.max),
     turnstileToken: z.string().trim().min(1, {
@@ -110,14 +105,11 @@ export function createContactSchema(messages: ContactValidationMessages) {
 
 /** Read the raw values the form posts. The honeypot is checked separately. */
 export function parseContactFormData(formData: FormData): ContactFormValues {
-  const consent = formData.get("consent");
-
   return {
     name: String(formData.get("name") ?? ""),
     email: String(formData.get("email") ?? ""),
     phone: String(formData.get("phone") ?? ""),
     message: String(formData.get("message") ?? ""),
-    consent: consent === "on" || consent === "true",
     website: String(formData.get("website") ?? ""),
     listingSlug: String(formData.get("listingSlug") ?? ""),
     turnstileToken: String(formData.get("turnstileToken") ?? ""),

@@ -14,7 +14,7 @@ A trustworthy contact page whose form actually emails the agent, protected by Cl
 **In**
 
 - `/[locale]/contact` page with contact details and form.
-- Fields: name, email, phone, message, consent checkbox, honeypot, optional listing context.
+- Fields: name, email, phone, message, implied-consent notice with Privacy link, honeypot, optional listing context.
 - Turnstile widget (client) + server-side verification.
 - Server Action validating with zod and sending via Resend.
 - Localized validation and success/error states.
@@ -40,10 +40,11 @@ Prefill: if `?listing=<slug>` is present, show a small "Regarding: {title}" chip
 | `email`          | required, valid email                                                           |
 | `phone`          | optional, 8–20 chars, loose VN/international format                             |
 | `message`        | required, 10–2000 chars, live character count                                   |
-| `consent`        | required checkbox with link to Privacy                                          |
 | `website`        | honeypot, must be empty (hidden with CSS, not `display:none` on the label only) |
 | `listingSlug`    | optional, hidden                                                                |
 | `turnstileToken` | required, from widget                                                           |
+
+Consent is implied by submitting the form. A small notice near the submit button reads "By pressing Send message, you agree to our Privacy Policy…" and links to the Privacy page; there is no checkbox.
 
 - shadcn `Form` + react-hook-form + `zodResolver`, shared schema in `src/lib/contact/schema.ts` (server re-validates).
 - Labels above fields; errors below with `aria-invalid` + `aria-describedby`; first invalid field receives focus on submit.
@@ -98,7 +99,7 @@ Document Cloudflare test keys and Resend's onboarding sender for local developme
 ## Accessibility & UX
 
 - Visible focus, 44px tap targets, no placeholder-only labels.
-- Consent copy includes a real link to `/[locale]/privacy`.
+- Consent notice includes a real link to `/[locale]/privacy`.
 - Success/error announced via `aria-live`.
 - Turnstile iframe has a visible label nearby: `Xác minh bạn không phải robot` / `Verify you are human`.
 
@@ -138,3 +139,5 @@ npm test -- contact
 - Development falls back to Cloudflare's always-pass Turnstile keys when the env vars are blank; production fails closed if `TURNSTILE_SECRET_KEY` is missing. The secret never reaches the client.
 - The success panel's reset is a button that clears the form in place; it does not navigate.
 - Resend failures and rejected captcha/rate attempts log only `{ requestId, result }` — no names, emails, messages, or IPs.
+- **2026-11-30 product revision:** removed the required consent checkbox. Submitting the form now implies consent; a small notice near the button links to the Privacy page.
+- Replaced `@marsidev/react-turnstile` with a local explicit-render `TurnstileWidget` (`src/components/contact/turnstile-widget.tsx`). The library keeps script readiness in module-level state, which can get stuck if the visitor navigates away while Turnstile is still loading; the local wrapper never renders into a detached container and removes the widget defensively.

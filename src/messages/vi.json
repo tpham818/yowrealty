@@ -264,7 +264,7 @@
       "message": "Nội dung",
       "messageHint": "Cho chúng tôi biết khu vực, ngân sách và thời gian bạn dự kiến.",
       "characterCount": "{count}/{max} ký tự",
-      "consent": "Tôi đồng ý với <privacy>Chính sách quyền riêng tư</privacy> và việc YOW Realty liên hệ về yêu cầu này.",
+      "consentNotice": "Khi nhấn {button}, bạn đồng ý với <privacy>Chính sách quyền riêng tư</privacy> và việc YOW Realty liên hệ về yêu cầu này.",
       "captchaLabel": "Xác minh bạn không phải robot",
       "captchaUnavailable": "Hiện chưa thể xác minh. Vui lòng gọi điện hoặc gửi email cho chúng tôi.",
       "submit": "Gửi tin nhắn",
@@ -313,7 +313,6 @@
       "messageRequired": "Vui lòng nhập nội dung tin nhắn.",
       "messageTooShort": "Nội dung cần ít nhất 10 ký tự.",
       "messageTooLong": "Nội dung không được quá 2.000 ký tự.",
-      "consentRequired": "Vui lòng đồng ý với Chính sách quyền riêng tư.",
       "captchaRequired": "Vui lòng hoàn tất bước xác minh."
     }
   },

@@ -131,7 +131,7 @@ export function buildMapStyle(url: string, locale: "vi" | "en") {
 - `maxBounds`: `[107.9, 15.85] – [108.45, 16.25]`; `minZoom: 9.5`, `maxZoom: 18`.
 - Navigation control top-right; scale control bottom-left; attribution control visible and not collapsed.
 - Disable rotation and pitch for simplicity (`dragRotate={false}`).
-- `reuseMaps` on the wrapper to avoid remounts in dev.
+- Do **not** set `reuseMaps`: react-map-gl then retains the Map across route unmounts, and returning to a listing via browser Back can freeze the tab. Let React remount the map.
 
 ## Markers
 
@@ -228,3 +228,9 @@ curl -I -H "Range: bytes=0-1" https://tiles.yowrealty.com/vietnam-2026-11.pmtile
   `scripts/fetch-map-assets.sh` to restore any missing files.
 - MapLibre v6 requires an absolute sprite URL; `buildMapStyle` resolves it
   against `window.location.origin` at runtime.
+- **2026-11-30 regression fix:** removed `reuseMaps` from the map wrapper.
+  React-map-gl's reused Map instance survived route unmounts, and client-side
+  Back to a listing stalled the tab on the main thread. Browser Back also
+  restores the route tree without a usable map instance, so `ListingMapLoader`
+  now remounts the map once when a path is revisited, keeping markers and
+  popups interactive.

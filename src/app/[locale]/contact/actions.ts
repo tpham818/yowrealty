@@ -68,7 +68,6 @@ export async function submitContact(
     messageRequired: t("messageRequired"),
     messageTooShort: t("messageTooShort"),
     messageTooLong: t("messageTooLong"),
-    consentRequired: t("consentRequired"),
     captchaRequired: t("captchaRequired"),
   };
 
