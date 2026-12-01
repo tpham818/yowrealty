@@ -23,12 +23,17 @@ export interface RemoteImageProps extends Omit<
  * Cards and pages must render photos through this component, never
  * `next/image` directly. YOW-0014 replaces the loader here with R2
  * derivatives without touching call sites.
+ *
+ * `unoptimized` defaults to true because the current Unsplash URLs already
+ * request a 1200px derivative; routing them through `/_next/image` would add a
+ * second optimizer hop. YOW-0014 can opt specific R2 keys back in.
  */
 export function RemoteImage({
   src,
   alt,
   sizes,
   priority = false,
+  unoptimized = true,
   className,
   ...props
 }: RemoteImageProps) {
@@ -39,6 +44,7 @@ export function RemoteImage({
       alt={alt}
       sizes={sizes}
       preload={priority}
+      unoptimized={unoptimized}
       className={cn("object-cover", className)}
     />
   );

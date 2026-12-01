@@ -1,7 +1,7 @@
 import { getTranslations } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
-import { getSimilarListings } from "@/lib/listings/repository";
+import { getSimilarListingsCached } from "@/lib/listings/queries";
 import type { Listing } from "@/types/listing";
 
 import { ListingCard } from "./listing-card";
@@ -19,7 +19,7 @@ export async function ListingSimilarHomes({
   locale,
 }: ListingSimilarHomesProps) {
   const t = await getTranslations({ locale, namespace: "listing.detail" });
-  const similar = await getSimilarListings(listing, SIMILAR_LIMIT);
+  const similar = await getSimilarListingsCached(listing, SIMILAR_LIMIT);
 
   if (similar.length === 0) {
     return null;

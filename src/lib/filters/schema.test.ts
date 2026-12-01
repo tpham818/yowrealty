@@ -2,12 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { ListingFilters } from "@/types/listing";
 
-import {
-  parseFilters,
-  serializeFilters,
-  switchListingKind,
-  toListingFilters,
-} from "./schema";
+import { toListingFilters } from "./parsers";
+import { parseFilters, serializeFilters, switchListingKind } from "./schema";
 
 describe("parseFilters", () => {
   it("parses valid values and the default sort", () => {

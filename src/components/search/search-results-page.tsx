@@ -1,39 +1,129 @@
 import { Suspense } from "react";
 
-import { FilterBarFallback } from "@/components/filters/filter-bar-fallback";
 import type { Locale } from "@/i18n/routing";
-import { getListings } from "@/lib/listings/repository";
-import type { ListingKind } from "@/types/listing";
+import { filtersToSearchParams, parseFilters } from "@/lib/filters/schema";
+import { getPriceCeilingFromMax } from "@/lib/filters/price-range";
+import {
+  encodeCursorStack,
+  parsePagination,
+  pushCursorTrail,
+  RESULTS_PAGE_SIZE,
+} from "@/lib/listings/pagination";
+import {
+  getListingsPageCached,
+  getMaxPriceCached,
+} from "@/lib/listings/queries";
+import type { ListingFilters, ListingKind } from "@/types/listing";
 
 import { ResultsExplorer } from "./results-explorer";
-import { ResultsView } from "./results-view";
+import { ResultsLoading } from "./results-loading";
+import { ResultsPagination } from "./results-pagination";
 
-/**
- * Static results route shell.
- *
- * The server loads the full dataset for the route's kind at build time. The
- * client explorer reads filters from the URL and filters locally, so the HTML
- * is identical for every query string and safe to cache at the edge.
- */
-export async function SearchResultsPage({
-  kind,
-  locale,
-}: {
+type SearchParams = Record<string, string | string[] | undefined>;
+
+export interface SearchResultsPageProps {
   kind: ListingKind;
   locale: Locale;
-}) {
-  const listings = await getListings({ kind });
+  /** Resolved inside the Suspense boundary: reading it is a runtime API. */
+  searchParams: Promise<SearchParams>;
+}
+
+/**
+ * Server results route shell.
+ *
+ * `searchParams` is awaited inside `<Suspense>` so the route keeps a static
+ * shell and streams the filtered page. Postgres performs filtering, sorting and
+ * keyset pagination; the client explorer only handles map interaction and URL
+ * updates.
+ */
+export function SearchResultsPage({
+  kind,
+  locale,
+  searchParams,
+}: SearchResultsPageProps) {
+  return (
+    <Suspense fallback={<ResultsLoading />}>
+      <ResultsData kind={kind} locale={locale} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+function rawValue(value: string | string[] | undefined): string | null {
+  const raw = Array.isArray(value) ? value[0] : value;
+
+  return raw?.trim() || null;
+}
+
+function resultsHref(
+  kind: ListingKind,
+  filters: ListingFilters,
+  cursor: string | null,
+  trail: readonly string[],
+): string {
+  const params = filtersToSearchParams(filters);
+
+  if (cursor) {
+    params.set("cursor", cursor);
+  }
+
+  if (trail.length > 0) {
+    params.set("trail", encodeCursorStack(trail));
+  }
+
+  const search = params.toString();
+  const path = kind === "sale" ? "/buy" : "/rent";
+
+  return search ? `${path}?${search}` : path;
+}
+
+async function ResultsData({
+  kind,
+  locale,
+  searchParams,
+}: SearchResultsPageProps) {
+  const params = await searchParams;
+  const filters = parseFilters(params);
+  const pagination = parsePagination(params);
+  const currentCursor = pagination.cursor ? rawValue(params.cursor) : null;
+  const [page, maxPrice] = await Promise.all([
+    getListingsPageCached({ ...filters, kind }, locale, {
+      cursor: currentCursor,
+      limit: RESULTS_PAGE_SIZE,
+    }),
+    getMaxPriceCached(kind),
+  ]);
+  const priceCeiling = getPriceCeilingFromMax(maxPrice, locale, kind);
+  const totalPages = Math.max(1, Math.ceil(page.total / page.pageSize));
+  const pageNumber = Math.min(pagination.trail.length + 1, totalPages);
+  const nextHref = page.nextCursor
+    ? resultsHref(
+        kind,
+        filters,
+        page.nextCursor,
+        pushCursorTrail(pagination.trail, currentCursor),
+      )
+    : null;
+  const previousCursor = pagination.trail.at(-1) ?? null;
+  const previousHref = previousCursor
+    ? resultsHref(kind, filters, previousCursor, pagination.trail.slice(0, -1))
+    : null;
 
   return (
-    <Suspense
-      fallback={
-        <>
-          <FilterBarFallback />
-          <ResultsView locale={locale} kind={kind} results={listings} />
-        </>
+    <ResultsExplorer
+      listings={page.listings}
+      total={page.total}
+      kind={kind}
+      locale={locale}
+      priceCeiling={priceCeiling}
+      pagination={
+        <ResultsPagination
+          locale={locale}
+          page={pageNumber}
+          totalPages={totalPages}
+          previousHref={previousHref}
+          nextHref={nextHref}
+        />
       }
-    >
-      <ResultsExplorer listings={listings} kind={kind} locale={locale} />
-    </Suspense>
+    />
   );
 }

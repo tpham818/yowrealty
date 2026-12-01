@@ -51,6 +51,20 @@ export function nextPriceCeiling(value: number): number {
  * English ceilings are clean dollar amounts rather than converted VND values.
  * The bound always sits above the most expensive listing.
  */
+export function getPriceCeilingFromMax(
+  maxVnd: number,
+  locale: Locale,
+  kind: ListingKind,
+): number {
+  if (maxVnd <= 0) {
+    return fromDisplayPrice(FALLBACK_CEILING[kind][locale], locale);
+  }
+
+  const displayCeiling = nextPriceCeiling(toDisplayPrice(maxVnd, locale));
+
+  return fromDisplayPrice(displayCeiling, locale);
+}
+
 export function getPriceCeilingVnd(
   listings: readonly Listing[],
   locale: Locale,
@@ -62,13 +76,7 @@ export function getPriceCeilingVnd(
     maxVnd = Math.max(maxVnd, getListingSummary(listing).maxPriceVnd);
   }
 
-  if (maxVnd <= 0) {
-    return fromDisplayPrice(FALLBACK_CEILING[kind][locale], locale);
-  }
-
-  const displayCeiling = nextPriceCeiling(toDisplayPrice(maxVnd, locale));
-
-  return fromDisplayPrice(displayCeiling, locale);
+  return getPriceCeilingFromMax(maxVnd, locale, kind);
 }
 
 /** A locale-sized slider step that yields roughly 200 positions. */

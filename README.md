@@ -1,17 +1,19 @@
 # YOW Realty
 
 Bilingual (Vietnamese-first, English optional) real estate site for Da Nang,
-Vietnam. Zillow-inspired search and listing experience, built static-first with
-typed mock data behind a repository interface.
+Vietnam. Zillow-inspired search and listing experience backed by Postgres, with
+fixtures retained as test data and a rollback path.
 
 ## Stack
 
-- [Next.js 16](https://nextjs.org) (App Router, `src/`, Turbopack)
+- [Next.js 16](https://nextjs.org) (App Router, `src/`, Turbopack, Cache
+  Components)
 - React 19 + TypeScript (strict)
 - Tailwind CSS v4 (CSS-first config in `src/app/globals.css`)
 - [shadcn/ui](https://ui.shadcn.com) (new-york style, Radix primitives, neutral)
 - [next-intl](https://next-intl.dev) v4 (`/vi` default, `/en`, URL-prefixed)
-- Vitest + Testing Library (jsdom)
+- Neon Postgres + Drizzle ORM (`@neondatabase/serverless`, `drizzle-kit`)
+- Vitest + Testing Library (jsdom) + PGlite for SQL integration tests
 
 ## Prerequisites
 
@@ -33,22 +35,71 @@ per locale from canonical VND/m² values.
 
 ## Commands
 
-| Command              | Purpose                           |
-| -------------------- | --------------------------------- |
-| `npm run dev`        | Start the Turbopack dev server    |
-| `npm run build`      | Production build                  |
-| `npm start`          | Serve the production build        |
-| `npm run lint`       | ESLint (`eslint .`)               |
-| `npm run typecheck`  | TypeScript, no emit               |
-| `npm test`           | Vitest, single run                |
-| `npm run test:watch` | Vitest, watch mode                |
-| `npm run format`     | Prettier + Tailwind class sorting |
+| Command                 | Purpose                           |
+| ----------------------- | --------------------------------- |
+| `npm run dev`           | Start the Turbopack dev server    |
+| `npm run build`         | Production build                  |
+| `npm start`             | Serve the production build        |
+| `npm run lint`          | ESLint (`eslint .`)               |
+| `npm run typecheck`     | TypeScript, no emit               |
+| `npm test`              | Vitest, single run                |
+| `npm run test:watch`    | Vitest, watch mode                |
+| `npm run format`        | Prettier + Tailwind class sorting |
+| `npm run db:generate`   | Generate a Drizzle migration      |
+| `npm run db:migrate`    | Apply migrations (`DIRECT_URL`)   |
+| `npm run db:seed`       | Upsert fixture data (idempotent)  |
+| `npm run db:seed:reset` | Delete + reseed (local only)      |
+| `npm run db:studio`     | Open Drizzle Studio               |
 
 ## Environment
 
 Every variable lives in [`.env.example`](./.env.example) with notes. `.env*`
-files are git-ignored; commit only `.env.example`. No variables are required to
-build or run the foundation placeholder.
+files are git-ignored; commit only `.env.example`. Without `DATABASE_URL` the
+app reads fixtures, so tests and a no-env local build still work.
+
+## Database (Neon + Drizzle)
+
+Listings live in Neon Postgres through the Vercel Marketplace. The public site,
+home featured row and listing detail pages all read the same tables the staff
+dashboard writes. `src/lib/listings/repository.ts` keeps the async signatures;
+`LISTINGS_DATA_SOURCE=fixtures` selects the fixture rollback path.
+
+```bash
+# Once per environment, with DIRECT_URL set to the unpooled connection string:
+npm run db:migrate
+npm run db:seed          # safe to re-run; upserts by slug/natural key
+npm run db:seed:reset    # local development only
+```
+
+- **Connections:** runtime reads use the pooled `DATABASE_URL` through Neon's
+  HTTP driver. Migrations and the seed use `DIRECT_URL`; the seed's WebSocket
+  pool supports the dependent writes and transactions the HTTP driver cannot.
+- **Migrations:** commit everything under [`drizzle/`](./drizzle). Run
+  `npm run db:migrate` in CI or as a deliberate deploy step, never per request.
+  `0000_init_listings.sql` enables `unaccent` + `pg_trgm`, adds the search
+  trigger and creates the `listing_summary` materialized view (refreshed after
+  writes).
+- **Preview branches:** connect the Neon integration in Vercel so every preview
+  deployment gets its own database branch. A preview must never write
+  production; `db:seed --reset` is refused when `NODE_ENV` or `VERCEL_ENV` is
+  `production`.
+- **Search:** `search_text` is a normalized, diacritic-free document written by
+  the seed/dashboard (`buildListingSearchText`); a trigger turns it into
+  `search_vector`. Filters, sorting and keyset pagination run in SQL, and every
+  public query filters `status = 'published'`.
+- **Caching:** per-filter results are cached for 60s (`cacheLife` in
+  `src/lib/listings/queries.ts`) and tagged `listings`. After a write (YOW-0015)
+  call `revalidateListings({ slug })` in `src/lib/listings/revalidate.ts`; it
+  refreshes the summary view, expires the tags/routes and purges Cloudflare when
+  `CLOUDFLARE_ZONE_ID`/`CLOUDFLARE_API_TOKEN` are set.
+- **Media:** rows store R2 object keys, never absolute CDN URLs. Public URLs are
+  derived from `NEXT_PUBLIC_MEDIA_BASE_URL` at read time; only the temporary
+  Unsplash `external_url` used by mock data is absolute. `RemoteImage` currently
+  renders pre-sized remote URLs (`unoptimized`) so no `/_next/image` request is
+  made; YOW-0014 switches the loader to R2 derivatives.
+
+SQL integration tests run the real migrations and seed against in-process
+PGlite, so `npm test` needs no database server.
 
 ## Map tiles and assets
 
@@ -90,10 +141,14 @@ src/
     layout/ home/ listings/ filters/ map/ contact/
   i18n/           # routing, request config, navigation, locale guard
   lib/
-    data/ filters/ format/ i18n/ seo/
+    data/         # fixtures (test data + rollback), taxonomy, media pool
+    db/           # Drizzle schema, Neon client, seed, maintenance
+    filters/ format/ i18n/ listings/ seo/
   messages/       # vi.json, en.json
   types/
   proxy.ts        # next-intl locale middleware
+drizzle/          # committed SQL migrations + snapshots
+scripts/          # seed and asset helpers
 docs/tickets/     # implementation tickets
 public/brand/
 ```

@@ -13,9 +13,18 @@ export async function generateMetadata({
   return buildResultsMetadata(locale, "sale");
 }
 
-export default async function BuyPage({ params }: PageProps<"/[locale]/buy">) {
+export default async function BuyPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/buy">) {
   const { locale: rawLocale } = await params;
   const locale = resolveLocale(rawLocale);
 
-  return <SearchResultsPage kind="sale" locale={locale} />;
+  return (
+    <SearchResultsPage
+      kind="sale"
+      locale={locale}
+      searchParams={searchParams}
+    />
+  );
 }

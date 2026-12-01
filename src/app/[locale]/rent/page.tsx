@@ -15,9 +15,16 @@ export async function generateMetadata({
 
 export default async function RentPage({
   params,
+  searchParams,
 }: PageProps<"/[locale]/rent">) {
   const { locale: rawLocale } = await params;
   const locale = resolveLocale(rawLocale);
 
-  return <SearchResultsPage kind="rent" locale={locale} />;
+  return (
+    <SearchResultsPage
+      kind="rent"
+      locale={locale}
+      searchParams={searchParams}
+    />
+  );
 }

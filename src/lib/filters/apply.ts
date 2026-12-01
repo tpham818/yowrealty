@@ -1,4 +1,5 @@
 import type { Locale } from "@/i18n/routing";
+import { compareSlugs } from "@/lib/listings/slug";
 import { getListingSummary } from "@/lib/listings/summary";
 import type { Listing, ListingFilters, ListingSort } from "@/types/listing";
 
@@ -17,16 +18,16 @@ import {
 } from "./predicates";
 
 /**
- * Pure, synchronous filtering shared by the build-time repository and the
- * browser-side results page. Keeping this out of the repository module means
- * the client never re-imports the fixture set.
+ * Pure, synchronous filtering, sorting and parity comparison for the fixture
+ * repository and tests. The public results page filters in Postgres; keeping
+ * this out of the server repository means the client never re-imports fixtures.
  */
 
 export const DEFAULT_SORT: ListingSort = "recommended";
 export const DEFAULT_LOCALE: Locale = "vi";
 
 function compareBySlug(a: Listing, b: Listing): number {
-  return a.slug.localeCompare(b.slug);
+  return compareSlugs(a.slug, b.slug);
 }
 
 function compareRecommended(a: Listing, b: Listing): number {

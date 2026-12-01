@@ -48,6 +48,10 @@ export interface District {
 export interface ListingImage {
   url: string;
   alt: LocalizedText;
+  /** Seed/R2 metadata; the `fill` layout does not require it at render time. */
+  width?: number;
+  height?: number;
+  blurDataUrl?: string;
 }
 
 export interface ListingAddress {

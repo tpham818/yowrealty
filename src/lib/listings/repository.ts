@@ -1,130 +1,114 @@
-import type { Locale } from "@/i18n/routing";
-import { DISTRICTS } from "@/lib/data/districts";
-import { ALL_LISTINGS } from "@/lib/data/listings";
-import {
-  applyFilters,
-  compareListings,
-  DEFAULT_LOCALE,
-} from "@/lib/filters/apply";
-import type { District, Listing, ListingFilters } from "@/types/listing";
+import "server-only";
 
-import { getListingSummary } from "./summary";
+import type { Locale } from "@/i18n/routing";
+import { getDb, isDatabaseConfigured } from "@/lib/db/client";
+import { DEFAULT_LOCALE } from "@/lib/filters/apply";
+import type {
+  District,
+  Listing,
+  ListingFilters,
+  ListingKind,
+} from "@/types/listing";
+
+import {
+  createDbListingRepository,
+  type DbListingRepository,
+  type PageOptions,
+} from "./db-repository";
+import * as fixtures from "./fixture-repository";
+import type { ListingPage } from "./pagination";
+
+export type { ListingPage, PageOptions };
 
 /**
  * Listing repository.
  *
- * Signatures are async even though fixtures are local, so replacing the data
- * source with an API or database later (YOW-0007 scale threshold) does not
- * change call sites or UI code.
- */
-
-/**
- * Apply every parsed filter and sort. Returns a new array; fixtures are never
- * mutated.
+ * Signatures stay async so pages and cards do not care whether data comes from
+ * Postgres or the fixture rollback path.
  *
- * `locale` is not part of the URL filter object, so callers pass it separately
- * (defaults to VI) purely for query matching.
+ * Source selection:
+ * - `LISTINGS_DATA_SOURCE=database` always uses Postgres (build fails if the
+ *   connection string is missing).
+ * - `LISTINGS_DATA_SOURCE=fixtures` always uses fixtures (rollback path).
+ * - Unset: Postgres when `DATABASE_URL` is configured, otherwise fixtures so
+ *   tests and a no-env local build still work.
  */
+const SOURCE = process.env.LISTINGS_DATA_SOURCE?.trim().toLowerCase();
+const USE_DATABASE =
+  SOURCE === "database" || (SOURCE !== "fixtures" && isDatabaseConfigured());
+
+let cachedDbRepository: DbListingRepository | null = null;
+
+function databaseRepository(): DbListingRepository {
+  cachedDbRepository ??= createDbListingRepository(getDb());
+
+  return cachedDbRepository;
+}
+
 export async function getListings(
   filters: ListingFilters = {},
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Listing[]> {
-  return applyFilters(ALL_LISTINGS, filters, locale);
+  return USE_DATABASE
+    ? databaseRepository().getListings(filters, locale)
+    : fixtures.getListings(filters, locale);
+}
+
+export async function getListingsPage(
+  filters: ListingFilters = {},
+  locale: Locale = DEFAULT_LOCALE,
+  options: PageOptions = {},
+): Promise<ListingPage> {
+  return USE_DATABASE
+    ? databaseRepository().getListingsPage(filters, locale, options)
+    : fixtures.getListingsPage(filters, locale, options);
 }
 
 export async function getListingBySlug(slug: string): Promise<Listing | null> {
-  return ALL_LISTINGS.find((listing) => listing.slug === slug) ?? null;
+  return USE_DATABASE
+    ? databaseRepository().getListingBySlug(slug)
+    : fixtures.getListingBySlug(slug);
 }
 
 export async function getFeaturedListings(limit: number): Promise<Listing[]> {
-  if (limit <= 0) {
-    return [];
-  }
-
-  return ALL_LISTINGS.filter((listing) => listing.featured)
-    .sort(compareListings("recommended"))
-    .slice(0, limit);
+  return USE_DATABASE
+    ? databaseRepository().getFeaturedListings(limit)
+    : fixtures.getFeaturedListings(limit);
 }
 
-/**
- * Featured listings for the home page, topped up with the newest listings
- * when fewer than `limit` are marked featured so the row is always full.
- */
 export async function getFeaturedOrNewestListings(
   limit: number,
 ): Promise<Listing[]> {
-  if (limit <= 0) {
-    return [];
-  }
-
-  const featured = await getFeaturedListings(limit);
-
-  if (featured.length >= limit) {
-    return featured;
-  }
-
-  const featuredIds = new Set(featured.map((listing) => listing.id));
-  const newest = ALL_LISTINGS.filter((listing) => !featuredIds.has(listing.id))
-    .sort(compareListings("newest"))
-    .slice(0, limit - featured.length);
-
-  return [...featured, ...newest];
+  return USE_DATABASE
+    ? databaseRepository().getFeaturedOrNewestListings(limit)
+    : fixtures.getFeaturedOrNewestListings(limit);
 }
 
-/**
- * Related listings of the same kind, ranked by shared district, then shared
- * property type, then featured status and closeness in price.
- */
 export async function getSimilarListings(
   listing: Listing,
   limit: number,
 ): Promise<Listing[]> {
-  if (limit <= 0) {
-    return [];
-  }
-
-  const summary = getListingSummary(listing);
-  const midpoint = (summary.minPriceVnd + summary.maxPriceVnd) / 2;
-  const candidates = ALL_LISTINGS.filter(
-    (candidate) =>
-      candidate.slug !== listing.slug && candidate.kind === listing.kind,
-  );
-
-  return candidates
-    .map((candidate) => {
-      const candidateSummary = getListingSummary(candidate);
-      const candidateMidpoint =
-        (candidateSummary.minPriceVnd + candidateSummary.maxPriceVnd) / 2;
-      let score = 0;
-
-      if (candidate.address.district === listing.address.district) {
-        score += 4;
-      }
-
-      if (candidate.propertyType === listing.propertyType) {
-        score += 2;
-      }
-
-      if (candidate.featured) {
-        score += 1;
-      }
-
-      return {
-        listing: candidate,
-        score,
-        priceDistance: Math.abs(candidateMidpoint - midpoint) / midpoint,
-      };
-    })
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        a.priceDistance - b.priceDistance ||
-        a.listing.slug.localeCompare(b.listing.slug),
-    )
-    .slice(0, limit)
-    .map((candidate) => candidate.listing);
+  return USE_DATABASE
+    ? databaseRepository().getSimilarListings(listing, limit)
+    : fixtures.getSimilarListings(listing, limit);
 }
 
 export async function getDistricts(): Promise<District[]> {
-  return DISTRICTS;
+  return USE_DATABASE
+    ? databaseRepository().getDistricts()
+    : fixtures.getDistricts();
+}
+
+/** Largest published price for a kind, used to size the price slider. */
+export async function getMaxPrice(kind: ListingKind): Promise<number> {
+  return USE_DATABASE
+    ? databaseRepository().getMaxPrice(kind)
+    : fixtures.getMaxPrice(kind);
+}
+
+/** Slugs for the sitemap; unpublished rows are never returned. */
+export async function getPublishedListingSlugs(): Promise<string[]> {
+  return USE_DATABASE
+    ? databaseRepository().getPublishedListingSlugs()
+    : fixtures.getPublishedListingSlugs();
 }

@@ -234,6 +234,20 @@ export const IMAGES = {
 
 export type ImageKey = keyof typeof IMAGES;
 
+/**
+ * Media metadata stored alongside each listing image.
+ *
+ * Every pool URL requests a 1200px-wide derivative. The blur value is a flat
+ * neutral placeholder rather than a per-photo LQIP: the UI renders fixed-aspect
+ * frames, so it only needs to avoid a white flash before the photo paints.
+ */
+export const IMAGE_MEDIA = {
+  width: 1200,
+  height: 800,
+  blurDataUrl:
+    "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxMC40NzYiPjxyZWN0IHdpZHRoPSIxNiIgaGVpZ2h0PSIxMC40NzYiIGZpbGw9IiNlNWU1ZTUiLz48L3N2Zz4=",
+} as const;
+
 /** Resolve pool keys into the `images` array stored on a listing. */
 export function listingImages(...keys: ImageKey[]): ListingImage[] {
   return keys.map((key) => IMAGES[key]);

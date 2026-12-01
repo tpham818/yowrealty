@@ -1,6 +1,8 @@
 # YOW-0013 — Listings database, seed & server-side search
 
-**Status:** Todo — approved 2026-11-30; part of launch (after YOW-0012).
+**Status:** In review — 2026-12-01 (schema, seed, server-side search/pagination
+and PGlite parity tests complete; Neon branch/CI migration and p95 sign-off
+happen at deploy).
 **Depends on:** YOW-0012 (contact), YOW-0004 (repository)
 **Blocks:** YOW-0014 (security/CDN), YOW-0015 (staff dashboard)
 **Size:** L

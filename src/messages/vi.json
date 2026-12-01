@@ -172,6 +172,12 @@
       "emptyDescription": "Hãy thử bỏ bớt một vài bộ lọc để xem thêm kết quả.",
       "clear": "Xóa bộ lọc"
     },
+    "pagination": {
+      "label": "Các trang kết quả",
+      "previous": "Trang trước",
+      "next": "Trang sau",
+      "pageOf": "Trang {page}/{totalPages}"
+    },
     "map": {
       "label": "Bản đồ",
       "open": "Mở bản đồ",

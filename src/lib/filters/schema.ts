@@ -1,11 +1,3 @@
-import {
-  type inferParserType,
-  parseAsArrayOf,
-  parseAsFloat,
-  parseAsInteger,
-  parseAsString,
-  parseAsStringLiteral,
-} from "nuqs";
 import { z } from "zod";
 
 import type { Locale } from "@/i18n/routing";
@@ -213,54 +205,6 @@ export function parseFilters(input: RawFilterInput): ListingFilters {
   filters.sort = parseField(fields.sort, values.sort) ?? "recommended";
 
   return filters;
-}
-
-/** nuqs parsers used by the results page. Same keys as the URL schema. */
-export const filterParsers = {
-  q: parseAsString,
-  minPrice: parseAsInteger,
-  maxPrice: parseAsInteger,
-  beds: parseAsInteger,
-  baths: parseAsFloat,
-  types: parseAsArrayOf(parseAsStringLiteral(PROPERTY_TYPES)),
-  amenities: parseAsArrayOf(parseAsStringLiteral(AMENITIES)),
-  views: parseAsArrayOf(parseAsStringLiteral(VIEWS)),
-  minArea: parseAsFloat,
-  maxArea: parseAsFloat,
-  keywords: parseAsString,
-  sort: parseAsStringLiteral(LISTING_SORTS).withDefault("recommended"),
-};
-
-export type FilterQueryState = inferParserType<typeof filterParsers>;
-
-function toRawValue(
-  value: string | number | null | undefined,
-): string | undefined {
-  return value === null || value === undefined ? undefined : String(value);
-}
-
-/**
- * Normalize parsed URL state through the same pure pipeline as a deep link, so
- * out-of-range numbers and inverted ranges behave identically on first load and
- * after a history change.
- */
-export function toListingFilters(
-  state: Partial<FilterQueryState>,
-): ListingFilters {
-  return parseFilters({
-    q: toRawValue(state.q),
-    minPrice: toRawValue(state.minPrice),
-    maxPrice: toRawValue(state.maxPrice),
-    beds: toRawValue(state.beds),
-    baths: toRawValue(state.baths),
-    types: state.types?.join(","),
-    amenities: state.amenities?.join(","),
-    views: state.views?.join(","),
-    minArea: toRawValue(state.minArea),
-    maxArea: toRawValue(state.maxArea),
-    keywords: toRawValue(state.keywords),
-    sort: toRawValue(state.sort),
-  });
 }
 
 export function filtersToSearchParams(

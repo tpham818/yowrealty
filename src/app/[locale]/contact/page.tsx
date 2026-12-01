@@ -8,7 +8,7 @@ import { ContactIntro } from "@/components/contact/contact-intro";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import type { Locale } from "@/i18n/routing";
 import type { ContactListingContext } from "@/lib/contact/types";
-import { getListingBySlug } from "@/lib/listings/repository";
+import { getListingBySlugCached } from "@/lib/listings/queries";
 
 type ContactPageProps = PageProps<"/[locale]/contact">;
 
@@ -55,7 +55,7 @@ async function ContactFormSection({
   const { listing: rawListing } = await searchParams;
   const rawSlug = Array.isArray(rawListing) ? rawListing[0] : rawListing;
   const slug = rawSlug?.trim() ?? "";
-  const listing = slug.length > 0 ? await getListingBySlug(slug) : null;
+  const listing = slug.length > 0 ? await getListingBySlugCached(slug) : null;
   const context: ContactListingContext | null = listing
     ? { slug: listing.slug, title: listing.title[locale] }
     : null;

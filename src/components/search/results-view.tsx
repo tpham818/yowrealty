@@ -11,6 +11,10 @@ export interface ResultsViewProps {
   locale: Locale;
   kind: ListingKind;
   results: readonly Listing[];
+  /** Total matches across all pages; defaults to the visible page size. */
+  total?: number;
+  /** Previous/next page links; omitted on the first/only page. */
+  pagination?: ReactNode;
   /** Map node supplied by the client explorer; a skeleton in the fallback. */
   map?: ReactNode;
   /** Sort control supplied by the client explorer; omitted in the fallback. */
@@ -37,6 +41,8 @@ export function ResultsView({
   locale,
   kind,
   results,
+  total = results.length,
+  pagination,
   map,
   sort,
   emptyAction,
@@ -51,7 +57,7 @@ export function ResultsView({
   const t = useTranslations("filters.results");
   const title = t(kind === "sale" ? "title.sale" : "title.rent");
   const count = t(kind === "sale" ? "count.sale" : "count.rent", {
-    count: results.length,
+    count: total,
   });
 
   return (
@@ -89,56 +95,61 @@ export function ResultsView({
           className="flex-1 pb-24 lg:overflow-y-auto lg:pb-0"
         >
           {results.length > 0 ? (
-            <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-1 xl:grid-cols-2">
-              {results.map((listing, index) => (
-                <li
-                  key={listing.id}
-                  data-listing-id={listing.id}
-                  className="min-w-0"
-                  onPointerEnter={
-                    onListingHover
-                      ? () => onListingHover(listing.id)
-                      : undefined
-                  }
-                  onPointerLeave={
-                    onListingHover ? () => onListingHover(null) : undefined
-                  }
-                  onFocus={
-                    onListingHover
-                      ? () => onListingHover(listing.id)
-                      : undefined
-                  }
-                  onBlur={
-                    onListingHover
-                      ? (event) => {
-                          const next = event.relatedTarget;
+            <>
+              <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-1 xl:grid-cols-2">
+                {results.map((listing, index) => (
+                  <li
+                    key={listing.id}
+                    data-listing-id={listing.id}
+                    className="min-w-0"
+                    onPointerEnter={
+                      onListingHover
+                        ? () => onListingHover(listing.id)
+                        : undefined
+                    }
+                    onPointerLeave={
+                      onListingHover ? () => onListingHover(null) : undefined
+                    }
+                    onFocus={
+                      onListingHover
+                        ? () => onListingHover(listing.id)
+                        : undefined
+                    }
+                    onBlur={
+                      onListingHover
+                        ? (event) => {
+                            const next = event.relatedTarget;
 
-                          if (
-                            !(next instanceof Node) ||
-                            !event.currentTarget.contains(next)
-                          ) {
-                            onListingHover(null);
+                            if (
+                              !(next instanceof Node) ||
+                              !event.currentTarget.contains(next)
+                            ) {
+                              onListingHover(null);
+                            }
                           }
-                        }
-                      : undefined
-                  }
-                  onClick={
-                    onListingSelect
-                      ? () => onListingSelect(listing.id)
-                      : undefined
-                  }
-                >
-                  <ListingCard
-                    listing={listing}
-                    locale={locale}
-                    variant="list"
-                    priority={index < 2}
-                    highlighted={hoveredListingId === listing.id}
-                    selected={selectedListingId === listing.id}
-                  />
-                </li>
-              ))}
-            </ul>
+                        : undefined
+                    }
+                    onClick={
+                      onListingSelect
+                        ? () => onListingSelect(listing.id)
+                        : undefined
+                    }
+                  >
+                    <ListingCard
+                      listing={listing}
+                      locale={locale}
+                      variant="list"
+                      priority={index < 2}
+                      highlighted={hoveredListingId === listing.id}
+                      selected={selectedListingId === listing.id}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {pagination ? (
+                <div className="px-3 pb-4 sm:px-4">{pagination}</div>
+              ) : null}
+            </>
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-3 px-6 py-16 text-center">
               <span className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">

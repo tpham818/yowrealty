@@ -1,11 +1,6 @@
 import type { Locale } from "@/i18n/routing";
-import { getDistrict } from "@/lib/data/districts";
-import {
-  AMENITY_LABELS,
-  KIND_LABELS,
-  PROPERTY_TYPE_LABELS,
-  VIEW_LABELS,
-} from "@/lib/data/taxonomy";
+import { normalizeSearchText } from "@/lib/filters/text";
+import { buildListingSearchText } from "@/lib/listings/search-text";
 import type {
   Amenity,
   DistrictId,
@@ -17,8 +12,8 @@ import type {
 } from "@/types/listing";
 
 /**
- * Pure filter predicates shared by the repository (build time) and the
- * browser-side results page (YOW-0007).
+ * Pure filter predicates used by the fixture repository/parity tests. The
+ * Postgres repository mirrors these semantics in SQL (`db-repository.ts`).
  *
  * Semantics:
  * - Bed, bath filters are "at least" filters, like Zillow: `beds=2` matches a
@@ -30,18 +25,7 @@ import type {
  * - An empty selection means "no constraint".
  */
 
-const DIACRITIC_MARKS = /[\u0300-\u036f]/g;
-
-/** Lowercase, strip Vietnamese diacritics and collapse whitespace. */
-export function normalizeSearchText(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(DIACRITIC_MARKS, "")
-    .replace(/đ/g, "d")
-    .replace(/\s+/g, " ")
-    .trim();
-}
+export { normalizeSearchText };
 
 export function matchesKind(listing: Listing, kind?: ListingKind): boolean {
   return kind === undefined || listing.kind === kind;
@@ -108,52 +92,17 @@ export function matchesFeatured(listing: Listing, featured?: boolean): boolean {
   return featured === undefined || Boolean(listing.featured) === featured;
 }
 
-function buildSearchText(listing: Listing, locale: Locale): string {
-  const secondary: Locale = locale === "vi" ? "en" : "vi";
-  const district = getDistrict(listing.address.district);
-
-  const parts: string[] = [
-    // Primary-locale copy first; the secondary locale widens matches for
-    // cross-language queries such as an English "villa" in the VI UI.
-    listing.title[locale],
-    listing.description[locale],
-    listing.address.street[locale],
-    listing.address.ward[locale],
-    listing.title[secondary],
-    listing.description[secondary],
-    listing.address.street[secondary],
-    listing.address.ward[secondary],
-    KIND_LABELS[listing.kind].vi,
-    KIND_LABELS[listing.kind].en,
-    PROPERTY_TYPE_LABELS[listing.propertyType].vi,
-    PROPERTY_TYPE_LABELS[listing.propertyType].en,
-  ];
-
-  if (district) {
-    parts.push(district.name.vi, district.name.en);
-  }
-
-  for (const amenity of listing.amenities) {
-    parts.push(AMENITY_LABELS[amenity].vi, AMENITY_LABELS[amenity].en);
-  }
-
-  for (const view of listing.views) {
-    parts.push(VIEW_LABELS[view].vi, VIEW_LABELS[view].en);
-  }
-
-  return parts.join(" ");
-}
-
 /**
  * Case- and diacritic-insensitive search across title, description, address,
  * district, property type and the localized amenity/view vocabulary.
  *
  * Every whitespace-separated token must appear, so "bien my khe" matches
- * "Villa ... biển Mỹ Khê".
+ * "Villa ... biển Mỹ Khê". `locale` is accepted for call-site compatibility;
+ * the search document intentionally contains both locales.
  */
 export function matchesQuery(
   listing: Listing,
-  locale: Locale,
+  _locale: Locale,
   q?: string,
 ): boolean {
   const query = normalizeSearchText(q ?? "");
@@ -162,7 +111,7 @@ export function matchesQuery(
     return true;
   }
 
-  const haystack = normalizeSearchText(buildSearchText(listing, locale));
+  const haystack = buildListingSearchText(listing);
 
   return query.split(" ").every((token) => haystack.includes(token));
 }

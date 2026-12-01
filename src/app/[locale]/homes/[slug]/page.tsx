@@ -15,7 +15,8 @@ import { ListingSimilarHomes } from "@/components/listings/listing-similar-homes
 import { ListingMapLoader } from "@/components/map/listing-map-loader";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { getListingBreadcrumbs } from "@/lib/listings/breadcrumbs";
-import { getListingBySlug, getListings } from "@/lib/listings/repository";
+import { getListingBySlugCached } from "@/lib/listings/queries";
+import { getPublishedListingSlugs } from "@/lib/listings/repository";
 import {
   buildListingStructuredData,
   serializeJsonLd,
@@ -23,9 +24,9 @@ import {
 import { buildListingMetadata } from "@/lib/seo/listing-metadata";
 
 export async function generateStaticParams() {
-  const listings = await getListings();
+  const slugs = await getPublishedListingSlugs();
 
-  return listings.map((listing) => ({ slug: listing.slug }));
+  return slugs.map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -33,7 +34,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/homes/[slug]">): Promise<Metadata> {
   const { locale: rawLocale, slug } = await params;
   const locale = resolveLocale(rawLocale);
-  const listing = await getListingBySlug(slug);
+  const listing = await getListingBySlugCached(slug);
 
   if (!listing) {
     notFound();
@@ -49,7 +50,7 @@ export default async function ListingDetailPage({
 }: PageProps<"/[locale]/homes/[slug]">) {
   const { locale: rawLocale, slug } = await params;
   const locale = resolveLocale(rawLocale);
-  const listing = await getListingBySlug(slug);
+  const listing = await getListingBySlugCached(slug);
 
   if (!listing) {
     notFound();

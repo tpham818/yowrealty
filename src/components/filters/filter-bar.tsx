@@ -9,7 +9,7 @@ import {
   filterParsers,
   toListingFilters,
   type FilterQueryState,
-} from "@/lib/filters/schema";
+} from "@/lib/filters/parsers";
 import type { ListingKind } from "@/types/listing";
 
 import { AllFiltersTrigger } from "./all-filters-trigger";
@@ -33,12 +33,15 @@ export function FilterBar({ kind, locale, priceCeiling }: FilterBarProps) {
   const [state, setState] = useQueryStates(filterParsers, {
     history: "replace",
     scroll: false,
+    // Filters change the server query, so navigation must render the server
+    // component instead of only rewriting the URL.
+    shallow: false,
   });
   const filters = toListingFilters(state);
 
   const update = useCallback(
     (values: Partial<FilterQueryState>) => {
-      void setState(values);
+      void setState({ ...values, cursor: null, trail: null });
     },
     [setState],
   );

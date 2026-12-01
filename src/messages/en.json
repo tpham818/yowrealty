@@ -172,6 +172,12 @@
       "emptyDescription": "Try removing a filter or two to see more results.",
       "clear": "Clear filters"
     },
+    "pagination": {
+      "label": "Results pages",
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {page} of {totalPages}"
+    },
     "map": {
       "label": "Map",
       "open": "Open map",

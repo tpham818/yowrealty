@@ -1,0 +1,91 @@
+import "server-only";
+
+import { cacheLife, cacheTag } from "next/cache";
+
+import type { Locale } from "@/i18n/routing";
+import type { Listing, ListingFilters, ListingKind } from "@/types/listing";
+
+import { LISTINGS_TAG, listingTag } from "./cache";
+import type { ListingPage, PageOptions } from "./repository";
+import {
+  getFeaturedOrNewestListings,
+  getListingBySlug,
+  getListingsPage,
+  getMaxPrice,
+  getPublishedListingSlugs,
+  getSimilarListings,
+} from "./repository";
+
+/**
+ * Cached read wrappers.
+ *
+ * Results are cached per filter tuple for a minute (stale-while-revalidate:
+ * 30s stale, 60s revalidate) and tagged so a publish/unpublish can invalidate
+ * every affected route. Short-lived caches are excluded from prerenders, so
+ * the results page streams fresh data into its Suspense shell.
+ */
+const FILTER_CACHE_LIFE = {
+  stale: 30,
+  revalidate: 60,
+  expire: 300,
+} as const;
+
+export async function getListingsPageCached(
+  filters: ListingFilters,
+  locale: Locale,
+  options: PageOptions = {},
+): Promise<ListingPage> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG);
+
+  return getListingsPage(filters, locale, options);
+}
+
+export async function getListingBySlugCached(
+  slug: string,
+): Promise<Listing | null> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG, listingTag(slug));
+
+  return getListingBySlug(slug);
+}
+
+export async function getFeaturedOrNewestListingsCached(
+  limit: number,
+): Promise<Listing[]> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG);
+
+  return getFeaturedOrNewestListings(limit);
+}
+
+export async function getSimilarListingsCached(
+  listing: Listing,
+  limit: number,
+): Promise<Listing[]> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG, listingTag(listing.slug));
+
+  return getSimilarListings(listing, limit);
+}
+
+/** Upper price bound for the slider; changes only when listings are written. */
+export async function getMaxPriceCached(kind: ListingKind): Promise<number> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG);
+
+  return getMaxPrice(kind);
+}
+
+export async function getPublishedListingSlugsCached(): Promise<string[]> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG);
+
+  return getPublishedListingSlugs();
+}

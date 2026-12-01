@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useQueryStates } from "nuqs";
 import { useTranslations } from "next-intl";
 
@@ -8,14 +15,12 @@ import { FilterBar } from "@/components/filters/filter-bar";
 import { ListingMapLoader } from "@/components/map/listing-map-loader";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/routing";
-import { applyFilters } from "@/lib/filters/apply";
-import { getPriceCeilingVnd } from "@/lib/filters/price-range";
 import {
   filterParsers,
-  serializeFilters,
   toListingFilters,
   type FilterQueryState,
-} from "@/lib/filters/schema";
+} from "@/lib/filters/parsers";
+import { serializeFilters } from "@/lib/filters/schema";
 import { useIsomorphicLayoutEffect } from "@/lib/hooks/use-isomorphic-layout-effect";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
@@ -30,27 +35,39 @@ import { ResultsView } from "./results-view";
 import { SortSelect } from "./sort-select";
 
 export interface ResultsExplorerProps {
+  /** One server-paginated page of matching listings. */
   listings: readonly Listing[];
+  /** Total matches across all pages, used for the count and map label. */
+  total: number;
   kind: ListingKind;
   locale: Locale;
+  /** Slider upper bound derived from the unfiltered dataset. */
+  priceCeiling: number;
+  /** Previous/next page links rendered by the server component. */
+  pagination?: ReactNode;
 }
 
 /**
- * Browser-side results explorer: the URL is the only filter state, and every
- * change filters the listings already on the page without a server round trip.
+ * Client shell for server-filtered results.
  *
- * Map selection and hover are deliberately local state rather than URL state:
- * they are transient and must not create history entries.
+ * The URL remains the only filter state, but filter changes now navigate to the
+ * server component (nuqs `shallow: false`) and Postgres does the search,
+ * sorting and pagination. This component only owns transient map selection,
+ * hover and scroll restoration.
  */
 export function ResultsExplorer({
   listings,
+  total,
   kind,
   locale,
+  priceCeiling,
+  pagination,
 }: ResultsExplorerProps) {
   const t = useTranslations("filters.results");
   const [state, setState] = useQueryStates(filterParsers, {
     history: "replace",
     scroll: false,
+    shallow: false,
   });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -61,17 +78,13 @@ export function ResultsExplorer({
 
   const filters = useMemo(() => toListingFilters(state), [state]);
   const filterStateKey = useMemo(() => serializeFilters(filters), [filters]);
-  const listStateKey = `results:list:${kind}:${filterStateKey}`;
-  const windowStateKey = `results:window:${kind}:${filterStateKey}`;
+  const pageStateKey = `${filterStateKey}|${state.cursor ?? ""}|${
+    state.trail ?? ""
+  }`;
+  const results = listings;
+  const listStateKey = `results:list:${kind}:${pageStateKey}`;
+  const windowStateKey = `results:window:${kind}:${pageStateKey}`;
   const mapStateKey = `results:map:${kind}`;
-  const results = useMemo(
-    () => applyFilters(listings, { ...filters, kind }, locale),
-    [filters, kind, listings, locale],
-  );
-  const priceCeiling = useMemo(
-    () => getPriceCeilingVnd(listings, locale, kind),
-    [kind, listings, locale],
-  );
 
   // Stable filter identity for the map's fit-bounds effect. Sorting changes
   // the array order but not this key, so it never refits.
@@ -150,8 +163,8 @@ export function ResultsExplorer({
   }, [reducedMotion, selectedListingId]);
 
   // Returning from a listing restores the list position on desktop and the
-  // window position on mobile. Keys include the URL filter state, so a new
-  // filter combination starts at the top instead of inheriting a stale offset.
+  // window position on mobile. Keys include the URL filter/page state, so a new
+  // result set starts at the top instead of inheriting a stale offset.
   useIsomorphicLayoutEffect(() => {
     const container = listRef.current;
 
@@ -203,7 +216,7 @@ export function ResultsExplorer({
   }, [isDesktop, windowStateKey]);
 
   function updateSort(sort: FilterQueryState["sort"]) {
-    void setState({ sort });
+    void setState({ sort, cursor: null, trail: null });
   }
 
   function clearFilters() {
@@ -215,7 +228,7 @@ export function ResultsExplorer({
       listings={results}
       locale={locale}
       resultKey={resultKey}
-      resultCount={results.length}
+      resultCount={total}
       selectedListingId={selectedListingId}
       hoveredListingId={hoveredListingId}
       onHoverChange={handleHover}
@@ -231,6 +244,7 @@ export function ResultsExplorer({
         locale={locale}
         kind={kind}
         results={results}
+        total={total}
         map={map}
         sort={
           <SortSelect
@@ -248,7 +262,7 @@ export function ResultsExplorer({
             listings={results}
             locale={locale}
             resultKey={resultKey}
-            resultCount={results.length}
+            resultCount={total}
             selectedListingId={selectedListingId}
             hoveredListingId={hoveredListingId}
             onHoverChange={handleHover}
@@ -256,6 +270,7 @@ export function ResultsExplorer({
             persistKey={mapStateKey}
           />
         }
+        pagination={pagination}
         selectedListingId={selectedListingId}
         hoveredListingId={hoveredListingId}
         onListingHover={handleHover}

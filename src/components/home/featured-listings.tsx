@@ -4,13 +4,13 @@ import { getTranslations } from "next-intl/server";
 import { ListingCard } from "@/components/listings/listing-card";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getFeaturedOrNewestListings } from "@/lib/listings/repository";
+import { getFeaturedOrNewestListingsCached } from "@/lib/listings/queries";
 
 const FEATURED_LIMIT = 4;
 
 export async function HomeFeaturedListings({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "home.featured" });
-  const listings = await getFeaturedOrNewestListings(FEATURED_LIMIT);
+  const listings = await getFeaturedOrNewestListingsCached(FEATURED_LIMIT);
 
   if (listings.length === 0) {
     return null;
