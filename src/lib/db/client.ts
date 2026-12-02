@@ -42,8 +42,8 @@ export function getDb(): AppDatabase {
 
   if (!url) {
     throw new Error(
-      "DATABASE_URL is not set. Configure the pooled Neon connection string, " +
-        "or set LISTINGS_DATA_SOURCE=fixtures for a fixture-backed build.",
+      "DATABASE_URL is not set. Configure the pooled Neon connection string " +
+        "(migrations and the seed also need DIRECT_URL).",
     );
   }
 

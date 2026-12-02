@@ -4,7 +4,8 @@ import { RENT_LISTINGS } from "./rent";
 import { SALE_LISTINGS } from "./sale";
 
 /**
- * The full fixture set. UI code must read listings through
- * `@/lib/listings/repository`, never by importing this array directly.
+ * The launch fixture set: seed input and expected-output data for parity tests.
+ * Runtime listings come from Postgres through `@/lib/listings/repository`;
+ * change real listings through the staff dashboard, not this array.
  */
 export const ALL_LISTINGS: Listing[] = [...SALE_LISTINGS, ...RENT_LISTINGS];

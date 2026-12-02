@@ -20,9 +20,7 @@ export function isAdminDatabaseReady(): boolean {
 
 export function getAdminRepository(): AdminRepository {
   if (!isDatabaseConfigured()) {
-    throw new Error(
-      "The admin dashboard requires DATABASE_URL. Fixture data is read-only.",
-    );
+    throw new Error("The admin dashboard requires DATABASE_URL.");
   }
 
   cached ??= createAdminRepository(getDb());

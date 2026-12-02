@@ -13,10 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      # The app falls back to fixtures without DATABASE_URL; keep CI free of
-      # secrets and exercise the same no-env path as a local build.
       NEXT_TELEMETRY_DISABLED: "1"
       NEXT_PUBLIC_ALLOW_INDEXING: "false"
+      # The build prerenders listing pages, so it needs a seeded Postgres.
+      # Unit tests use in-process PGlite and ignore these. Values match the
+      # local docker-compose stack, not a secret.
+      DATABASE_URL: postgres://yow:yow@127.0.0.1:5433/yowrealty
+      DIRECT_URL: postgres://yow:yow@127.0.0.1:5433/yowrealty
+      NEON_LOCAL_PROXY_URL: http://127.0.0.1:4444/sql
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +44,12 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Start Postgres and seed
+        run: |
+          docker compose up -d --wait postgres neon-proxy
+          npm run db:migrate
+          npm run db:seed
+
       - name: Build
         run: npm run build
 
@@ -55,7 +65,6 @@ jobs:
       # Cloudflare's always-pass Turnstile test sitekey. The smoke suite only
       # submits an empty form, so no server-side verification runs.
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA"
-      LISTINGS_DATA_SOURCE: fixtures
     steps:
       - uses: actions/checkout@v4
 
@@ -70,7 +79,8 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      # The Playwright webServer builds the production app with fixtures.
+      # The Playwright webServer starts the compose database, migrates and seeds
+      # it, then builds the production app against it.
       - name: Public smoke + axe
         run: npm run test:e2e
 

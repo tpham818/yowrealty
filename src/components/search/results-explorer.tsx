@@ -41,6 +41,8 @@ export interface ResultsExplorerProps {
   total: number;
   kind: ListingKind;
   locale: Locale;
+  /** Current date from `getListingsNow()`, used by cards and map popups. */
+  now: Date;
   /** Slider upper bound derived from the unfiltered dataset. */
   priceCeiling: number;
   /** Previous/next page links rendered by the server component. */
@@ -60,6 +62,7 @@ export function ResultsExplorer({
   total,
   kind,
   locale,
+  now,
   priceCeiling,
   pagination,
 }: ResultsExplorerProps) {
@@ -227,6 +230,7 @@ export function ResultsExplorer({
     <ListingMapLoader
       listings={results}
       locale={locale}
+      now={now}
       resultKey={resultKey}
       resultCount={total}
       selectedListingId={selectedListingId}
@@ -244,6 +248,7 @@ export function ResultsExplorer({
         locale={locale}
         kind={kind}
         results={results}
+        now={now}
         total={total}
         map={map}
         sort={
@@ -261,6 +266,7 @@ export function ResultsExplorer({
           <MobileMapSheet
             listings={results}
             locale={locale}
+            now={now}
             resultKey={resultKey}
             resultCount={total}
             selectedListingId={selectedListingId}

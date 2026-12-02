@@ -87,7 +87,7 @@ test.describe("public smoke", () => {
     const initialCount = await count.textContent();
 
     await page.getByRole("button", { name: "Bộ lọc khác" }).click();
-    await page.getByRole("checkbox", { name: "Hồ bơi" }).click();
+    await page.getByRole("checkbox", { name: "Hồ bơi", exact: true }).click();
     await page.getByRole("button", { name: "Áp dụng" }).click();
 
     await expect(page).toHaveURL(/amenities=pool/);

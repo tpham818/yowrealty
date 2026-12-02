@@ -72,6 +72,8 @@ type MapStatus = "loading" | "ready" | "error";
 export interface ListingMapProps {
   listings: readonly Listing[];
   locale: Locale;
+  /** Current date from `getListingsNow()`, used by the popup's newness badge. */
+  now: Date;
   /** Stable key for the filtered set; changes on filters, not sort/selection. */
   resultKey: string;
   resultCount: number;
@@ -114,6 +116,7 @@ function isTileError(event: { error?: Error; sourceId?: string }): boolean {
 export function ListingMap({
   listings,
   locale,
+  now,
   resultKey,
   resultCount,
   selectedListingId = null,
@@ -412,6 +415,7 @@ export function ListingMap({
                   key={selectedListing.id}
                   listing={selectedListing}
                   locale={locale}
+                  now={now}
                 />
               </Popup>
             ) : null}

@@ -12,8 +12,8 @@ import type {
 } from "@/types/listing";
 
 /**
- * Pure filter predicates used by the fixture repository/parity tests. The
- * Postgres repository mirrors these semantics in SQL (`db-repository.ts`).
+ * Pure filter predicates used by the parity suite. The Postgres repository
+ * mirrors these semantics in SQL (`db-repository.ts`).
  *
  * Semantics:
  * - Bed, bath filters are "at least" filters, like Zillow: `beds=2` matches a

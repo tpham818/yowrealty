@@ -1,6 +1,6 @@
 import { DatabaseZapIcon } from "lucide-react";
 
-/** Shown when the dashboard runs without DATABASE_URL (fixtures are read-only). */
+/** Shown when the dashboard runs without DATABASE_URL. */
 export function ConfigNotice({ message }: { message: string }) {
   return (
     <div className="rounded-xl border border-border bg-card p-6 shadow-card">

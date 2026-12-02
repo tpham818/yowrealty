@@ -4,13 +4,19 @@ import { getTranslations } from "next-intl/server";
 import { ListingCard } from "@/components/listings/listing-card";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { getFeaturedOrNewestListingsCached } from "@/lib/listings/queries";
+import {
+  getFeaturedOrNewestListingsCached,
+  getListingsNow,
+} from "@/lib/listings/queries";
 
 const FEATURED_LIMIT = 4;
 
 export async function HomeFeaturedListings({ locale }: { locale: Locale }) {
-  const t = await getTranslations({ locale, namespace: "home.featured" });
-  const listings = await getFeaturedOrNewestListingsCached(FEATURED_LIMIT);
+  const [t, listings, now] = await Promise.all([
+    getTranslations({ locale, namespace: "home.featured" }),
+    getFeaturedOrNewestListingsCached(FEATURED_LIMIT),
+    getListingsNow(),
+  ]);
 
   if (listings.length === 0) {
     return null;
@@ -43,6 +49,7 @@ export async function HomeFeaturedListings({ locale }: { locale: Locale }) {
               listing={listing}
               locale={locale}
               variant="grid"
+              now={now}
             />
           ))}
         </div>

@@ -15,6 +15,8 @@ import { SpecRow } from "./spec-row";
 export interface ListingDetailHeaderProps {
   listing: Listing;
   locale: Locale;
+  /** Current date from `getListingsNow()`, threaded through from the page. */
+  now: Date;
 }
 
 /**
@@ -24,6 +26,7 @@ export interface ListingDetailHeaderProps {
 export function ListingDetailHeader({
   listing,
   locale,
+  now,
 }: ListingDetailHeaderProps) {
   const t = useTranslations("listing");
   const detailT = useTranslations("listing.detail");
@@ -33,7 +36,7 @@ export function ListingDetailHeader({
   const websiteUrl =
     listing.listingType === "building" ? listing.websiteUrl : undefined;
   const isLand = listing.propertyType === "land";
-  const isNew = isNewListing(listing.listedAt);
+  const isNew = isNewListing(listing.listedAt, now);
   const district = getDistrict(listing.address.district);
   const address = [
     listing.address.street,

@@ -35,6 +35,9 @@
 # production
 /build
 
+# internal planning tickets (kept locally, not published)
+/docs/tickets/
+
 # misc
 .DS_Store
 *.pem

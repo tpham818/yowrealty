@@ -11,6 +11,8 @@ export interface ResultsViewProps {
   locale: Locale;
   kind: ListingKind;
   results: readonly Listing[];
+  /** Current date from `getListingsNow()`, used by the cards' newness badges. */
+  now: Date;
   /** Total matches across all pages; defaults to the visible page size. */
   total?: number;
   /** Previous/next page links; omitted on the first/only page. */
@@ -41,6 +43,7 @@ export function ResultsView({
   locale,
   kind,
   results,
+  now,
   total = results.length,
   pagination,
   map,
@@ -141,6 +144,7 @@ export function ResultsView({
                       variant="list"
                       priority={index < 2}
                       headingLevel={2}
+                      now={now}
                       highlighted={hoveredListingId === listing.id}
                       selected={selectedListingId === listing.id}
                     />

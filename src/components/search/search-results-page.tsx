@@ -10,6 +10,7 @@ import {
   RESULTS_PAGE_SIZE,
 } from "@/lib/listings/pagination";
 import {
+  getListingsNow,
   getListingsPageCached,
   getMaxPriceCached,
 } from "@/lib/listings/queries";
@@ -85,12 +86,13 @@ async function ResultsData({
   const filters = parseFilters(params);
   const pagination = parsePagination(params);
   const currentCursor = pagination.cursor ? rawValue(params.cursor) : null;
-  const [page, maxPrice] = await Promise.all([
+  const [page, maxPrice, now] = await Promise.all([
     getListingsPageCached({ ...filters, kind }, locale, {
       cursor: currentCursor,
       limit: RESULTS_PAGE_SIZE,
     }),
     getMaxPriceCached(kind),
+    getListingsNow(),
   ]);
   const priceCeiling = getPriceCeilingFromMax(maxPrice, locale, kind);
   const totalPages = Math.max(1, Math.ceil(page.total / page.pageSize));
@@ -114,6 +116,7 @@ async function ResultsData({
       total={page.total}
       kind={kind}
       locale={locale}
+      now={now}
       priceCeiling={priceCeiling}
       pagination={
         <ResultsPagination

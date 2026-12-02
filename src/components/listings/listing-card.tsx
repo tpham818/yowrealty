@@ -20,8 +20,8 @@ export interface ListingCardProps {
   variant?: ListingCardVariant;
   /** Preload the image; use it for the first few cards above the fold. */
   priority?: boolean;
-  /** Injectable clock for deterministic "Mới" badges in tests. */
-  now?: Date;
+  /** Current date from `getListingsNow()`, threaded through from the server. */
+  now: Date;
   /** Hovered or selected from the map; darkens the border. */
   highlighted?: boolean;
   /** Selected marker; adds a persistent focus ring. */

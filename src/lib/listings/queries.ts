@@ -100,3 +100,23 @@ export async function getPublishedUnitPathsCached(): Promise<
 
   return getPublishedUnitPaths();
 }
+
+/**
+ * Current date for "Mới" / "New" badges.
+ *
+ * Cache Components rejects a raw clock read during prerender, and badge
+ * accuracy only needs day-level precision. One cached value serves every
+ * request for an hour, then refreshes.
+ */
+const CLOCK_CACHE_LIFE = {
+  stale: 60,
+  revalidate: 3_600,
+  expire: 86_400,
+} as const;
+
+export async function getListingsNow(): Promise<Date> {
+  "use cache";
+  cacheLife(CLOCK_CACHE_LIFE);
+
+  return new Date();
+}

@@ -24,6 +24,8 @@ const mapSpies = vi.hoisted(() => ({
   easeTo: vi.fn(),
 }));
 
+const NOW = new Date("2026-11-30T12:00:00Z");
+
 vi.mock("@/i18n/navigation", async () => {
   const React = await import("react");
   const { useLocale } = await import("next-intl");
@@ -162,6 +164,7 @@ function renderMap(
   const props: ListingMapProps = {
     listings,
     locale: "vi",
+    now: NOW,
     resultKey: listings
       .map((listing) => listing.id)
       .sort()

@@ -15,7 +15,7 @@ import { ListingSimilarHomes } from "@/components/listings/listing-similar-homes
 import { ListingMapLoader } from "@/components/map/listing-map-loader";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { getListingBreadcrumbs } from "@/lib/listings/breadcrumbs";
-import { getListingBySlugCached } from "@/lib/listings/queries";
+import { getListingBySlugCached, getListingsNow } from "@/lib/listings/queries";
 import { getPublishedListingSlugs } from "@/lib/listings/repository";
 import {
   buildListingStructuredData,
@@ -54,11 +54,14 @@ export default async function ListingDetailPage({
     notFound();
   }
 
-  const t = await getTranslations({ locale, namespace: "listing" });
-  const detailT = await getTranslations({
-    locale,
-    namespace: "listing.detail",
-  });
+  const [t, detailT, now] = await Promise.all([
+    getTranslations({ locale, namespace: "listing" }),
+    getTranslations({
+      locale,
+      namespace: "listing.detail",
+    }),
+    getListingsNow(),
+  ]);
 
   const kindLabel = t(
     listing.kind === "sale" ? "breadcrumb.sale" : "breadcrumb.rent",
@@ -103,7 +106,7 @@ export default async function ListingDetailPage({
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           <div className="min-w-0 space-y-10">
-            <ListingDetailHeader listing={listing} locale={locale} />
+            <ListingDetailHeader listing={listing} locale={locale} now={now} />
 
             <section
               aria-labelledby="listing-description-heading"
@@ -148,6 +151,7 @@ export default async function ListingDetailPage({
                 <ListingMapLoader
                   listings={[listing]}
                   locale={locale}
+                  now={now}
                   resultKey={listing.id}
                   resultCount={1}
                   readOnly

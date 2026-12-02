@@ -7,8 +7,8 @@ import { getListingSummary } from "./summary";
  * Rank related listings of the same kind by shared district, then shared
  * property type, then featured status, then closeness in price.
  *
- * Shared by the fixture and Postgres repositories so parity tests compare the
- * same ranking rules regardless of where the candidates came from.
+ * Kept as the expected-output ranking for the parity suite; the Postgres
+ * repository mirrors these rules in SQL.
  */
 export function rankSimilarListings(
   listing: Listing,

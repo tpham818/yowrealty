@@ -1,7 +1,10 @@
 import { getTranslations } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
-import { getSimilarListingsCached } from "@/lib/listings/queries";
+import {
+  getListingsNow,
+  getSimilarListingsCached,
+} from "@/lib/listings/queries";
 import type { Listing } from "@/types/listing";
 
 import { ListingCard } from "./listing-card";
@@ -21,10 +24,14 @@ export async function ListingSimilarHomes({
   locale,
   excludeListingId,
 }: ListingSimilarHomesProps) {
-  const t = await getTranslations({ locale, namespace: "listing.detail" });
-  const similar = (
-    await getSimilarListingsCached(listing, SIMILAR_LIMIT)
-  ).filter((candidate) => candidate.id !== excludeListingId);
+  const [t, candidates, now] = await Promise.all([
+    getTranslations({ locale, namespace: "listing.detail" }),
+    getSimilarListingsCached(listing, SIMILAR_LIMIT),
+    getListingsNow(),
+  ]);
+  const similar = candidates.filter(
+    (candidate) => candidate.id !== excludeListingId,
+  );
 
   if (similar.length === 0) {
     return null;
@@ -49,6 +56,7 @@ export async function ListingSimilarHomes({
             listing={candidate}
             locale={locale}
             variant="grid"
+            now={now}
           />
         ))}
       </div>

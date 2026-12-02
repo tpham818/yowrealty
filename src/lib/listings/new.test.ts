@@ -20,9 +20,4 @@ describe("isNewListing", () => {
     expect(isNewListing("2026-12-01", NOW)).toBe(false);
     expect(isNewListing("not-a-date", NOW)).toBe(false);
   });
-
-  it("defaults to the fixture reference date", () => {
-    expect(isNewListing("2026-11-24")).toBe(true);
-    expect(isNewListing("2026-11-15")).toBe(false);
-  });
 });

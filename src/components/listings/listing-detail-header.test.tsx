@@ -12,6 +12,7 @@ import viMessages from "@/messages/vi.json";
 import { ListingDetailHeader } from "./listing-detail-header";
 
 const MESSAGES = { vi: viMessages, en: enMessages } as const;
+const NOW = new Date("2026-11-30T12:00:00Z");
 
 function findBySlug(slug: string): Listing {
   const listing = ALL_LISTINGS.find((candidate) => candidate.slug === slug);
@@ -26,7 +27,7 @@ function findBySlug(slug: string): Listing {
 function renderHeader(listing: Listing, locale: Locale = "vi") {
   return render(
     <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
-      <ListingDetailHeader listing={listing} locale={locale} />
+      <ListingDetailHeader listing={listing} locale={locale} now={NOW} />
     </NextIntlClientProvider>,
   );
 }

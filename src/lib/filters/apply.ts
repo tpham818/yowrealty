@@ -18,9 +18,8 @@ import {
 } from "./predicates";
 
 /**
- * Pure, synchronous filtering, sorting and parity comparison for the fixture
- * repository and tests. The public results page filters in Postgres; keeping
- * this out of the server repository means the client never re-imports fixtures.
+ * Pure, synchronous filtering and sorting for the seed parity suite. The public
+ * site filters in Postgres; the repository imports only the shared defaults.
  */
 
 export const DEFAULT_SORT: ListingSort = "recommended";

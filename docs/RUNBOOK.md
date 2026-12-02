@@ -4,7 +4,7 @@ Operational procedures for the launch stack: Cloudflare → Vercel (Next.js) →
 Neon Postgres, with Cloudflare R2 for media and tiles.
 
 Related: [`docs/CLOUDFLARE.md`](./CLOUDFLARE.md), [`README.md`](../README.md),
-and the launch checklist in [`docs/tickets/YOW-0017-deploy.md`](./tickets/YOW-0017-deploy.md).
+and the launch checklist in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
 ## 1. Alarm triage
 

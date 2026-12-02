@@ -20,6 +20,7 @@ import { formatNumber } from "@/lib/format/number";
 import { getListingBreadcrumbs } from "@/lib/listings/breadcrumbs";
 import {
   getListingBySlugCached,
+  getListingsNow,
   getPublishedUnitPathsCached,
 } from "@/lib/listings/queries";
 import {
@@ -122,11 +123,12 @@ export default async function UnitDetailPage({
     notFound();
   }
 
-  const [t, detailT, detailVi, detailEn] = await Promise.all([
+  const [t, detailT, detailVi, detailEn, now] = await Promise.all([
     getTranslations({ locale, namespace: "listing" }),
     getTranslations({ locale, namespace: "listing.detail" }),
     getTranslations({ locale: "vi", namespace: "listing.detail" }),
     getTranslations({ locale: "en", namespace: "listing.detail" }),
+    getListingsNow(),
   ]);
   const titles = {
     vi: detailVi("unitTitle", { building: building.title.vi, unit: unit.name }),
@@ -182,7 +184,7 @@ export default async function UnitDetailPage({
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           <div className="min-w-0 space-y-10">
-            <ListingDetailHeader listing={listing} locale={locale} />
+            <ListingDetailHeader listing={listing} locale={locale} now={now} />
 
             <p className="text-sm text-muted-foreground">
               <span className="inline-flex rounded-full border border-border bg-card px-3 py-1 font-medium text-ink">
@@ -241,6 +243,7 @@ export default async function UnitDetailPage({
                 <ListingMapLoader
                   listings={[listing]}
                   locale={locale}
+                  now={now}
                   resultKey={listing.id}
                   resultCount={1}
                   readOnly

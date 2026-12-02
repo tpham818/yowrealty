@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { Locale } from "@/i18n/routing";
-import { getDb, isDatabaseConfigured } from "@/lib/db/client";
+import { getDb } from "@/lib/db/client";
 import { DEFAULT_LOCALE } from "@/lib/filters/apply";
 import type {
   District,
@@ -15,7 +15,6 @@ import {
   type DbListingRepository,
   type PageOptions,
 } from "./db-repository";
-import * as fixtures from "./fixture-repository";
 import type { ListingPage } from "./pagination";
 
 export type { ListingPage, PageOptions };
@@ -23,20 +22,12 @@ export type { ListingPage, PageOptions };
 /**
  * Listing repository.
  *
- * Signatures stay async so pages and cards do not care whether data comes from
- * Postgres or the fixture rollback path.
- *
- * Source selection:
- * - `LISTINGS_DATA_SOURCE=database` always uses Postgres (build fails if the
- *   connection string is missing).
- * - `LISTINGS_DATA_SOURCE=fixtures` always uses fixtures (rollback path).
- * - Unset: Postgres when `DATABASE_URL` is configured, otherwise fixtures so
- *   tests and a no-env local build still work.
+ * Every public read goes through Postgres; there is no fixture fallback.
+ * Signatures stay async so pages and cards do not depend on the query layer.
+ * Tests exercise the same SQL through `createDbListingRepository` with an
+ * in-process PGlite database (`@/lib/db/testing`), so they never call this
+ * module and never need `DATABASE_URL`.
  */
-const SOURCE = process.env.LISTINGS_DATA_SOURCE?.trim().toLowerCase();
-const USE_DATABASE =
-  SOURCE === "database" || (SOURCE !== "fixtures" && isDatabaseConfigured());
-
 let cachedDbRepository: DbListingRepository | null = null;
 
 function databaseRepository(): DbListingRepository {
@@ -49,9 +40,7 @@ export async function getListings(
   filters: ListingFilters = {},
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Listing[]> {
-  return USE_DATABASE
-    ? databaseRepository().getListings(filters, locale)
-    : fixtures.getListings(filters, locale);
+  return databaseRepository().getListings(filters, locale);
 }
 
 export async function getListingsPage(
@@ -59,65 +48,47 @@ export async function getListingsPage(
   locale: Locale = DEFAULT_LOCALE,
   options: PageOptions = {},
 ): Promise<ListingPage> {
-  return USE_DATABASE
-    ? databaseRepository().getListingsPage(filters, locale, options)
-    : fixtures.getListingsPage(filters, locale, options);
+  return databaseRepository().getListingsPage(filters, locale, options);
 }
 
 export async function getListingBySlug(slug: string): Promise<Listing | null> {
-  return USE_DATABASE
-    ? databaseRepository().getListingBySlug(slug)
-    : fixtures.getListingBySlug(slug);
+  return databaseRepository().getListingBySlug(slug);
 }
 
 export async function getFeaturedListings(limit: number): Promise<Listing[]> {
-  return USE_DATABASE
-    ? databaseRepository().getFeaturedListings(limit)
-    : fixtures.getFeaturedListings(limit);
+  return databaseRepository().getFeaturedListings(limit);
 }
 
 export async function getFeaturedOrNewestListings(
   limit: number,
 ): Promise<Listing[]> {
-  return USE_DATABASE
-    ? databaseRepository().getFeaturedOrNewestListings(limit)
-    : fixtures.getFeaturedOrNewestListings(limit);
+  return databaseRepository().getFeaturedOrNewestListings(limit);
 }
 
 export async function getSimilarListings(
   listing: Listing,
   limit: number,
 ): Promise<Listing[]> {
-  return USE_DATABASE
-    ? databaseRepository().getSimilarListings(listing, limit)
-    : fixtures.getSimilarListings(listing, limit);
+  return databaseRepository().getSimilarListings(listing, limit);
 }
 
 export async function getDistricts(): Promise<District[]> {
-  return USE_DATABASE
-    ? databaseRepository().getDistricts()
-    : fixtures.getDistricts();
+  return databaseRepository().getDistricts();
 }
 
 /** Largest published price for a kind, used to size the price slider. */
 export async function getMaxPrice(kind: ListingKind): Promise<number> {
-  return USE_DATABASE
-    ? databaseRepository().getMaxPrice(kind)
-    : fixtures.getMaxPrice(kind);
+  return databaseRepository().getMaxPrice(kind);
 }
 
 /** Slugs for the sitemap; unpublished rows are never returned. */
 export async function getPublishedListingSlugs(): Promise<string[]> {
-  return USE_DATABASE
-    ? databaseRepository().getPublishedListingSlugs()
-    : fixtures.getPublishedListingSlugs();
+  return databaseRepository().getPublishedListingSlugs();
 }
 
 /** Nested unit paths for the sitemap and unit-page prerendering. */
 export async function getPublishedUnitPaths(): Promise<
   { slug: string; unitId: string }[]
 > {
-  return USE_DATABASE
-    ? databaseRepository().getPublishedUnitPaths()
-    : fixtures.getPublishedUnitPaths();
+  return databaseRepository().getPublishedUnitPaths();
 }

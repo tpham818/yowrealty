@@ -1,26 +1,48 @@
-import { describe, expect, it } from "vitest";
+// @vitest-environment node
+
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { DISTRICTS } from "@/lib/data/districts";
 import { ALL_LISTINGS } from "@/lib/data/listings";
-import { getListingSummary } from "@/lib/listings/summary";
+import { seedDatabase } from "@/lib/db/seed";
+import { createTestDatabase } from "@/lib/db/testing";
 
 import {
-  getDistricts,
-  getFeaturedListings,
-  getFeaturedOrNewestListings,
-  getListingBySlug,
-  getListings,
-  getSimilarListings,
-} from "./repository";
+  createDbListingRepository,
+  type DbListingRepository,
+} from "./db-repository";
+import { getListingSummary } from "./summary";
+
+/**
+ * Public listing behaviour against a real Postgres engine.
+ *
+ * PGlite runs the production migrations and the seed runs the same conversion
+ * as `npm run db:seed`, so these assertions exercise the SQL the site uses
+ * without needing a database server.
+ */
+let client: Awaited<ReturnType<typeof createTestDatabase>>["client"];
+let repo: DbListingRepository;
+
+beforeAll(async () => {
+  const testDatabase = await createTestDatabase();
+
+  client = testDatabase.client;
+  repo = createDbListingRepository(testDatabase.db);
+  await seedDatabase(testDatabase.db, { reset: true });
+});
+
+afterAll(async () => {
+  await client.close();
+});
 
 describe("getListings", () => {
   it("returns every listing by default", async () => {
-    await expect(getListings()).resolves.toHaveLength(ALL_LISTINGS.length);
+    await expect(repo.getListings()).resolves.toHaveLength(ALL_LISTINGS.length);
   });
 
   it("filters by kind", async () => {
-    const sale = await getListings({ kind: "sale" });
-    const rent = await getListings({ kind: "rent" });
+    const sale = await repo.getListings({ kind: "sale" });
+    const rent = await repo.getListings({ kind: "rent" });
 
     expect(sale).toHaveLength(24);
     expect(rent).toHaveLength(16);
@@ -29,7 +51,7 @@ describe("getListings", () => {
   });
 
   it("filters by price overlap", async () => {
-    const results = await getListings({
+    const results = await repo.getListings({
       kind: "sale",
       maxPrice: 2_100_000_000,
     });
@@ -49,8 +71,8 @@ describe("getListings", () => {
   });
 
   it("filters beds and baths with at-least semantics", async () => {
-    const byBeds = await getListings({ beds: 3 });
-    const byBaths = await getListings({ kind: "sale", baths: 3 });
+    const byBeds = await repo.getListings({ beds: 3 });
+    const byBaths = await repo.getListings({ kind: "sale", baths: 3 });
 
     expect(byBeds.length).toBeGreaterThan(0);
     expect(
@@ -62,7 +84,7 @@ describe("getListings", () => {
   });
 
   it("filters by area overlap", async () => {
-    const results = await getListings({ kind: "sale", minArea: 200 });
+    const results = await repo.getListings({ kind: "sale", minArea: 200 });
 
     expect(results.length).toBeGreaterThan(0);
     expect(
@@ -71,9 +93,11 @@ describe("getListings", () => {
   });
 
   it("ORs property types and ANDs amenities and views", async () => {
-    const villas = await getListings({ types: ["villa", "shophouse"] });
-    const poolAndGym = await getListings({ amenities: ["pool", "gym"] });
-    const seaAndMountain = await getListings({ views: ["sea", "mountain"] });
+    const villas = await repo.getListings({ types: ["villa", "shophouse"] });
+    const poolAndGym = await repo.getListings({ amenities: ["pool", "gym"] });
+    const seaAndMountain = await repo.getListings({
+      views: ["sea", "mountain"],
+    });
 
     expect(villas.length).toBeGreaterThan(0);
     expect(
@@ -103,8 +127,8 @@ describe("getListings", () => {
   });
 
   it("filters by district and featured", async () => {
-    const sonTra = await getListings({ district: "son-tra" });
-    const featured = await getListings({ featured: true });
+    const sonTra = await repo.getListings({ district: "son-tra" });
+    const featured = await repo.getListings({ featured: true });
 
     expect(sonTra.length).toBeGreaterThan(0);
     expect(
@@ -116,9 +140,9 @@ describe("getListings", () => {
   });
 
   it("searches title, address, amenities and both locales", async () => {
-    const myKhe = await getListings({ kind: "sale", q: "bien my khe" });
-    const pool = await getListings({ amenities: ["pool"], q: "ho boi" });
-    const english = await getListings({ q: "villa", kind: "sale" }, "en");
+    const myKhe = await repo.getListings({ kind: "sale", q: "bien my khe" });
+    const pool = await repo.getListings({ amenities: ["pool"], q: "ho boi" });
+    const english = await repo.getListings({ q: "villa", kind: "sale" }, "en");
 
     expect(
       myKhe.some((listing) => listing.slug === "son-tra-villa-my-khe-01"),
@@ -128,14 +152,14 @@ describe("getListings", () => {
   });
 
   it("applies the keywords filter", async () => {
-    const results = await getListings({ keywords: "sun symphony" });
+    const results = await repo.getListings({ keywords: "sun symphony" });
 
     expect(results).toHaveLength(1);
     expect(results[0]?.slug).toBe("son-tra-sun-symphony-residence-06");
   });
 
   it("sorts recommended by featured then newest", async () => {
-    const results = await getListings();
+    const results = await repo.getListings();
     const featured = results.filter((listing) => listing.featured);
 
     expect(results[0]?.featured).toBe(true);
@@ -151,9 +175,12 @@ describe("getListings", () => {
   });
 
   it("sorts newest, price-asc and price-desc", async () => {
-    const newest = await getListings({ sort: "newest" });
-    const cheapestSale = await getListings({ kind: "sale", sort: "price-asc" });
-    const priciestSale = await getListings({
+    const newest = await repo.getListings({ sort: "newest" });
+    const cheapestSale = await repo.getListings({
+      kind: "sale",
+      sort: "price-asc",
+    });
+    const priciestSale = await repo.getListings({
       kind: "sale",
       sort: "price-desc",
     });
@@ -189,30 +216,30 @@ describe("getListings", () => {
     }
   });
 
-  it("does not mutate the fixture array", async () => {
+  it("does not mutate the seed input", async () => {
     const before = ALL_LISTINGS.map((listing) => listing.slug);
 
-    await getListings({ sort: "price-asc" });
+    await repo.getListings({ sort: "price-asc" });
 
     expect(ALL_LISTINGS.map((listing) => listing.slug)).toEqual(before);
   });
 });
 
 describe("getListingBySlug", () => {
-  it("finds a fixture by slug", async () => {
-    const listing = await getListingBySlug("son-tra-azura-da-nang-03");
+  it("finds a seeded listing by slug", async () => {
+    const listing = await repo.getListingBySlug("son-tra-azura-da-nang-03");
 
     expect(listing?.listingType).toBe("building");
   });
 
   it("returns null for an unknown slug", async () => {
-    await expect(getListingBySlug("missing-listing")).resolves.toBeNull();
+    await expect(repo.getListingBySlug("missing-listing")).resolves.toBeNull();
   });
 });
 
 describe("getFeaturedListings", () => {
   it("returns featured listings in recommended order", async () => {
-    const featured = await getFeaturedListings(4);
+    const featured = await repo.getFeaturedListings(4);
 
     expect(featured).toHaveLength(4);
     expect(featured.every((listing) => listing.featured)).toBe(true);
@@ -220,13 +247,13 @@ describe("getFeaturedListings", () => {
   });
 
   it("returns an empty list for a non-positive limit", async () => {
-    await expect(getFeaturedListings(0)).resolves.toEqual([]);
+    await expect(repo.getFeaturedListings(0)).resolves.toEqual([]);
   });
 });
 
 describe("getFeaturedOrNewestListings", () => {
   it("returns featured listings when there are enough", async () => {
-    const listings = await getFeaturedOrNewestListings(4);
+    const listings = await repo.getFeaturedOrNewestListings(4);
 
     expect(listings).toHaveLength(4);
     expect(listings.every((listing) => listing.featured)).toBe(true);
@@ -237,7 +264,7 @@ describe("getFeaturedOrNewestListings", () => {
       (listing) => listing.featured,
     ).length;
     const limit = featuredCount + 3;
-    const listings = await getFeaturedOrNewestListings(limit);
+    const listings = await repo.getFeaturedOrNewestListings(limit);
 
     expect(listings).toHaveLength(limit);
     expect(new Set(listings.map((listing) => listing.id)).size).toBe(limit);
@@ -258,19 +285,19 @@ describe("getFeaturedOrNewestListings", () => {
   });
 
   it("returns an empty list for a non-positive limit", async () => {
-    await expect(getFeaturedOrNewestListings(0)).resolves.toEqual([]);
+    await expect(repo.getFeaturedOrNewestListings(0)).resolves.toEqual([]);
   });
 });
 
 describe("getSimilarListings", () => {
   it("returns related listings of the same kind", async () => {
-    const villa = await getListingBySlug("son-tra-villa-my-khe-01");
+    const villa = await repo.getListingBySlug("son-tra-villa-my-khe-01");
 
     if (!villa) {
-      throw new Error("Missing villa fixture");
+      throw new Error("Missing seeded villa");
     }
 
-    const similar = await getSimilarListings(villa, 4);
+    const similar = await repo.getSimilarListings(villa, 4);
 
     expect(similar).toHaveLength(4);
     expect(similar.every((listing) => listing.slug !== villa.slug)).toBe(true);
@@ -278,19 +305,19 @@ describe("getSimilarListings", () => {
   });
 
   it("returns an empty list for a non-positive limit", async () => {
-    const villa = await getListingBySlug("son-tra-villa-my-khe-01");
+    const villa = await repo.getListingBySlug("son-tra-villa-my-khe-01");
 
     if (!villa) {
-      throw new Error("Missing villa fixture");
+      throw new Error("Missing seeded villa");
     }
 
-    await expect(getSimilarListings(villa, 0)).resolves.toEqual([]);
+    await expect(repo.getSimilarListings(villa, 0)).resolves.toEqual([]);
   });
 });
 
 describe("getDistricts", () => {
   it("returns all seven districts", async () => {
-    const districts = await getDistricts();
+    const districts = await repo.getDistricts();
 
     expect(districts).toEqual(DISTRICTS);
     expect(districts.map((district) => district.id)).toEqual([

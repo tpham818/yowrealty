@@ -16,6 +16,8 @@ import type { Listing } from "@/types/listing";
 export interface ListingPopupProps {
   listing: Listing;
   locale: Locale;
+  /** Current date from `getListingsNow()`, passed down through the map. */
+  now: Date;
 }
 
 /**
@@ -23,13 +25,13 @@ export interface ListingPopupProps {
  * Both the photo and the details block link to the full listing; the carousel
  * controls stay above the photo link so they can navigate photos independently.
  */
-export function ListingPopup({ listing, locale }: ListingPopupProps) {
+export function ListingPopup({ listing, locale, now }: ListingPopupProps) {
   const t = useTranslations("listing");
   const summary = getListingSummary(listing);
   const isBuilding = listing.listingType === "building";
   const isLand = listing.propertyType === "land";
   const isRent = listing.kind === "rent";
-  const isNew = isNewListing(listing.listedAt);
+  const isNew = isNewListing(listing.listedAt, now);
 
   const price = isRent
     ? formatRentShort(summary.minPriceVnd, locale)

@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { getAdminDictionary } from "@/lib/admin/locale";
 import { toPreviewListing } from "@/lib/admin/preview";
 import { getAdminRepository } from "@/lib/admin/repository";
+import { getListingsNow } from "@/lib/listings/queries";
 import enMessages from "@/messages/en.json";
 import viMessages from "@/messages/vi.json";
 
@@ -46,6 +47,8 @@ export default async function AdminListingPreviewPage({
   if (!listing) {
     notFound();
   }
+
+  const now = await getListingsNow();
 
   const preview = toPreviewListing(listing);
   const title =
@@ -89,7 +92,11 @@ export default async function AdminListingPreviewPage({
 
           <div className="mt-8 space-y-10">
             {canRenderDetail ? (
-              <ListingDetailHeader listing={preview} locale={locale} />
+              <ListingDetailHeader
+                listing={preview}
+                locale={locale}
+                now={now}
+              />
             ) : (
               <div className="space-y-2">
                 <h2 className="font-display text-2xl font-semibold text-ink">

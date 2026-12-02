@@ -442,7 +442,7 @@ const en: AdminMessages = {
     versionConflict:
       "This listing changed since you opened it. Reload the page and try again.",
     databaseMissing:
-      "DATABASE_URL is not configured. The dashboard needs Postgres; fixture listings stay read-only.",
+      "DATABASE_URL is not configured. The dashboard needs Postgres.",
   },
   locale: {
     label: "Interface language",

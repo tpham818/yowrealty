@@ -21,6 +21,8 @@ import type { Listing } from "@/types/listing";
 export interface MobileMapSheetProps {
   listings: readonly Listing[];
   locale: Locale;
+  /** Current date from `getListingsNow()`, forwarded to the map popup. */
+  now: Date;
   resultKey: string;
   resultCount: number;
   selectedListingId: string | null;
@@ -37,6 +39,7 @@ export interface MobileMapSheetProps {
 export function MobileMapSheet({
   listings,
   locale,
+  now,
   resultKey,
   resultCount,
   selectedListingId,
@@ -91,6 +94,7 @@ export function MobileMapSheet({
               <ListingMapLoader
                 listings={listings}
                 locale={locale}
+                now={now}
                 resultKey={resultKey}
                 resultCount={resultCount}
                 selectedListingId={selectedListingId}
