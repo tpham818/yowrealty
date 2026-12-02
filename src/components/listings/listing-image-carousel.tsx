@@ -10,10 +10,15 @@ import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
 import type { ListingImage } from "@/types/listing";
 
+/** Cards and map popups show a short teaser, not the full gallery. */
+export const CARD_CAROUSEL_IMAGE_LIMIT = 5;
+
 export interface ListingImageCarouselProps {
   images: readonly ListingImage[];
   locale: Locale;
   sizes: string;
+  /** Cap the teaser carousel; the detail gallery lives in another component. */
+  maxImages?: number;
   /** Preload the current photo; use it for the first few cards above the fold. */
   priority?: boolean;
   /** Sizing classes for the photo frame. */
@@ -41,6 +46,7 @@ export function ListingImageCarousel({
   images,
   locale,
   sizes,
+  maxImages = CARD_CAROUSEL_IMAGE_LIMIT,
   priority = false,
   className,
   imageClassName,
@@ -51,10 +57,11 @@ export function ListingImageCarousel({
   const t = useTranslations("listing");
   const [photoIndex, setPhotoIndex] = useState(0);
 
-  const imageCount = images.length;
+  const visibleImages = maxImages > 0 ? images.slice(0, maxImages) : images;
+  const imageCount = visibleImages.length;
   const currentIndex =
     imageCount > 0 ? Math.min(photoIndex, imageCount - 1) : 0;
-  const currentImage = images[currentIndex];
+  const currentImage = visibleImages[currentIndex];
 
   function showPreviousPhoto(event: MouseEvent) {
     event.stopPropagation();
@@ -129,7 +136,7 @@ export function ListingImageCarousel({
           </button>
 
           <div className="pointer-events-auto absolute bottom-1 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-ink/45 px-1 backdrop-blur-sm">
-            {images.map((image, index) => (
+            {visibleImages.map((image, index) => (
               <button
                 key={image.url}
                 type="button"

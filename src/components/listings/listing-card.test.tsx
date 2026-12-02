@@ -143,6 +143,25 @@ describe("ListingCard", () => {
     expect(screen.getByAltText(secondAlt)).toBeInTheDocument();
   });
 
+  it("limits card carousels to five photos", () => {
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+    const image = listing.images[0]!;
+    const manyImages = Array.from({ length: 8 }, (_, index) => ({
+      ...image,
+      url: `https://example.com/photo-${index}.jpg`,
+      alt: { vi: `Ảnh ${index + 1}`, en: `Photo ${index + 1}` },
+    }));
+
+    renderCard({ ...listing, images: manyImages }, "vi");
+
+    expect(
+      screen.getByRole("button", { name: "Xem ảnh 5" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Xem ảnh 6" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("appends the localised monthly suffix to rent prices", () => {
     renderCard(findBySlug("rent-son-tra-muong-thanh-ocean-view-01"), "vi");
 
