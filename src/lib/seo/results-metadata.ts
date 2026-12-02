@@ -4,6 +4,8 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import type { ListingKind } from "@/types/listing";
 
+import { buildMetadata } from "./metadata";
+
 /**
  * Static metadata for the buy/rent results routes.
  *
@@ -19,27 +21,6 @@ export async function buildResultsMetadata(
   const title = kind === "sale" ? t("buyTitle") : t("rentTitle");
   const description =
     kind === "sale" ? t("buyDescription") : t("rentDescription");
-  const siteName = t("siteName");
 
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}${path}`,
-      languages: {
-        vi: `/vi${path}`,
-        en: `/en${path}`,
-        "x-default": `/vi${path}`,
-      },
-    },
-    openGraph: {
-      type: "website",
-      siteName,
-      title,
-      description,
-      url: `/${locale}${path}`,
-      locale: locale === "vi" ? "vi_VN" : "en_US",
-      alternateLocale: locale === "vi" ? ["en_US"] : ["vi_VN"],
-    },
-  };
+  return buildMetadata({ locale, title, description, path });
 }

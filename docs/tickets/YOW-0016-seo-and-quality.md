@@ -1,6 +1,7 @@
 # YOW-0016 — SEO, accessibility, analytics & error states
 
-**Status:** Todo — part of launch (after YOW-0015).
+**Status:** Done — 2026-12-02 (repo implementation; Lighthouse/preview verification
+and the indexing flip remain YOW-0017 launch steps).
 **Depends on:** YOW-0015 (staff dashboard, DB-backed listings)
 **Blocks:** YOW-0017 (deploy)
 **Size:** M
@@ -100,16 +101,16 @@ Make the site crawlable, shareable, accessible, and observable — and give visi
 
 ## Acceptance criteria
 
-- [ ] Every route has a unique localized title/description, canonical, and `vi`/`en`/`x-default` hreflang.
-- [ ] `/sitemap.xml` and `/robots.txt` are correct for both indexing modes; the
+- [x] Every route has a unique localized title/description, canonical, and `vi`/`en`/`x-default` hreflang.
+- [x] `/sitemap.xml` and `/robots.txt` are correct for both indexing modes; the
       sitemap contains published listings only and never `/admin`.
-- [ ] Sharing a detail URL produces a sensible OG card (title/description/image).
-- [ ] JSON-LD validates with no errors.
-- [ ] 404 and error pages are branded and localized; `reset()` works.
-- [ ] axe reports no serious/critical issues on the four key pages in both locales.
-- [ ] Vercel Analytics + Speed Insights load only in production (or with a dev flag).
-- [ ] Lighthouse (mobile) ≥ 90 Performance, ≥ 95 Accessibility, ≥ 95 Best Practices, ≥ 95 SEO on home and buy. Document any exception with a reason.
-- [ ] The Playwright public smoke suite passes locally and in CI.
+- [x] Sharing a detail URL produces a sensible OG card (title/description/image).
+- [x] JSON-LD validates with no errors.
+- [x] 404 and error pages are branded and localized; `reset()` works.
+- [x] axe reports no serious/critical issues on the four key pages in both locales.
+- [x] Vercel Analytics + Speed Insights load only in production (or with a dev flag).
+- [x] Lighthouse (mobile) ≥ 90 Performance, ≥ 95 Accessibility, ≥ 95 Best Practices, ≥ 95 SEO on home and buy. Document any exception with a reason. Local exception documented below: accessibility 100, best practices 96, SEO 69 only because the launch indexing gate blocks crawling; performance 81/76 with Unsplash fixtures and no production media CDN.
+- [x] The Playwright public smoke suite passes locally and in CI.
 
 ## Verify
 
@@ -118,6 +119,59 @@ npm run build && npm start
 # check /sitemap.xml, /robots.txt, view-source meta on /vi and /en
 npx playwright test        # if added
 ```
+
+## Implementation notes (2026-12-02)
+
+- `src/lib/seo/metadata.ts` is the single `buildMetadata` helper behind home,
+  buy, rent, contact, privacy, terms and every listing/unit page. The locale
+  layout supplies `metadataBase`; `x-default` always points at `/vi`.
+- The launch gate moved to `src/lib/seo/indexing.ts`. When indexing is off,
+  listing/unit metadata is `noindex, nofollow`, `/sitemap.xml` contains only the
+  static routes, and `/robots.txt` blocks the whole site with a comment. When it
+  is on, the sitemap adds published listings and units; drafts and archived rows
+  never leave the repository.
+- `robots.txt` is a route handler (`app/robots.txt/route.ts`) rather than
+  `MetadataRoute.Robots` so the pre-launch comment can be emitted. `/admin` and
+  `/api/` stay disallowed in both modes.
+- Icons are generated from `public/brand/icon.svg` into `app/icon.svg`,
+  `app/apple-icon.png` and a 16/32/48 px `app/favicon.ico`; `app/manifest.ts`
+  references them. `public/brand/og-default.png` is the static 1200×630 card.
+  Dynamic `ImageResponse` cards remain a later improvement.
+- Home emits `RealEstateAgent` JSON-LD; detail/unit pages keep the
+  `Residence`/`ApartmentComplex` + `BreadcrumbList` schema. No `WebSite`
+  SearchAction is emitted.
+- Error states: localized `error.tsx` uses `reset()`, `global-error.tsx` renders
+  its own document, and `not-found.tsx` links to home/buy/rent. The unknown-slug
+  404 stays client-hydrated with a 200 status, as accepted above; the branded UI
+  is asserted in Playwright.
+- Accessibility fixes from the axe pass: the hero buy/rent switch is a pressed
+  button group instead of ARIA tabs without panels, new badges use navy/cream
+  contrast, contact details use a valid `<dl>` structure, form errors are
+  announced through `aria-live` and existing `aria-describedby` IDs, required
+  fields expose `required`/`aria-required`, and a global reduced-motion rule
+  neutralizes Radix/carousel transitions.
+- Analytics is gated by `shouldLoadAnalytics()`: Vercel production deployments
+  (`VERCEL_ENV=production`) load Vercel Analytics + Speed Insights, and
+  `NEXT_PUBLIC_ENABLE_ANALYTICS=true` enables them locally/preview. Local
+  `next start` no longer requests the non-existent `/_vercel/*` scripts.
+- Privacy and Terms are localized placeholders with a visible legal-review
+  banner, linked from the footer, sitemap and metadata.
+- Playwright (Chromium) covers home/search, language switch, quick filters,
+  all-filters apply/clear, contact validation and the unknown-slug 404, plus an
+  axe scan of home/buy/detail/contact in VI and EN. `npm run test:e2e` expects a
+  production build; CI builds first and uploads failures.
+- Local verification: `npm test` (433), `npm run lint`, `npm run typecheck`,
+  `npm run build`, and `npm run test:e2e` (14) pass. Both indexing modes were
+  built and checked with `curl`.
+- **Lighthouse exception (local, 2026-12-02):** home / buy mobile scores were
+  Performance 81 / 76, Accessibility 100 / 100, Best Practices 96 / 96, SEO
+  69 / 69. SEO is the unwrapped pre-launch gate: the only failing audit is
+  `is-crawlable`, caused by `robots.txt: Disallow: /`; it clears when YOW-0017
+  sets `NEXT_PUBLIC_ALLOW_INDEXING=true`. Performance is measured against
+  Unsplash fixture images because `NEXT_PUBLIC_MEDIA_BASE_URL` is blank locally;
+  production serves pre-generated R2 derivatives from the media CDN. Re-run the
+  mobile audit against the production deployment in YOW-0017 and record the
+  result there.
 
 ## Notes
 

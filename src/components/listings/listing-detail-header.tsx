@@ -49,7 +49,7 @@ export function ListingDetailHeader({
     <header className="space-y-4">
       {isNew ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-highlight px-2.5 py-0.5 text-xs font-semibold text-highlight-foreground">
+          <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-brand-foreground">
             {t("newBadge")}
           </span>
         </div>

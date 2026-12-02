@@ -6,7 +6,9 @@ import { HomeFeaturedListings } from "@/components/home/featured-listings";
 import { HomeHero } from "@/components/home/hero";
 import { HomeStats } from "@/components/home/stats";
 import { resolveLocale } from "@/i18n/resolve-locale";
-import { IMAGES } from "@/lib/data/images";
+import { buildMetadata } from "@/lib/seo/metadata";
+import { buildOrganizationStructuredData } from "@/lib/seo/organization-json-ld";
+import { serializeJsonLd } from "@/lib/seo/listing-json-ld";
 
 export async function generateMetadata({
   params,
@@ -15,42 +17,38 @@ export async function generateMetadata({
   const locale = resolveLocale(rawLocale);
 
   const seo = await getTranslations({ locale, namespace: "seo" });
-  const hero = await getTranslations({ locale, namespace: "home.hero" });
-  const heroImage = {
-    url: IMAGES.coastAerial.url,
-    alt: hero("imageAlt"),
-  };
 
-  return {
-    title: { absolute: seo("title") },
+  return buildMetadata({
+    locale,
+    title: seo("title"),
     description: seo("description"),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        vi: "/vi",
-        en: "/en",
-        "x-default": "/vi",
-      },
-    },
-    openGraph: {
-      type: "website",
-      siteName: seo("siteName"),
-      title: seo("title"),
-      description: seo("description"),
-      url: `/${locale}`,
-      locale: locale === "vi" ? "vi_VN" : "en_US",
-      alternateLocale: locale === "vi" ? ["en_US"] : ["vi_VN"],
-      images: [heroImage],
-    },
-  };
+    path: "/",
+    absoluteTitle: true,
+  });
 }
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale: rawLocale } = await params;
   const locale = resolveLocale(rawLocale);
+  const [seo, footer] = await Promise.all([
+    getTranslations({ locale, namespace: "seo" }),
+    getTranslations({ locale, namespace: "footer" }),
+  ]);
+  const organization = buildOrganizationStructuredData(locale, {
+    name: seo("siteName"),
+    description: seo("description"),
+    phone: footer("phone"),
+    email: footer("email"),
+    address: footer("address"),
+  });
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(organization) }}
+      />
+
       <HomeHero locale={locale} />
       <HomeStats locale={locale} />
       <HomeFeaturedListings locale={locale} />

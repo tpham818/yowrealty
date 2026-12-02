@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 import "../globals.css";
 
 import { ConditionalFooter } from "@/components/layout/conditional-footer";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { SearchParamsProvider } from "@/components/providers/search-params-provider";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { routing } from "@/i18n/routing";
+import { shouldLoadAnalytics } from "@/lib/analytics/enabled";
+import { metadataBase, SITE_NAME } from "@/lib/seo/metadata";
 
 // Test string for font review:
 // Đà Nẵng — căn hộ view biển, giá 4,2 tỷ
@@ -37,8 +41,6 @@ const body = Inter({
   ],
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
@@ -52,7 +54,8 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "seo" });
 
   return {
-    metadataBase: new URL(siteUrl),
+    metadataBase,
+    applicationName: SITE_NAME,
     title: {
       default: t("title"),
       template: `%s | ${t("siteName")}`,
@@ -62,6 +65,7 @@ export async function generateMetadata({
       languages: {
         vi: "/vi",
         en: "/en",
+        "x-default": "/vi",
       },
     },
   };
@@ -82,7 +86,7 @@ export default async function LocaleLayout({
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <NextIntlClientProvider>
-          <NuqsAdapter>
+          <SearchParamsProvider>
             <a
               href="#main-content"
               className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-foreground focus:shadow-card focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none"
@@ -103,8 +107,15 @@ export default async function LocaleLayout({
             <ConditionalFooter>
               <Footer locale={locale} />
             </ConditionalFooter>
-          </NuqsAdapter>
+          </SearchParamsProvider>
         </NextIntlClientProvider>
+
+        {shouldLoadAnalytics() ? (
+          <>
+            <Analytics />
+            <SpeedInsights />
+          </>
+        ) : null}
       </body>
     </html>
   );

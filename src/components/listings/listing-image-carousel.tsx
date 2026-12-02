@@ -128,7 +128,7 @@ export function ListingImageCarousel({
             <ChevronRightIcon className="size-5" aria-hidden="true" />
           </button>
 
-          <div className="pointer-events-auto absolute bottom-2 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5 rounded-full bg-ink/45 px-1 backdrop-blur-sm">
+          <div className="pointer-events-auto absolute bottom-1 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-ink/45 px-1 backdrop-blur-sm">
             {images.map((image, index) => (
               <button
                 key={image.url}
@@ -136,7 +136,7 @@ export function ListingImageCarousel({
                 aria-label={t("showPhoto", { number: index + 1 })}
                 aria-current={index === currentIndex ? "true" : undefined}
                 onClick={(event) => showPhoto(index, event)}
-                className="grid size-5 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="grid size-6 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 <span
                   aria-hidden="true"

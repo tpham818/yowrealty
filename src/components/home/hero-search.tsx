@@ -7,15 +7,21 @@ import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useRouter } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 
 type SearchMode = "buy" | "rent";
+
+const MODE_TAB =
+  "inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center rounded-md border border-transparent px-4 py-1 text-sm font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring sm:flex-none";
 
 /**
  * Landing-page search. Submitting navigates to the matching results route and
  * keeps the locale through next-intl's router. The plain `action` keeps the
  * form usable without JavaScript.
+ *
+ * The buy/rent control is a pressed-button group rather than ARIA tabs: it
+ * switches the form target in place and has no tabpanel to point at.
  */
 export function HeroSearch() {
   const t = useTranslations("home.search");
@@ -44,23 +50,28 @@ export function HeroSearch() {
 
   return (
     <div className="w-full max-w-[640px] rounded-xl bg-card p-4 text-card-foreground shadow-lg sm:p-5">
-      <Tabs
-        value={mode}
-        onValueChange={(value) => setMode(value as SearchMode)}
-        className="gap-3"
+      <div
+        role="group"
+        aria-label={t("modeLabel")}
+        className="inline-flex h-9 w-full items-center justify-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground sm:w-fit"
       >
-        <TabsList
-          aria-label={t("modeLabel")}
-          className="w-full justify-stretch rounded-lg bg-muted p-1 sm:w-fit"
-        >
-          <TabsTrigger value="buy" className="flex-1 px-4 sm:flex-none">
-            {t("tabs.buy")}
-          </TabsTrigger>
-          <TabsTrigger value="rent" className="flex-1 px-4 sm:flex-none">
-            {t("tabs.rent")}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+        {(["buy", "rent"] as const).map((value) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={mode === value}
+            onClick={() => setMode(value)}
+            className={cn(
+              MODE_TAB,
+              mode === value
+                ? "border-border bg-background text-foreground shadow-sm"
+                : "text-foreground/70 hover:text-foreground",
+            )}
+          >
+            {t(`tabs.${value}`)}
+          </button>
+        ))}
+      </div>
 
       <form
         action={`/${locale}/${mode}`}

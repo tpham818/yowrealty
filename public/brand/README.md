@@ -11,6 +11,7 @@ ratio so the header/footer layout does not shift.
 | `icon.svg`        | Favicon / app icon | 512×512, safe padding of 8–10% (wired in YOW-0013)                |
 | `apple-icon.png`  | Apple touch icon   | 180×180 PNG, opaque background (wired in YOW-0013)                |
 | `favicon.ico`     | Browser tab        | 32×32 and 16×16 frames (wired in YOW-0013)                        |
+| `og-default.png`  | Social cards       | 1200×630 PNG, navy field with wordmark and positioning line       |
 
 ## Palette
 

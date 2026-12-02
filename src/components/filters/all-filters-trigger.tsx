@@ -105,7 +105,7 @@ export function AllFiltersTrigger({
           <SlidersHorizontalIcon aria-hidden="true" className="size-4" />
           {t("label")}
           {count > 0 ? (
-            <span className="inline-flex size-5 items-center justify-center rounded-full bg-highlight text-[11px] font-semibold text-highlight-foreground">
+            <span className="inline-flex size-5 items-center justify-center rounded-full bg-brand text-[11px] font-semibold text-brand-foreground">
               {count}
             </span>
           ) : null}

@@ -35,24 +35,26 @@ per locale from canonical VND/m² values.
 
 ## Commands
 
-| Command                     | Purpose                              |
-| --------------------------- | ------------------------------------ |
-| `npm run dev`               | Start the Turbopack dev server       |
-| `npm run build`             | Production build                     |
-| `npm start`                 | Serve the production build           |
-| `npm run lint`              | ESLint (`eslint .`)                  |
-| `npm run typecheck`         | TypeScript, no emit                  |
-| `npm test`                  | Vitest, single run                   |
-| `npm run test:watch`        | Vitest, watch mode                   |
-| `npm run format`            | Prettier + Tailwind class sorting    |
-| `npm run db:generate`       | Generate a Drizzle migration         |
-| `npm run db:migrate`        | Apply migrations (`DIRECT_URL`)      |
-| `npm run db:seed`           | Upsert fixture data (idempotent)     |
-| `npm run db:seed:reset`     | Delete + reseed (local only)         |
-| `npm run db:studio`         | Open Drizzle Studio                  |
-| `npm run media:build`       | Generate R2 derivatives + manifest   |
-| `npm run secrets:check`     | Scan build output for secret values  |
-| `npm run verify:production` | Post-deploy cache/header/tile checks |
+| Command                     | Purpose                                     |
+| --------------------------- | ------------------------------------------- |
+| `npm run dev`               | Start the Turbopack dev server              |
+| `npm run build`             | Production build                            |
+| `npm start`                 | Serve the production build                  |
+| `npm run lint`              | ESLint (`eslint .`)                         |
+| `npm run typecheck`         | TypeScript, no emit                         |
+| `npm test`                  | Vitest, single run                          |
+| `npm run test:watch`        | Vitest, watch mode                          |
+| `npm run test:e2e`          | Build, start and run Playwright smoke + axe |
+| `npm run test:e2e:install`  | Install the Chromium browser                |
+| `npm run format`            | Prettier + Tailwind class sorting           |
+| `npm run db:generate`       | Generate a Drizzle migration                |
+| `npm run db:migrate`        | Apply migrations (`DIRECT_URL`)             |
+| `npm run db:seed`           | Upsert fixture data (idempotent)            |
+| `npm run db:seed:reset`     | Delete + reseed (local only)                |
+| `npm run db:studio`         | Open Drizzle Studio                         |
+| `npm run media:build`       | Generate R2 derivatives + manifest          |
+| `npm run secrets:check`     | Scan build output for secret values         |
+| `npm run verify:production` | Post-deploy cache/header/tile checks        |
 
 ## Environment
 

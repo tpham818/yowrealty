@@ -33,61 +33,47 @@ export async function ContactIntro({ locale }: { locale: Locale }) {
         </h2>
 
         <dl className="space-y-4 text-sm">
-          <div className="flex items-start gap-3">
-            <PhoneIcon
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            />
-            <div>
-              <dt className="text-muted-foreground">{footerT("phoneLabel")}</dt>
-              <dd className="mt-0.5">
-                <a
-                  href={`tel:${footerT("phone").replace(/\s/g, "")}`}
-                  className={detailLink}
-                >
-                  {footerT("phone")}
-                </a>
-              </dd>
-            </div>
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-3 text-muted-foreground">
+              <PhoneIcon aria-hidden="true" className="size-4 shrink-0" />
+              {footerT("phoneLabel")}
+            </dt>
+            <dd className="pl-7">
+              <a
+                href={`tel:${footerT("phone").replace(/\s/g, "")}`}
+                className={detailLink}
+              >
+                {footerT("phone")}
+              </a>
+            </dd>
           </div>
 
-          <div className="flex items-start gap-3">
-            <MailIcon
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            />
-            <div>
-              <dt className="text-muted-foreground">{footerT("emailLabel")}</dt>
-              <dd className="mt-0.5">
-                <a href={`mailto:${footerT("email")}`} className={detailLink}>
-                  {footerT("email")}
-                </a>
-              </dd>
-            </div>
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-3 text-muted-foreground">
+              <MailIcon aria-hidden="true" className="size-4 shrink-0" />
+              {footerT("emailLabel")}
+            </dt>
+            <dd className="pl-7">
+              <a href={`mailto:${footerT("email")}`} className={detailLink}>
+                {footerT("email")}
+              </a>
+            </dd>
           </div>
 
-          <div className="flex items-start gap-3">
-            <MapPinIcon
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            />
-            <div>
-              <dt className="text-muted-foreground">
-                {footerT("addressLabel")}
-              </dt>
-              <dd className="mt-0.5">{footerT("address")}</dd>
-            </div>
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-3 text-muted-foreground">
+              <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
+              {footerT("addressLabel")}
+            </dt>
+            <dd className="pl-7">{footerT("address")}</dd>
           </div>
 
-          <div className="flex items-start gap-3">
-            <ClockIcon
-              aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-muted-foreground"
-            />
-            <div>
-              <dt className="text-muted-foreground">{footerT("hoursLabel")}</dt>
-              <dd className="mt-0.5">{footerT("hours")}</dd>
-            </div>
+          <div className="space-y-0.5">
+            <dt className="flex items-center gap-3 text-muted-foreground">
+              <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+              {footerT("hoursLabel")}
+            </dt>
+            <dd className="pl-7">{footerT("hours")}</dd>
           </div>
         </dl>
       </section>

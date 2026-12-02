@@ -73,6 +73,19 @@
   }
 }
 
+/* Honour the OS reduced-motion setting for every shadcn/Radix animation and
+   transition, including portalled dialogs, sheets and map controls. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
 @theme {
   --container-page: 80rem;
 

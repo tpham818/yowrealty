@@ -319,6 +319,73 @@
       "reset": "Send another message"
     }
   },
+  "legal": {
+    "label": "Legal",
+    "placeholderNote": "Placeholder copy — pending legal review before launch.",
+    "lastUpdated": "Last updated: December 2026",
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "How YOW Realty collects, uses and protects the information you share with us.",
+      "intro": "YOW Realty respects your privacy. This page explains what we collect when you browse the site or contact us, and the choices you have. It is placeholder copy until our legal review is complete.",
+      "sections": {
+        "collect": {
+          "title": "Information we collect",
+          "body": "When you send an enquiry we collect the name, email address, phone number and message you provide. We also receive basic technical information such as your browser type and the pages you visit."
+        },
+        "use": {
+          "title": "How we use it",
+          "body": "We use your details to answer your enquiry, arrange viewings and follow up about the home you asked about. We do not sell your personal information."
+        },
+        "sharing": {
+          "title": "Sharing",
+          "body": "We share information only with service providers that help us run the site and respond to enquiries, or where the law requires it."
+        },
+        "analytics": {
+          "title": "Analytics",
+          "body": "We use Vercel Analytics and Speed Insights to understand how the site performs. They are cookieless and do not build an advertising profile of you."
+        },
+        "rights": {
+          "title": "Your choices",
+          "body": "You can ask us to access, correct or delete the information you sent us. Contact us and we will respond within a reasonable time."
+        },
+        "contact": {
+          "title": "Contact",
+          "body": "Questions about this policy can be sent to hello@yowrealty.vn or +84 236 000 0000."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms of Use",
+      "description": "The terms that apply when you use the YOW Realty website and listing information.",
+      "intro": "These terms explain how you may use the YOW Realty website. By browsing the site or contacting us you accept them. This is placeholder copy until our legal review is complete.",
+      "sections": {
+        "use": {
+          "title": "Using the site",
+          "body": "You may browse the site for your own personal use. Do not attempt to disrupt the service, scrape the listing data at scale, or use the site for unlawful purposes."
+        },
+        "listings": {
+          "title": "Listing information",
+          "body": "Listings, prices, availability and measurements are provided in good faith but may change without notice. Please confirm the details with our team before making a decision."
+        },
+        "noAdvice": {
+          "title": "No professional advice",
+          "body": "The site provides property information, not legal, tax or financial advice. You should obtain independent advice before entering into a transaction."
+        },
+        "ip": {
+          "title": "Content and trademarks",
+          "body": "The YOW Realty name, logo, photos and written content belong to us or our licensors and may not be reused without permission."
+        },
+        "liability": {
+          "title": "Liability",
+          "body": "We aim to keep the site accurate and available, but we do not guarantee that it will always be error-free. To the extent permitted by law, we are not liable for losses arising from reliance on the site."
+        },
+        "contact": {
+          "title": "Contact",
+          "body": "Questions about these terms can be sent to hello@yowrealty.vn or +84 236 000 0000."
+        }
+      }
+    }
+  },
   "footer": {
     "tagline": "Buy and rent houses, apartments and villas in Da Nang.",
     "explore": "Explore",
@@ -362,8 +429,17 @@
     "rentDescription": "Browse houses, apartments and villas for rent in Da Nang. Filter by price, area, bedrooms and property type.",
     "contactTitle": "Contact us",
     "contactDescription": "Contact YOW Realty about buying or renting a home in Da Nang. Call, email, or send us a message.",
+    "privacyTitle": "Privacy Policy",
+    "privacyDescription": "How YOW Realty collects, uses and protects the information you share with us.",
+    "termsTitle": "Terms of Use",
+    "termsDescription": "The terms that apply when you use the YOW Realty website and listing information.",
     "notFoundTitle": "Page not found",
     "notFoundDescription": "The page you are looking for does not exist or has moved.",
-    "notFoundBackHome": "Back to home"
+    "notFoundBackHome": "Back to home",
+    "notFoundBrowseBuy": "Browse homes for sale",
+    "notFoundBrowseRent": "Browse homes for rent",
+    "errorTitle": "Something went wrong",
+    "errorDescription": "We could not load this page. Try again, or head back to the homepage.",
+    "errorRetry": "Try again"
   }
 }

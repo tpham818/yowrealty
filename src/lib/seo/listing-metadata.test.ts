@@ -43,9 +43,7 @@ describe("buildListingMetadata", () => {
 
   it("builds canonical, hreflang, OG image and a noindex robots tag", () => {
     const listing = findBySlug("son-tra-villa-my-khe-01");
-    const metadata = buildListingMetadata(listing, "vi", {
-      siteName: "YOW Realty",
-    });
+    const metadata = buildListingMetadata(listing, "vi");
 
     expect(metadata.title).toBe(listing.title.vi);
     expect(metadata.description).toBe(listing.description.vi);
@@ -65,17 +63,13 @@ describe("buildListingMetadata", () => {
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "false");
     expect(isIndexingAllowed()).toBe(false);
     expect(
-      buildListingMetadata(findBySlug("son-tra-villa-my-khe-01"), "en", {
-        siteName: "YOW Realty",
-      }).robots,
+      buildListingMetadata(findBySlug("son-tra-villa-my-khe-01"), "en").robots,
     ).toEqual({ index: false, follow: false });
 
     vi.stubEnv("NEXT_PUBLIC_ALLOW_INDEXING", "true");
     expect(isIndexingAllowed()).toBe(true);
     expect(
-      buildListingMetadata(findBySlug("son-tra-villa-my-khe-01"), "en", {
-        siteName: "YOW Realty",
-      }).robots,
+      buildListingMetadata(findBySlug("son-tra-villa-my-khe-01"), "en").robots,
     ).toBeUndefined();
   });
 
@@ -87,9 +81,7 @@ describe("buildListingMetadata", () => {
         en: "A long description ".repeat(40),
       },
     };
-    const metadata = buildListingMetadata(listing, "vi", {
-      siteName: "YOW Realty",
-    });
+    const metadata = buildListingMetadata(listing, "vi");
 
     expect(metadata.description?.endsWith("…")).toBe(true);
     expect(metadata.description?.length).toBeLessThanOrEqual(160);

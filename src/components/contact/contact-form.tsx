@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
   useTransition,
+  type ComponentProps,
 } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2Icon, HomeIcon, Loader2Icon } from "lucide-react";
@@ -25,6 +26,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  useFormField,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -66,6 +68,23 @@ function RequiredMark() {
     <span aria-hidden="true" className="text-destructive">
       *
     </span>
+  );
+}
+
+/**
+ * The message field is the only one with a visible hint. Combine the hint and
+ * the validation message in `aria-describedby` only when both are rendered.
+ */
+function MessageTextarea(props: ComponentProps<typeof Textarea>) {
+  const { error, formDescriptionId, formMessageId } = useFormField();
+
+  return (
+    <Textarea
+      {...props}
+      aria-describedby={
+        error ? `${formDescriptionId} ${formMessageId}` : formDescriptionId
+      }
+    />
   );
 }
 
@@ -258,6 +277,8 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
                   <FormControl>
                     <Input
                       autoComplete="name"
+                      required
+                      aria-required="true"
                       className="min-h-11"
                       {...field}
                     />
@@ -281,6 +302,8 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
                       type="email"
                       inputMode="email"
                       autoComplete="email"
+                      required
+                      aria-required="true"
                       className="min-h-11"
                       {...field}
                     />
@@ -326,9 +349,11 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
                   <RequiredMark />
                 </FormLabel>
                 <FormControl>
-                  <Textarea
+                  <MessageTextarea
                     rows={5}
                     maxLength={CONTACT_LIMITS.message.max}
+                    required
+                    aria-required="true"
                     className="min-h-32"
                     {...field}
                   />

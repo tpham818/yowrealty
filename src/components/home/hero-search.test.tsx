@@ -49,7 +49,7 @@ describe("HeroSearch", () => {
       "Địa điểm, khu vực, từ khóa",
     );
 
-    await user.click(screen.getByRole("tab", { name: "Thuê" }));
+    await user.click(screen.getByRole("button", { name: "Thuê" }));
 
     const input = screen.getByRole("searchbox");
 
@@ -81,7 +81,7 @@ describe("HeroSearch", () => {
 
     expect(input).toHaveAttribute("placeholder", "City, neighborhood, keyword");
 
-    await user.click(screen.getByRole("tab", { name: "Rent" }));
+    await user.click(screen.getByRole("button", { name: "Rent" }));
 
     expect(input).toHaveAttribute(
       "placeholder",

@@ -528,7 +528,7 @@ export function PhotoManager({
                   </span>
                 ) : null}
                 {image.pending ? (
-                  <span className="absolute right-1 bottom-1 rounded-full bg-highlight px-1.5 py-0.5 text-[10px] font-semibold text-highlight-foreground">
+                  <span className="absolute right-1 bottom-1 rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-semibold text-brand-foreground">
                     {t.photos.pending}
                   </span>
                 ) : null}

@@ -140,6 +140,7 @@ export function ResultsView({
                       locale={locale}
                       variant="list"
                       priority={index < 2}
+                      headingLevel={2}
                       highlighted={hoveredListingId === listing.id}
                       selected={selectedListingId === listing.id}
                     />

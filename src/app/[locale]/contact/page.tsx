@@ -9,6 +9,7 @@ import { resolveLocale } from "@/i18n/resolve-locale";
 import type { Locale } from "@/i18n/routing";
 import type { ContactListingContext } from "@/lib/contact/types";
 import { getListingBySlugCached } from "@/lib/listings/queries";
+import { buildMetadata } from "@/lib/seo/metadata";
 
 type ContactPageProps = PageProps<"/[locale]/contact">;
 
@@ -19,30 +20,12 @@ export async function generateMetadata({
   const locale = resolveLocale(rawLocale);
   const seo = await getTranslations({ locale, namespace: "seo" });
 
-  const title = seo("contactTitle");
-  const description = seo("contactDescription");
-
-  return {
-    title,
-    description,
-    alternates: {
-      canonical: `/${locale}/contact`,
-      languages: {
-        vi: "/vi/contact",
-        en: "/en/contact",
-        "x-default": "/vi/contact",
-      },
-    },
-    openGraph: {
-      type: "website",
-      siteName: seo("siteName"),
-      title,
-      description,
-      url: `/${locale}/contact`,
-      locale: locale === "vi" ? "vi_VN" : "en_US",
-      alternateLocale: locale === "vi" ? ["en_US"] : ["vi_VN"],
-    },
-  };
+  return buildMetadata({
+    locale,
+    title: seo("contactTitle"),
+    description: seo("contactDescription"),
+    path: "/contact",
+  });
 }
 
 async function ContactFormSection({

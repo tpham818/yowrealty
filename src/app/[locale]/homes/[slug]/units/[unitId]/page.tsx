@@ -93,8 +93,7 @@ export async function generateMetadata({
     notFound();
   }
 
-  const [seo, detailVi, detailEn] = await Promise.all([
-    getTranslations({ locale, namespace: "seo" }),
+  const [detailVi, detailEn] = await Promise.all([
     getTranslations({ locale: "vi", namespace: "listing.detail" }),
     getTranslations({ locale: "en", namespace: "listing.detail" }),
   ]);
@@ -103,9 +102,7 @@ export async function generateMetadata({
     en: detailEn("unitTitle", { building: building.title.en, unit: unit.name }),
   };
 
-  return buildListingMetadata(unitListing(building, unit, titles), locale, {
-    siteName: seo("siteName"),
-  });
+  return buildListingMetadata(unitListing(building, unit, titles), locale);
 }
 
 export default async function UnitDetailPage({

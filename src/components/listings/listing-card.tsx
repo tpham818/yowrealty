@@ -26,6 +26,11 @@ export interface ListingCardProps {
   highlighted?: boolean;
   /** Selected marker; adds a persistent focus ring. */
   selected?: boolean;
+  /**
+   * Heading level for the listing title. Results pages go straight from the
+   * page `h1` to card titles, while sections keep an `h2` above them.
+   */
+  headingLevel?: 2 | 3;
   className?: string;
 }
 
@@ -67,6 +72,7 @@ export function ListingCard({
   now,
   highlighted = false,
   selected = false,
+  headingLevel = 3,
   className,
 }: ListingCardProps) {
   const t = useTranslations("listing");
@@ -78,6 +84,7 @@ export function ListingCard({
 
   const districtName = getDistrict(listing.address.district)?.name;
   const location = [districtName, t("city")].filter(Boolean).join(", ");
+  const Heading = headingLevel === 2 ? "h2" : "h3";
 
   const shortPrice = isRent
     ? formatRentShort(summary.minPriceVnd, locale)
@@ -113,7 +120,7 @@ export function ListingCard({
       >
         <div className="absolute top-2 left-2 flex flex-wrap items-start gap-1">
           {isNew ? (
-            <span className="rounded-full bg-highlight px-2 py-0.5 text-[11px] font-semibold text-highlight-foreground shadow-sm">
+            <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-sm">
               {t("newBadge")}
             </span>
           ) : null}
@@ -139,7 +146,7 @@ export function ListingCard({
           {shortPrice}
         </p>
 
-        <h3
+        <Heading
           className={cn(
             "font-medium text-ink",
             variant === "compact"
@@ -150,7 +157,7 @@ export function ListingCard({
           )}
         >
           {listing.title[locale]}
-        </h3>
+        </Heading>
 
         {variant !== "compact" ? (
           <p className="truncate text-sm text-muted-foreground">{location}</p>

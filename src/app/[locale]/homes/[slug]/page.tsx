@@ -40,9 +40,7 @@ export async function generateMetadata({
     notFound();
   }
 
-  const seo = await getTranslations({ locale, namespace: "seo" });
-
-  return buildListingMetadata(listing, locale, { siteName: seo("siteName") });
+  return buildListingMetadata(listing, locale);
 }
 
 export default async function ListingDetailPage({

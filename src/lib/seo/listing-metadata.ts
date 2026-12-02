@@ -3,6 +3,11 @@ import type { Metadata } from "next";
 import type { Locale } from "@/i18n/routing";
 import type { Listing } from "@/types/listing";
 
+import { isIndexingAllowed } from "./indexing";
+import { buildMetadata } from "./metadata";
+
+export { isIndexingAllowed } from "./indexing";
+
 const DESCRIPTION_MAX_LENGTH = 160;
 
 /** Trim fixture copy to a metadata-friendly length without cutting mid-word. */
@@ -23,60 +28,27 @@ export function truncateDescription(
   return `${stem}…`;
 }
 
-export function isIndexingAllowed(): boolean {
-  return process.env.NEXT_PUBLIC_ALLOW_INDEXING === "true";
-}
-
-export interface ListingMetadataOptions {
-  /** Localized site name, used for Open Graph. */
-  siteName: string;
-}
-
 /**
  * Per-listing metadata. The root layout's title template appends
- * `| YOW Realty`, so the title here is the listing title alone.
+ * `| YOW Realty`, so the title here is the listing title alone. Only published
+ * listings reach this function; drafts and archived rows are filtered by the
+ * repository before metadata is generated.
  */
 export function buildListingMetadata(
   listing: Listing,
   locale: Locale,
-  { siteName }: ListingMetadataOptions,
 ): Metadata {
   const publicPath = listing.urlPath ?? listing.slug;
-  const path = `/${locale}/homes/${publicPath}`;
+  const path = `/homes/${publicPath}`;
   const cover = listing.images[0];
-  const metadata: Metadata = {
+  const description = truncateDescription(listing.description[locale]);
+
+  return buildMetadata({
+    locale,
     title: listing.title[locale],
-    description: truncateDescription(listing.description[locale]),
-    alternates: {
-      canonical: path,
-      languages: {
-        vi: `/vi/homes/${publicPath}`,
-        en: `/en/homes/${publicPath}`,
-        "x-default": `/vi/homes/${publicPath}`,
-      },
-    },
-    openGraph: {
-      type: "website",
-      siteName,
-      title: listing.title[locale],
-      description: truncateDescription(listing.description[locale]),
-      url: path,
-      locale: locale === "vi" ? "vi_VN" : "en_US",
-      alternateLocale: locale === "vi" ? ["en_US"] : ["vi_VN"],
-      images: cover
-        ? [
-            {
-              url: cover.url,
-              alt: cover.alt[locale],
-            },
-          ]
-        : undefined,
-    },
-  };
-
-  if (!isIndexingAllowed()) {
-    metadata.robots = { index: false, follow: false };
-  }
-
-  return metadata;
+    description,
+    path,
+    image: cover ? { url: cover.url, alt: cover.alt[locale] } : undefined,
+    robots: isIndexingAllowed() ? undefined : { index: false, follow: false },
+  });
 }

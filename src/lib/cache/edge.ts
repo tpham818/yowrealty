@@ -65,28 +65,15 @@ export function resultsEdgeCacheControl(url: URL): string | null {
 }
 
 /**
- * Canonical path + query for a results URL, or `null` for other routes.
- *
- * Only allow-listed filter parameters survive. Values are parsed with the same
- * schema the page uses, serialized in a stable order, and pagination cursors are
- * appended. Returning a value different from the request means the request
- * should be redirected, so arbitrary/duplicate parameters never become cache
- * keys or Postgres queries.
+ * Stable filter query string: only allow-listed parameters survive, values are
+ * parsed with the same schema the page uses, and multi-select sets are sorted.
+ * Shared by the edge canonicalizer and the client nuqs adapter so a filter
+ * change never produces a URL that the edge immediately redirects.
  */
-export function canonicalResultsPath(url: URL): string | null {
-  if (!isResultsPath(url.pathname)) {
-    return null;
-  }
-
-  // Never rewrite Next's internal query parameters (`_rsc` prefetch responses,
-  // for example); dropping them breaks client navigation.
-  for (const key of url.searchParams.keys()) {
-    if (key.startsWith("_")) {
-      return null;
-    }
-  }
-
-  const filters = parseFilters(url.searchParams);
+export function canonicalResultsSearchParams(
+  searchParams: URLSearchParams,
+): URLSearchParams {
+  const filters = parseFilters(searchParams);
 
   // Multi-select values are sets; sort so the same selection always produces
   // one cache key regardless of the order the user clicked them.
@@ -103,14 +90,37 @@ export function canonicalResultsPath(url: URL): string | null {
   const params = filtersToSearchParams(filters);
 
   for (const key of PAGINATION_PARAMS) {
-    const value = url.searchParams.get(key);
+    const value = searchParams.get(key);
 
     if (value) {
       params.set(key, value);
     }
   }
 
-  const search = params.toString();
+  return params;
+}
+
+/**
+ * Canonical path + query for a results URL, or `null` for other routes.
+ *
+ * Returning a value different from the request means the request should be
+ * redirected, so arbitrary/duplicate parameters never become cache keys or
+ * Postgres queries.
+ */
+export function canonicalResultsPath(url: URL): string | null {
+  if (!isResultsPath(url.pathname)) {
+    return null;
+  }
+
+  // Never rewrite Next's internal query parameters (`_rsc` prefetch responses,
+  // for example); dropping them breaks client navigation.
+  for (const key of url.searchParams.keys()) {
+    if (key.startsWith("_")) {
+      return null;
+    }
+  }
+
+  const search = canonicalResultsSearchParams(url.searchParams).toString();
 
   return `${url.pathname}${search ? `?${search}` : ""}`;
 }

@@ -57,7 +57,7 @@ export function ListingPopup({ listing, locale }: ListingPopupProps) {
         className="h-[180px] min-h-0 w-full shrink"
       >
         {isNew ? (
-          <span className="absolute top-2 left-2 rounded-full bg-highlight px-2 py-0.5 text-[11px] font-semibold text-highlight-foreground shadow-sm">
+          <span className="absolute top-2 left-2 rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-sm">
             {t("newBadge")}
           </span>
         ) : null}
