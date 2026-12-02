@@ -138,7 +138,7 @@
       "title": "Bộ lọc khác",
       "description": "Chọn tiện ích, tầm nhìn, diện tích và từ khóa.",
       "amenities": "Tiện ích",
-      "views": "Tầm nhìn",
+      "views": "Vị trí & tầm nhìn",
       "propertyDetails": "Thông tin bất động sản",
       "size": "Diện tích",
       "min": "Tối thiểu",
@@ -228,7 +228,7 @@
       "about": "Mô tả",
       "unitFeatures": "Đặc điểm riêng của căn",
       "amenities": "Tiện ích",
-      "views": "Tầm nhìn",
+      "views": "Vị trí & tầm nhìn",
       "location": "Vị trí",
       "pricingAndAvailability": "Giá và tình trạng",
       "unitColumns": {

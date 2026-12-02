@@ -138,7 +138,7 @@
       "title": "All filters",
       "description": "Choose amenities, views, size and keywords.",
       "amenities": "Amenities",
-      "views": "Views",
+      "views": "Location & views",
       "propertyDetails": "Property details",
       "size": "Size",
       "min": "Min",
@@ -228,7 +228,7 @@
       "about": "About this home",
       "unitFeatures": "Unit features",
       "amenities": "Amenities",
-      "views": "Views",
+      "views": "Location & views",
       "location": "Location",
       "pricingAndAvailability": "Pricing and availability",
       "unitColumns": {

@@ -23,15 +23,106 @@ export type DistrictId =
   | "hoa-vang";
 
 export type Amenity =
+  // Wellness & leisure
   | "pool"
   | "gym"
-  | "elevator"
+  | "yoga_studio"
+  | "spa"
+  | "sauna"
+  | "jacuzzi"
+  // Outdoor & family
+  | "garden"
+  | "park"
+  | "playground"
+  | "kids_club"
+  | "bbq_area"
+  | "rooftop_terrace"
+  | "outdoor_area"
+  | "tennis_court"
+  | "sports_court"
+  | "jogging_track"
+  // Community & work
+  | "clubhouse"
+  | "coworking_space"
+  | "library"
+  | "cinema"
+  // Convenience
+  | "mini_mart"
+  | "supermarket"
+  | "restaurant_cafe"
+  | "pharmacy"
+  | "clinic"
+  // Parking & transport
   | "parking"
+  | "motorbike_parking"
+  | "ev_charging"
+  | "shuttle_bus"
+  // Safety & operations
+  | "elevator"
+  | "reception"
+  | "concierge"
+  | "security"
+  | "cctv"
+  | "access_control"
+  | "backup_generator"
+  | "fire_protection"
+  | "wheelchair_access"
+  // In-unit
   | "furnished"
+  | "partially_furnished"
+  | "air_conditioning"
+  | "kitchen"
+  | "refrigerator"
+  | "microwave_oven"
+  | "dishwasher"
+  | "washer_dryer"
+  | "tv_cable"
+  | "wifi"
   | "balcony"
-  | "security";
+  | "private_terrace"
+  | "private_garden"
+  | "private_pool"
+  | "bathtub"
+  | "walk_in_closet"
+  | "storage"
+  | "maid_room"
+  | "private_entrance"
+  | "high_ceilings"
+  | "smart_home"
+  // Services & management
+  | "housekeeping"
+  | "cleaning_included"
+  | "laundry_service"
+  | "room_service"
+  | "maintenance"
+  | "property_management"
+  | "utilities_included"
+  | "management_fee_included"
+  | "parking_included"
+  | "airport_transfer"
+  // Policies
+  | "dog_friendly"
+  | "cat_friendly"
+  | "children_welcome"
+  | "non_smoking";
 
-export type ViewId = "sea" | "river" | "city" | "mountain";
+export type ViewId =
+  | "sea"
+  | "river"
+  | "city"
+  | "mountain"
+  | "beachfront"
+  | "riverfront"
+  | "lake"
+  | "park"
+  | "garden"
+  | "pool"
+  | "golf"
+  | "bridge"
+  | "landmark"
+  | "main_street"
+  | "walk_to_beach"
+  | "walk_to_river";
 
 export interface Coords {
   lat: number;

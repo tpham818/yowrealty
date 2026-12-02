@@ -17,6 +17,12 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Locale } from "@/i18n/routing";
+import {
+  AMENITY_GROUPS,
+  AMENITY_LABELS,
+  VIEW_GROUPS,
+  VIEW_LABELS,
+} from "@/lib/data/taxonomy";
 import { formatAreaInput, parseAreaToM2 } from "@/lib/format/area";
 import { AMENITIES, VIEWS } from "@/lib/filters/schema";
 import type { Amenity, ListingFilters, ViewId } from "@/types/listing";
@@ -141,8 +147,6 @@ function AllFiltersBody({
   onApply: (values: AllFiltersValues) => void;
 }) {
   const t = useTranslations("filters.allFilters");
-  const amenitiesT = useTranslations("filters.amenities");
-  const viewsT = useTranslations("filters.views");
   const minId = useId();
   const maxId = useId();
   const keywordsId = useId();
@@ -237,41 +241,63 @@ function AllFiltersBody({
       >
         <fieldset className="min-w-0">
           <legend className={SECTION_LEGEND}>{t("amenities")}</legend>
-          <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-3">
-            {AMENITIES.map((amenity, index) => (
-              <label key={amenity} className={CHECK_ROW}>
-                <Checkbox
-                  id={index === 0 ? FIRST_FIELD_ID : undefined}
-                  aria-label={amenitiesT(amenity)}
-                  checked={amenities.includes(amenity)}
-                  onCheckedChange={(checked) =>
-                    setAmenities((current) =>
-                      toggleValue(current, amenity, checked === true),
-                    )
-                  }
-                />
-                <span>{amenitiesT(amenity)}</span>
-              </label>
+          <div className="mt-2 space-y-4">
+            {AMENITY_GROUPS.map((group, groupIndex) => (
+              <div key={group.id}>
+                <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  {group.label[locale]}
+                </h3>
+                <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-3">
+                  {group.amenities.map((amenity, index) => (
+                    <label key={amenity} className={CHECK_ROW}>
+                      <Checkbox
+                        id={
+                          groupIndex === 0 && index === 0
+                            ? FIRST_FIELD_ID
+                            : undefined
+                        }
+                        aria-label={AMENITY_LABELS[amenity][locale]}
+                        checked={amenities.includes(amenity)}
+                        onCheckedChange={(checked) =>
+                          setAmenities((current) =>
+                            toggleValue(current, amenity, checked === true),
+                          )
+                        }
+                      />
+                      <span>{AMENITY_LABELS[amenity][locale]}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </fieldset>
 
         <fieldset className="min-w-0">
           <legend className={SECTION_LEGEND}>{t("views")}</legend>
-          <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-4">
-            {VIEWS.map((view) => (
-              <label key={view} className={CHECK_ROW}>
-                <Checkbox
-                  aria-label={viewsT(view)}
-                  checked={views.includes(view)}
-                  onCheckedChange={(checked) =>
-                    setViews((current) =>
-                      toggleValue(current, view, checked === true),
-                    )
-                  }
-                />
-                <span>{viewsT(view)}</span>
-              </label>
+          <div className="mt-2 space-y-4">
+            {VIEW_GROUPS.map((group) => (
+              <div key={group.id}>
+                <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  {group.label[locale]}
+                </h3>
+                <div className="mt-1 grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-3">
+                  {group.views.map((view) => (
+                    <label key={view} className={CHECK_ROW}>
+                      <Checkbox
+                        aria-label={VIEW_LABELS[view][locale]}
+                        checked={views.includes(view)}
+                        onCheckedChange={(checked) =>
+                          setViews((current) =>
+                            toggleValue(current, view, checked === true),
+                          )
+                        }
+                      />
+                      <span>{VIEW_LABELS[view][locale]}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
             ))}
           </div>
         </fieldset>

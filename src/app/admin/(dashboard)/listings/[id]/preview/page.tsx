@@ -116,7 +116,9 @@ export default async function AdminListingPreviewPage({
                   .split(/\n{2,}/)
                   .filter(Boolean)
                   .map((paragraph, index) => (
-                    <p key={index}>{paragraph}</p>
+                    <p key={index} className="whitespace-pre-line">
+                      {paragraph}
+                    </p>
                   ))}
               </div>
             </section>

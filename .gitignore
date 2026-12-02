@@ -14,7 +14,7 @@
 /public/tiles/
 /.cache/
 
-# private originals and generated media derivatives (never commit)
+# private originals, generated media derivatives, and local seed data (never commit)
 /media/
 /.data/
 /public/uploads/

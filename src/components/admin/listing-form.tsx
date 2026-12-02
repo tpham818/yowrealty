@@ -29,8 +29,10 @@ import { LocationPicker } from "@/components/admin/location-picker";
 import type { AdminLocale, AdminMessages } from "@/lib/admin/messages";
 import type { AdminListing, AdminMediaJob } from "@/lib/admin/types";
 import {
+  AMENITY_GROUPS,
   AMENITY_LABELS,
   PROPERTY_TYPE_LABELS,
+  VIEW_GROUPS,
   VIEW_LABELS,
 } from "@/lib/data/taxonomy";
 import { DISTRICTS, getDistrict } from "@/lib/data/districts";
@@ -628,25 +630,34 @@ export function ListingForm({
             <legend className="text-sm font-medium">
               {t.editor.fields.amenities}
             </legend>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
-              {Object.entries(AMENITY_LABELS).map(([value, label]) => (
-                <label
-                  key={value}
-                  className="flex items-center gap-2 text-sm"
-                  htmlFor={`amenity-${value}`}
-                >
-                  <input
-                    id={`amenity-${value}`}
-                    type="checkbox"
-                    name="amenities"
-                    value={value}
-                    defaultChecked={listing.amenities.includes(
-                      value as Amenity,
-                    )}
-                    className="size-4 rounded border-input accent-[var(--brand)]"
-                  />
-                  {label[locale]}
-                </label>
+            <div className="mt-2 space-y-4">
+              {AMENITY_GROUPS.map((group) => (
+                <div key={group.id}>
+                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {group.label[locale]}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
+                    {group.amenities.map((value) => (
+                      <label
+                        key={value}
+                        className="flex items-center gap-2 text-sm"
+                        htmlFor={`amenity-${value}`}
+                      >
+                        <input
+                          id={`amenity-${value}`}
+                          type="checkbox"
+                          name="amenities"
+                          value={value}
+                          defaultChecked={listing.amenities.includes(
+                            value as Amenity,
+                          )}
+                          className="size-4 rounded border-input accent-[var(--brand)]"
+                        />
+                        {AMENITY_LABELS[value][locale]}
+                      </label>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </fieldset>
@@ -655,23 +666,34 @@ export function ListingForm({
             <legend className="text-sm font-medium">
               {t.editor.fields.views}
             </legend>
-            <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
-              {Object.entries(VIEW_LABELS).map(([value, label]) => (
-                <label
-                  key={value}
-                  className="flex items-center gap-2 text-sm"
-                  htmlFor={`view-${value}`}
-                >
-                  <input
-                    id={`view-${value}`}
-                    type="checkbox"
-                    name="views"
-                    value={value}
-                    defaultChecked={listing.views.includes(value as ViewId)}
-                    className="size-4 rounded border-input accent-[var(--brand)]"
-                  />
-                  {label[locale]}
-                </label>
+            <div className="mt-2 space-y-4">
+              {VIEW_GROUPS.map((group) => (
+                <div key={group.id}>
+                  <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    {group.label[locale]}
+                  </p>
+                  <div className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
+                    {group.views.map((value) => (
+                      <label
+                        key={value}
+                        className="flex items-center gap-2 text-sm"
+                        htmlFor={`view-${value}`}
+                      >
+                        <input
+                          id={`view-${value}`}
+                          type="checkbox"
+                          name="views"
+                          value={value}
+                          defaultChecked={listing.views.includes(
+                            value as ViewId,
+                          )}
+                          className="size-4 rounded border-input accent-[var(--brand)]"
+                        />
+                        {VIEW_LABELS[value][locale]}
+                      </label>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </fieldset>

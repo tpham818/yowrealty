@@ -213,7 +213,9 @@ export default async function UnitDetailPage({
                 {listing.description[locale]
                   .split(/\n{2,}/)
                   .map((paragraph, index) => (
-                    <p key={index}>{paragraph}</p>
+                    <p key={index} className="whitespace-pre-line">
+                      {paragraph}
+                    </p>
                   ))}
               </div>
             </section>
