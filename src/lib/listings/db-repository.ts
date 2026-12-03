@@ -249,6 +249,32 @@ function imageFromRow(row: ImageRow, slug: string): ListingImage {
   };
 }
 
+/**
+ * The same source photo can be attached twice (imports and duplicated
+ * listings both produce this). Collapse rows that resolve to the same URL so
+ * galleries and carousels never advertise the same photo twice.
+ */
+function imagesFromRows(
+  rows: readonly ImageRow[],
+  slug: string,
+): ListingImage[] {
+  const seen = new Set<string>();
+  const images: ListingImage[] = [];
+
+  for (const row of rows) {
+    const image = imageFromRow(row, slug);
+
+    if (seen.has(image.url)) {
+      continue;
+    }
+
+    seen.add(image.url);
+    images.push(image);
+  }
+
+  return images;
+}
+
 function videoFromRow(row: VideoRow): ListingVideo {
   const title =
     row.titleVi || row.titleEn
@@ -296,7 +322,7 @@ function unitFromRow(
     ownerType: row.ownerType as UnitOwnerType,
     views: row.views as ViewId[],
     features: row.features as UnitFeature[],
-    images: images.map((image) => imageFromRow(image, slug)),
+    images: imagesFromRows(images, slug),
   };
 }
 
@@ -321,7 +347,7 @@ function toListing(
     coords: { lat: row.lat, lng: row.lng },
     amenities: row.amenities as Amenity[],
     views: row.views as ViewId[],
-    images: images.map((image) => imageFromRow(image, row.slug)),
+    images: imagesFromRows(images, row.slug),
     listedAt: row.listedAt.toISOString().slice(0, 10),
     featured: row.featured,
   };

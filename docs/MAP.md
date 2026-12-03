@@ -14,6 +14,30 @@ npm run dev   # /vi/buy or /en/rent
 
 The development archive is git-ignored.
 
+## Phase 1 testing deployment
+
+Without a custom domain, phase 1 serves the same small extract from the public
+`yow-public` R2 bucket:
+
+```text
+tiles/da-nang-20261129.pmtiles
+https://pub-<hash>.r2.dev/tiles/da-nang-20261129.pmtiles
+```
+
+Set `NEXT_PUBLIC_PMTILES_URL` to that versioned URL and upload the file with:
+
+```bash
+wrangler r2 object put yow-public/tiles/da-nang-20261129.pmtiles \
+  --file public/tiles/da-nang.pmtiles \
+  --content-type application/octet-stream \
+  --cache-control "public, max-age=31536000, immutable"
+```
+
+The bucket must allow cross-origin `GET`/`HEAD` with the `Range` header
+(PMTiles fetches byte ranges from the browser); the exact policy is in
+[CLOUDFLARE.md](./CLOUDFLARE.md#tiles-cors). Use a dated key and never overwrite
+it.
+
 ## Production tiles
 
 - Extract Vietnam (or central Vietnam) at z0–15.

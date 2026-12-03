@@ -1,9 +1,11 @@
 // @vitest-environment node
 
+import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { DISTRICTS } from "@/lib/data/districts";
 import { ALL_LISTINGS } from "@/lib/data/listings";
+import { listingImages } from "@/lib/db/schema";
 import { seedDatabase } from "@/lib/db/seed";
 import { createTestDatabase } from "@/lib/db/testing";
 
@@ -21,12 +23,14 @@ import { getListingSummary } from "./summary";
  * without needing a database server.
  */
 let client: Awaited<ReturnType<typeof createTestDatabase>>["client"];
+let db: Awaited<ReturnType<typeof createTestDatabase>>["db"];
 let repo: DbListingRepository;
 
 beforeAll(async () => {
   const testDatabase = await createTestDatabase();
 
   client = testDatabase.client;
+  db = testDatabase.db;
   repo = createDbListingRepository(testDatabase.db);
   await seedDatabase(testDatabase.db, { reset: true });
 });
@@ -234,6 +238,46 @@ describe("getListingBySlug", () => {
 
   it("returns null for an unknown slug", async () => {
     await expect(repo.getListingBySlug("missing-listing")).resolves.toBeNull();
+  });
+
+  it("deduplicates photos that resolve to the same URL", async () => {
+    const slug = "son-tra-villa-my-khe-01";
+    const before = await repo.getListingBySlug(slug);
+    const source = before?.images[0];
+
+    if (!before || !source) {
+      throw new Error("Missing seeded listing image");
+    }
+
+    await db.insert(listingImages).values({
+      listingId: before.id,
+      externalUrl: source.url,
+      width: source.width ?? 1200,
+      height: source.height ?? 800,
+      blurDataUrl: source.blurDataUrl ?? "",
+      altVi: source.alt.vi,
+      altEn: source.alt.en,
+      pending: false,
+      sortOrder: 99,
+      isCover: false,
+    });
+
+    try {
+      const listing = await repo.getListingBySlug(slug);
+      const urls = listing?.images.map((image) => image.url) ?? [];
+
+      expect(urls).toHaveLength(before.images.length);
+      expect(new Set(urls).size).toBe(urls.length);
+    } finally {
+      await db
+        .delete(listingImages)
+        .where(
+          and(
+            eq(listingImages.listingId, before.id),
+            eq(listingImages.sortOrder, 99),
+          ),
+        );
+    }
   });
 });
 

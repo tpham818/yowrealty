@@ -71,7 +71,15 @@ already exists, so a retry is safe. Admin video uploads stay out of the Vercel
 function: the editor can reorder, retitle, preview and delete imported rows,
 while transcoding runs offline.
 
-Bucket creation, custom domains, CORS and verification commands are in
+Phase 1 also stores the versioned tile archive in `yow-public`:
+
+```text
+tiles/da-nang-20261129.pmtiles
+```
+
+Upload it with immutable cache metadata and configure the bucket CORS rule for
+ranged reads. The map setup is in [MAP.md](./MAP.md); bucket creation, custom
+domains, CORS and verification commands are in
 [CLOUDFLARE.md](./CLOUDFLARE.md).
 
 ## Fixture photos

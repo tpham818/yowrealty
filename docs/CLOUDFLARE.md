@@ -38,7 +38,7 @@ be cached; Cloudflare does not cache POST by default, but make it explicit.
 
 | Name              | Expression                                                                                                                                                                                                                                     | Action       |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Admin bypass      | `starts_with(http.request.uri.path, "/admin") or starts_with(http.request.uri.path, "/api/admin")`                                                                                                                                              | Bypass cache |
+| Admin bypass      | `starts_with(http.request.uri.path, "/admin") or starts_with(http.request.uri.path, "/api/admin")`                                                                                                                                             | Bypass cache |
 | Contact POST      | `http.request.method eq "POST" and http.request.uri.path matches "^/(vi\|en)/contact/?$"`                                                                                                                                                      | Bypass cache |
 | Unbounded results | `http.request.uri.path matches "^/(vi\|en)/(buy\|rent)/?$" and (http.request.uri.query contains "q=" or http.request.uri.query contains "keywords=" or http.request.uri.query contains "cursor=" or http.request.uri.query contains "trail=")` | Bypass cache |
 
@@ -113,8 +113,8 @@ burst.
 | Results per IP | `http.request.method eq "GET" and http.request.uri.path matches "^/(vi\|en)/(buy\|rent)/?$"` | IP              | 120 / 1 minute   |
 | Admin login    | `http.request.method eq "POST" and http.request.uri.path eq "/admin/login"`                  | IP              | 5 / 15 minutes   |
 | Admin global   | same                                                                                         | IP (high cap)   | 100 / 15 minutes |
-| Admin uploads  | `http.request.method eq "POST" and http.request.uri.path eq "/api/admin/media/process"`       | IP              | 10 / 1 minute    |
-| Admin writes   | `http.request.method eq "POST" and starts_with(http.request.uri.path, "/admin")`               | IP              | 120 / 1 minute   |
+| Admin uploads  | `http.request.method eq "POST" and http.request.uri.path eq "/api/admin/media/process"`      | IP              | 10 / 1 minute    |
+| Admin writes   | `http.request.method eq "POST" and starts_with(http.request.uri.path, "/admin")`             | IP              | 120 / 1 minute   |
 | CDN burst      | `http.host eq "cdn.<domain>"`                                                                | IP              | 600 / 1 minute   |
 | Tiles burst    | `http.host eq "tiles.<domain>"`                                                              | IP              | 600 / 1 minute   |
 
@@ -168,6 +168,7 @@ burst.
   `yow-public` only needs `GET`/`HEAD` (the custom domain serves it). Keep
   Cloudflare Access or a WAF origin check off the presigned host: the signed URL
   is the authorization.
+
 - **R2 API tokens (server-only):** one token for the upload route with Object
   Read + Write on both buckets (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
   `R2_ACCOUNT_ID`). Scope it to these two buckets only and use separate Preview
@@ -176,7 +177,8 @@ burst.
 
 ### Tiles CORS
 
-`GET`/`HEAD`, `Range`, expose range/ETag headers:
+PMTiles reads the archive with ranged browser `fetch` requests, so the bucket
+must return CORS headers. `GET`/`HEAD`, `Range`, expose range/ETag headers:
 
 ```json
 [
@@ -195,6 +197,10 @@ burst.
 ]
 ```
 
+Phase 1 has no custom domain and uses the shared `yow-public` bucket, so widen
+`AllowedOrigins` to `["*"]` until the `tiles.<domain>` cutover. Use a separate
+`yow-tiles` bucket with the origin-scoped policy above for production.
+
 Verify:
 
 ```bash
@@ -204,6 +210,9 @@ curl -sI -H "Range: bytes=0-1" "https://tiles.<domain>/<archive>.pmtiles" | head
 
 ## 5. Preview deployments
 
+- Production deploys are manual; see
+  [DEPLOYMENT.md](./DEPLOYMENT.md#deploying). Pull requests still get preview
+  deployments automatically.
 - Turn on Vercel Deployment Protection for previews.
 - `next.config.ts` adds `X-Robots-Tag: noindex, nofollow` whenever
   `VERCEL_ENV` is set and is not `production`.

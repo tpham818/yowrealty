@@ -163,14 +163,18 @@ BUILD_DATE=20261125 bash scripts/fetch-tiles.sh
 npm run dev   # /vi/buy or /en/rent
 ```
 
-The development archive is git-ignored. Production tiles, glyphs and the
+The development archive is git-ignored. Phase 1 serves a versioned copy from
+R2; refreshed production archives live there too. Tiles, glyphs and the
 MapLibre worker are documented in [MAP.md](./docs/MAP.md).
 
 ## Deploying
 
 - CI runs lint, typecheck, tests and a Docker-backed build on every pull
-  request.
-- Pushing to `main` deploys production; pull requests get `noindex` previews.
+  request and on pushes to `main`.
+- Production is deployed manually; pushing to `main` does not deploy. Pull
+  requests still get `noindex` previews.
+- After CI is green, deploy from a clean `main` checkout with
+  `vercel deploy --prod` (run `vercel link` once per checkout).
 - The build needs `DATABASE_URL`, and each preview branch must be migrated and
   have listing data (a seed or a sanitized import) before its first build.
 

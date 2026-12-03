@@ -138,7 +138,7 @@ export function ListingImageCarousel({
           <div className="pointer-events-auto absolute bottom-1 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full bg-ink/45 px-1 backdrop-blur-sm">
             {visibleImages.map((image, index) => (
               <button
-                key={image.url}
+                key={`${image.url}-${index}`}
                 type="button"
                 aria-label={t("showPhoto", { number: index + 1 })}
                 aria-current={index === currentIndex ? "true" : undefined}

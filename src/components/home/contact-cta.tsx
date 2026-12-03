@@ -5,7 +5,7 @@ import { RemoteImage } from "@/components/media/remote-image";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { IMAGES } from "@/lib/data/images";
+import { HOME_MEDIA } from "@/lib/data/home-media";
 
 export async function HomeContactCta({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "home.contactCta" });
@@ -18,8 +18,8 @@ export async function HomeContactCta({ locale }: { locale: Locale }) {
         <div className="grid overflow-hidden rounded-2xl border border-border bg-card lg:grid-cols-2">
           <div className="relative min-h-[260px] sm:min-h-[340px] lg:min-h-[420px]">
             <RemoteImage
-              src={IMAGES.villaPool.url}
-              alt={IMAGES.villaPool.alt[locale]}
+              src={HOME_MEDIA.villaPool}
+              alt={t("imageAlt")}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
             />

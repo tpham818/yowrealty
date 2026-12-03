@@ -7,8 +7,10 @@ checklist; incident, cost and rollback procedures are in
 [CLOUDFLARE.md](./CLOUDFLARE.md).
 
 > **Two phases.** The first testing deployment runs on
-> `https://yowrealty.vercel.app` with Resend's sandbox sender and a temporary
-> `r2.dev` media URL; indexing stays off. The custom-domain, Cloudflare,
+> `https://yowrealty.vercel.app` with Resend's sandbox sender and temporary
+> `r2.dev` media and tile URLs; indexing stays off. The tile archive is a
+> versioned object in `yow-public` (`tiles/da-nang-YYYYMMDD.pmtiles`) with a
+> bucket CORS rule that allows ranged reads. The custom-domain, Cloudflare,
 > verified-Resend and `cdn.`/`tiles.` steps below are the later cutover after the
 > domain is chosen.
 
@@ -23,7 +25,8 @@ checklist; incident, cost and rollback procedures are in
   dedicated Neon proxy, migrates and seeds it, builds and serves the production
   app, then runs smoke + axe checks. The developer database is untouched.
 
-Protect `main` and require both jobs.
+Protect `main` and require both jobs. CI does not deploy: production releases
+are manual, as described in [Deploying](#deploying).
 
 ## Vercel project
 
@@ -39,22 +42,22 @@ Protect `main` and require both jobs.
 
 ## Environment variables
 
-| Variable                         | Preview                  | Production                                       |
-| -------------------------------- | ------------------------ | ------------------------------------------------ |
-| `NEXT_PUBLIC_SITE_URL`           | preview URL              | `https://<domain>`                               |
-| `NEXT_PUBLIC_VND_PER_USD`        | 26000                    | current rate                                     |
-| `NEXT_PUBLIC_PMTILES_URL`        | local extract `/tiles/…` | `https://tiles.<domain>/vietnam-YYYY-MM.pmtiles` |
-| `NEXT_PUBLIC_MEDIA_BASE_URL`     | preview R2 CDN           | `https://cdn.<domain>`                           |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | test/preview key         | prod key                                         |
-| `TURNSTILE_SECRET_KEY`           | test secret              | prod secret                                      |
-| `RESEND_API_KEY`                 | dev key                  | prod key                                         |
-| `CONTACT_TO_EMAIL`               | your inbox               | business inbox                                   |
-| `CONTACT_FROM_EMAIL`             | onboarding@resend.dev    | `info@<domain>`                                  |
-| `DATABASE_URL`                   | Neon branch (pooled)     | Neon prod (pooled)                               |
-| `DIRECT_URL`                     | Neon branch (direct)     | Neon prod (direct, migrations only)              |
-| `ADMIN_PASSWORD_HASH`            | preview password hash    | production password hash                         |
-| `ADMIN_SESSION_SECRET`           | preview secret           | production secret                                |
-| `NEXT_PUBLIC_ALLOW_INDEXING`     | `false`                  | `true` only after content + legal sign-off       |
+| Variable                         | Preview                           | Production                                       |
+| -------------------------------- | --------------------------------- | ------------------------------------------------ |
+| `NEXT_PUBLIC_SITE_URL`           | preview URL                       | `https://<domain>`                               |
+| `NEXT_PUBLIC_VND_PER_USD`        | 26000                             | current rate                                     |
+| `NEXT_PUBLIC_PMTILES_URL`        | R2 versioned `.pmtiles` (phase 1) | `https://tiles.<domain>/vietnam-YYYY-MM.pmtiles` |
+| `NEXT_PUBLIC_MEDIA_BASE_URL`     | preview R2 CDN                    | `https://cdn.<domain>`                           |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | test/preview key                  | prod key                                         |
+| `TURNSTILE_SECRET_KEY`           | test secret                       | prod secret                                      |
+| `RESEND_API_KEY`                 | dev key                           | prod key                                         |
+| `CONTACT_TO_EMAIL`               | your inbox                        | business inbox                                   |
+| `CONTACT_FROM_EMAIL`             | onboarding@resend.dev             | `info@<domain>`                                  |
+| `DATABASE_URL`                   | Neon branch (pooled)              | Neon prod (pooled)                               |
+| `DIRECT_URL`                     | Neon branch (direct)              | Neon prod (direct, migrations only)              |
+| `ADMIN_PASSWORD_HASH`            | preview password hash             | production password hash                         |
+| `ADMIN_SESSION_SECRET`           | preview secret                    | production secret                                |
+| `NEXT_PUBLIC_ALLOW_INDEXING`     | `false`                           | `true` only after content + legal sign-off       |
 
 `DATABASE_URL` must be available at **build time**, not just runtime: the build
 prerenders listing pages and the sitemap from Postgres. A preview branch needs
@@ -99,8 +102,57 @@ Do this into a migrated, empty database. If you ran `npm run db:seed` first,
 the fixture rows are already there; truncate/recreate instead of importing on
 top of them. Never run `db:seed` against production after staff edits.
 
-Then deploy. Pushing to `main` deploys production; pull requests get preview
-URLs that are `noindex`.
+Then deploy manually with `vercel deploy --prod`; pushing to `main` does not
+deploy. Pull requests still get preview URLs that are `noindex`. See
+[Deploying](#deploying).
+
+## Deploying
+
+Automatic Git deployments to `main` are disabled in
+[`vercel.json`](../vercel.json):
+
+```json
+{
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
+}
+```
+
+Pull requests still get preview deployments. Production is deployed manually
+after CI passes:
+
+```bash
+# Once per checkout
+vercel link
+
+# Deploy the current checkout; use a clean main checkout with green CI
+git switch main && git pull
+vercel deploy --prod
+```
+
+`vercel deploy --prod` uploads the working tree and builds on Vercel, so the
+production environment variables (including `DATABASE_URL`) are available at
+build time. Wait for the command to print the production URL, then run the
+[verification checks](#verification).
+
+To build locally and upload the prebuilt output instead:
+
+```bash
+vercel pull --yes --environment=production
+vercel build --prod
+vercel deploy --prebuilt --prod
+```
+
+The local build needs `DATABASE_URL` and network access to Neon. Prefer the
+remote-build command unless you need to inspect the artifact.
+
+Environment-variable changes only take effect after a new deployment. To
+automate production deploys in CI instead, add a GitHub Actions job that runs
+after `quality` and `e2e`, authenticates with a `VERCEL_TOKEN` secret, and runs
+the commands above. That is not configured in this repository.
 
 ## Cloudflare and third parties
 
@@ -137,8 +189,9 @@ TILES_URL=https://tiles.<domain>/vietnam-YYYY-MM.pmtiles \
 npm run verify:production
 ```
 
-Before promoting a build, run `npm run build` and `npm run secrets:check`
-locally or in CI.
+Before deploying, wait for CI to pass for the commit you are deploying. CI runs
+the production build and secret scan; `vercel deploy --prod` repeats the build on
+Vercel.
 
 ## Launch checklist
 

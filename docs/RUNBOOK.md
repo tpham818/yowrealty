@@ -6,6 +6,21 @@ Neon Postgres, with Cloudflare R2 for media and tiles.
 Related: [`docs/CLOUDFLARE.md`](./CLOUDFLARE.md), [`README.md`](../README.md),
 and the launch checklist in [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
+## Production deployments
+
+Git pushes to `main` do not deploy; `vercel.json` disables automatic production
+deployments. Pull requests still get preview deployments. Deploy production from
+a clean `main` checkout after CI passes:
+
+```bash
+vercel link        # once per checkout
+git switch main && git pull
+vercel deploy --prod
+```
+
+Use the same command after changing production environment variables, or
+redeploy the latest deployment from the Vercel dashboard.
+
 ## 1. Alarm triage
 
 1. Confirm scope in **Cloudflare Analytics** (requests, cached vs. uncached,
@@ -127,7 +142,8 @@ wrangler r2 object put "yow-public/<key>" --file "media/derived/<key>" \
 
 ## 8. Rollback
 
-1. Promote the previous Vercel deployment (under a minute).
+1. Promote the previous Vercel deployment (under a minute): `vercel ls`, then
+   `vercel promote <deployment-url>`.
 2. If a bad tile/media asset is live, point the corresponding env var back to
    the previous immutable object and redeploy.
 3. If a bad database migration is involved, use the Neon branch/PITR path

@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { RemoteImage } from "@/components/media/remote-image";
 import type { Locale } from "@/i18n/routing";
-import { IMAGES } from "@/lib/data/images";
+import { HOME_MEDIA } from "@/lib/data/home-media";
 
 import { HeroSearch } from "./hero-search";
 
@@ -12,7 +12,7 @@ export async function HomeHero({ locale }: { locale: Locale }) {
   return (
     <section className="relative isolate flex min-h-[560px] items-center overflow-hidden bg-brand lg:min-h-[680px]">
       <RemoteImage
-        src={IMAGES.coastAerial.url}
+        src={HOME_MEDIA.coast}
         alt={t("imageAlt")}
         fill
         priority

@@ -207,6 +207,19 @@ export function buildHeaderRules(
         },
       ],
     },
+    {
+      // Phase 1 ships the small Da Nang extract with the app. PMTiles needs
+      // Range support (Vercel provides it for static files) and a cacheable
+      // response. Dated archives are preferred; this path is the local
+      // development fallback.
+      source: "/tiles/:path*",
+      headers: [
+        {
+          key: "Cache-Control",
+          value: "public, max-age=604800, stale-while-revalidate=86400",
+        },
+      ],
+    },
   );
 
   // YOW-0015 adds the routes; the rules are ready before they exist so a
