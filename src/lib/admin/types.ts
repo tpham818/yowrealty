@@ -84,8 +84,29 @@ export interface AdminListing {
   views: ViewId[];
   units: AdminUnit[];
   images: AdminImage[];
+  videos: AdminVideo[];
   createdAt: string;
   updatedAt: string;
+}
+
+/** Compressed 720p video row exposed to the editor (YOW-0024). */
+export interface AdminVideo {
+  id: string;
+  listingId: string;
+  provider: "r2" | "cloudflare_stream";
+  storageKey: string;
+  posterKey: string;
+  sourceUrl: string | null;
+  titleVi: string;
+  titleEn: string;
+  durationSeconds: number | null;
+  width: number | null;
+  height: number | null;
+  sizeBytes: number | null;
+  sortOrder: number;
+  /** Resolved display URLs; editor-only, never persisted. */
+  url?: string;
+  posterUrl?: string;
 }
 
 export interface AdminListingListItem {

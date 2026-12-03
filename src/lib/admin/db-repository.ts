@@ -37,6 +37,7 @@ import type {
   AdminMediaJob,
   AdminMediaJobStatus,
   AdminUnit,
+  AdminVideo,
 } from "./types";
 import {
   diffAdminListing,
@@ -65,6 +66,7 @@ const IMAGES = schema.listingImages;
 const UNITS = schema.units;
 const AUDIT = schema.listingAuditLog;
 const JOBS = schema.mediaJobs;
+const VIDEOS = schema.listingVideos;
 
 const PAGE_SIZE = 20;
 
@@ -81,6 +83,7 @@ function imageScope(listingId: string, unitId: string | null): SQL {
 type ListingRow = typeof LISTINGS.$inferSelect;
 type ImageRow = typeof IMAGES.$inferSelect;
 type UnitRow = typeof UNITS.$inferSelect;
+type VideoRow = typeof VIDEOS.$inferSelect;
 
 export type AdminWriteResult =
   | { status: "ok"; listing: AdminListing }
@@ -138,11 +141,30 @@ function imageFromRow(row: ImageRow): AdminImage {
   };
 }
 
+function videoFromRow(row: VideoRow): AdminVideo {
+  return {
+    id: row.id,
+    listingId: row.listingId,
+    provider: row.provider as AdminVideo["provider"],
+    storageKey: row.storageKey,
+    posterKey: row.posterKey,
+    sourceUrl: row.sourceUrl,
+    titleVi: row.titleVi ?? "",
+    titleEn: row.titleEn ?? "",
+    durationSeconds: row.durationSeconds,
+    width: row.width,
+    height: row.height,
+    sizeBytes: row.sizeBytes,
+    sortOrder: row.sortOrder,
+  };
+}
+
 function listingFromRows(
   row: ListingRow,
   units: readonly UnitRow[],
   images: readonly ImageRow[],
   unitImages: ReadonlyMap<string, ImageRow[]>,
+  videos: readonly VideoRow[],
 ): AdminListing {
   return {
     id: row.id,
@@ -176,6 +198,7 @@ function listingFromRows(
       unitFromRow(unit, unitImages.get(unit.id) ?? []),
     ),
     images: images.map(imageFromRow),
+    videos: videos.map(videoFromRow),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -303,7 +326,7 @@ export function createAdminRepository(db: Database) {
       return null;
     }
 
-    const [units, images, unitImageRows] = await Promise.all([
+    const [units, images, unitImageRows, videos] = await Promise.all([
       db
         .select()
         .from(UNITS)
@@ -319,6 +342,11 @@ export function createAdminRepository(db: Database) {
         .from(IMAGES)
         .where(and(eq(IMAGES.listingId, id), isNotNull(IMAGES.unitId)))
         .orderBy(asc(IMAGES.sortOrder)),
+      db
+        .select()
+        .from(VIDEOS)
+        .where(eq(VIDEOS.listingId, id))
+        .orderBy(asc(VIDEOS.sortOrder)),
     ]);
 
     const unitImages = new Map<string, ImageRow[]>();
@@ -334,7 +362,7 @@ export function createAdminRepository(db: Database) {
       unitImages.set(image.unitId, rows);
     }
 
-    return listingFromRows(row, units, images, unitImages);
+    return listingFromRows(row, units, images, unitImages, videos);
   }
 
   async function list(
@@ -736,6 +764,25 @@ export function createAdminRepository(db: Database) {
       await db.insert(IMAGES).values(unitImagesToCopy);
     }
 
+    if (source.videos.length > 0) {
+      await db.insert(VIDEOS).values(
+        source.videos.slice(0, 3).map((video, index) => ({
+          listingId: row.id,
+          provider: video.provider,
+          storageKey: video.storageKey,
+          posterKey: video.posterKey,
+          sourceUrl: null,
+          titleVi: video.titleVi || null,
+          titleEn: video.titleEn || null,
+          durationSeconds: video.durationSeconds,
+          width: video.width,
+          height: video.height,
+          sizeBytes: video.sizeBytes,
+          sortOrder: index,
+        })),
+      );
+    }
+
     await recordAuditSafely(row.id, "duplicate", {
       source: { from: null, to: source.id },
       slug: { from: null, to: slug },
@@ -773,6 +820,7 @@ export function createAdminRepository(db: Database) {
       },
       status: { from: before.status, to: null },
       images: { from: before.images.length, to: 0 },
+      videos: { from: before.videos.length, to: 0 },
       units: { from: before.units.length, to: 0 },
     });
 
@@ -1022,6 +1070,129 @@ export function createAdminRepository(db: Database) {
     });
 
     return true;
+  }
+
+  async function getVideo(id: string): Promise<AdminVideo | null> {
+    const [row] = await db.select().from(VIDEOS).where(eq(VIDEOS.id, id));
+
+    return row ? videoFromRow(row) : null;
+  }
+
+  async function updateVideoTitles(
+    id: string,
+    titleVi: string,
+    titleEn: string,
+  ): Promise<AdminVideo | null> {
+    const before = await getVideo(id);
+
+    if (!before) {
+      return null;
+    }
+
+    const [row] = await db
+      .update(VIDEOS)
+      .set({ titleVi: titleVi || null, titleEn: titleEn || null })
+      .where(eq(VIDEOS.id, id))
+      .returning();
+
+    if (!row) {
+      return null;
+    }
+
+    await touchListing(row.listingId);
+    await recordAudit(row.listingId, "video_update", {
+      videoId: { from: id, to: id },
+      titleVi: { from: before.titleVi, to: titleVi },
+      titleEn: { from: before.titleEn, to: titleEn },
+    });
+
+    return videoFromRow(row);
+  }
+
+  async function moveVideo(
+    id: string,
+    direction: "up" | "down",
+  ): Promise<boolean> {
+    const video = await getVideo(id);
+
+    if (!video) {
+      return false;
+    }
+
+    const rows = await db
+      .select()
+      .from(VIDEOS)
+      .where(eq(VIDEOS.listingId, video.listingId))
+      .orderBy(asc(VIDEOS.sortOrder));
+    const index = rows.findIndex((row) => row.id === id);
+    const neighbourIndex = direction === "up" ? index - 1 : index + 1;
+
+    if (index < 0 || neighbourIndex < 0 || neighbourIndex >= rows.length) {
+      return false;
+    }
+
+    const current = rows[index]!;
+    const neighbour = rows[neighbourIndex]!;
+
+    await db.update(VIDEOS).set({ sortOrder: -1 }).where(eq(VIDEOS.id, id));
+    await db
+      .update(VIDEOS)
+      .set({ sortOrder: current.sortOrder })
+      .where(eq(VIDEOS.id, neighbour.id));
+    await db
+      .update(VIDEOS)
+      .set({ sortOrder: neighbour.sortOrder })
+      .where(eq(VIDEOS.id, id));
+
+    await touchListing(video.listingId);
+    await recordAudit(video.listingId, "video_update", {
+      videoId: { from: id, to: id },
+      sortOrder: { from: current.sortOrder, to: neighbour.sortOrder },
+    });
+
+    return true;
+  }
+
+  async function deleteVideo(id: string): Promise<AdminVideo | null> {
+    const [row] = await db.delete(VIDEOS).where(eq(VIDEOS.id, id)).returning();
+
+    if (!row) {
+      return null;
+    }
+
+    await touchListing(row.listingId);
+    await recordAudit(row.listingId, "video_delete", {
+      videoId: { from: id, to: null },
+      storageKey: { from: row.storageKey, to: null },
+    });
+
+    return videoFromRow(row);
+  }
+
+  async function countVideos(listingId: string): Promise<number> {
+    const [row] = await db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(VIDEOS)
+      .where(eq(VIDEOS.listingId, listingId));
+
+    return row?.value ?? 0;
+  }
+
+  async function isVideoSourceShared(video: {
+    storageKey: string;
+    posterKey: string;
+  }): Promise<boolean> {
+    const [row] = await db
+      .select({ value: sql<number>`count(*)::int` })
+      .from(VIDEOS)
+      .where(
+        or(
+          eq(VIDEOS.storageKey, video.storageKey),
+          eq(VIDEOS.posterKey, video.posterKey),
+        ),
+      );
+
+    return (row?.value ?? 0) > 1;
   }
 
   async function deleteImage(id: string): Promise<AdminImage | null> {
@@ -1338,6 +1509,12 @@ export function createAdminRepository(db: Database) {
     setCoverImage,
     moveImage,
     deleteImage,
+    getVideo,
+    updateVideoTitles,
+    moveVideo,
+    deleteVideo,
+    countVideos,
+    isVideoSourceShared,
     insertImage,
     applyImageChanges,
     countImages,

@@ -7,6 +7,7 @@ import {
   MailIcon,
   MapPinIcon,
   PhoneIcon,
+  PlayIcon,
   XIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -27,8 +28,9 @@ import { PROPERTY_TYPE_LABELS } from "@/lib/data/taxonomy";
 import { formatDate } from "@/lib/format/date";
 import { getListingPriceLabel } from "@/lib/listings/price-label";
 import { getListingSummary } from "@/lib/listings/summary";
+import { formatDuration } from "@/lib/format/duration";
 import { cn } from "@/lib/utils";
-import type { Listing, ListingImage } from "@/types/listing";
+import type { Listing, ListingImage, ListingVideo } from "@/types/listing";
 
 import { RangeSpecRow, SpecRow } from "./spec-row";
 
@@ -41,9 +43,15 @@ export interface ListingGalleryLightboxProps {
   photos?: ListingImage[];
   /** Additional photo set rendered as its own section in the thumbnail strip. */
   extraPhotos?: ListingImage[];
+  /** Videos appended after the photos in the viewer. */
+  videos?: ListingVideo[];
   photosLabel?: string;
   extraPhotosLabel?: string;
 }
+
+type GalleryMedia =
+  | { kind: "image"; image: ListingImage }
+  | { kind: "video"; video: ListingVideo };
 
 function contactHref(slug: string): string {
   return `/contact?listing=${encodeURIComponent(slug)}`;
@@ -60,6 +68,7 @@ export function ListingGalleryLightbox({
   onClose,
   photos,
   extraPhotos,
+  videos = [],
   photosLabel,
   extraPhotosLabel,
 }: ListingGalleryLightboxProps) {
@@ -71,26 +80,46 @@ export function ListingGalleryLightbox({
 
   const primaryPhotos = photos ?? listing.images;
   const extras = extraPhotos ?? [];
-  const images = [...primaryPhotos, ...extras];
-  const groups: { label?: string; photos: ListingImage[]; start: number }[] =
-    [];
+  const media: GalleryMedia[] = [
+    ...primaryPhotos.map((image) => ({ kind: "image" as const, image })),
+    ...extras.map((image) => ({ kind: "image" as const, image })),
+    ...videos.map((video) => ({ kind: "video" as const, video })),
+  ];
+  const groups: {
+    label?: string;
+    items: GalleryMedia[];
+    start: number;
+  }[] = [];
   let groupStart = 0;
 
   for (const group of [
-    { label: photosLabel, photos: primaryPhotos },
-    { label: extraPhotosLabel, photos: extras },
+    {
+      label: photosLabel,
+      items: primaryPhotos.map((image) => ({
+        kind: "image" as const,
+        image,
+      })),
+    },
+    {
+      label: extraPhotosLabel,
+      items: extras.map((image) => ({ kind: "image" as const, image })),
+    },
+    {
+      label: detailT("videos"),
+      items: videos.map((video) => ({ kind: "video" as const, video })),
+    },
   ]) {
-    if (group.photos.length === 0) {
+    if (group.items.length === 0) {
       continue;
     }
 
     groups.push({ ...group, start: groupStart });
-    groupStart += group.photos.length;
+    groupStart += group.items.length;
   }
 
   const showGroupLabels = groups.length > 1 || Boolean(photosLabel);
-  const safeIndex = Math.min(Math.max(activeIndex, 0), images.length - 1);
-  const activeImage = images[safeIndex];
+  const safeIndex = Math.min(Math.max(activeIndex, 0), media.length - 1);
+  const activeItem = media[safeIndex];
   const summary = getListingSummary(listing);
   const isBuilding = listing.listingType === "building";
   const isLand = listing.propertyType === "land";
@@ -106,17 +135,27 @@ export function ListingGalleryLightbox({
   const price = getListingPriceLabel(listing, locale, t("priceFrom"));
 
   function movePhoto(offset: number) {
-    if (images.length === 0) {
+    if (media.length === 0) {
       return;
     }
 
     setActiveIndex(
-      (current) => (current + offset + images.length) % images.length,
+      (current) => (current + offset + media.length) % media.length,
     );
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (images.length < 2) {
+    // Let the native player handle keys while a video is focused/playing.
+    const target = event.target;
+
+    if (
+      target instanceof HTMLElement &&
+      (target.closest("video") || target.closest("[data-media-controls]"))
+    ) {
+      return;
+    }
+
+    if (media.length < 2) {
       return;
     }
 
@@ -171,18 +210,35 @@ export function ListingGalleryLightbox({
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:grid lg:grid-cols-[minmax(0,1fr)_22.5rem] lg:overflow-hidden">
           <div className="flex shrink-0 flex-col lg:h-full lg:min-h-0 lg:shrink">
             <div className="relative h-[52dvh] shrink-0 bg-muted lg:h-auto lg:min-h-0 lg:flex-1">
-              {activeImage ? (
+              {activeItem?.kind === "image" ? (
                 <RemoteImage
-                  src={activeImage.url}
-                  alt={activeImage.alt[locale]}
+                  src={activeItem.image.url}
+                  alt={activeItem.image.alt[locale]}
                   fill
                   priority
                   sizes="(min-width: 1024px) calc(100vw - 360px), 100vw"
                   className="object-contain"
                 />
+              ) : activeItem?.kind === "video" ? (
+                <video
+                  key={activeItem.video.id}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  poster={activeItem.video.posterUrl}
+                  aria-label={t("showVideo", {
+                    title:
+                      activeItem.video.title?.[locale] ||
+                      listing.title[locale],
+                  })}
+                  data-media-controls
+                  className="size-full object-contain"
+                >
+                  <source src={activeItem.video.url} type="video/mp4" />
+                </video>
               ) : null}
 
-              {images.length > 1 ? (
+              {media.length > 1 ? (
                 <>
                   <button
                     type="button"
@@ -204,17 +260,22 @@ export function ListingGalleryLightbox({
                 </>
               ) : null}
 
-              {activeImage ? (
+              {activeItem ? (
                 <p className="sr-only" aria-live="polite">
-                  {t("imageCountLabel", {
-                    current: safeIndex + 1,
-                    total: images.length,
-                  })}
+                  {activeItem.kind === "video"
+                    ? t("videoCountLabel", {
+                        current: safeIndex + 1,
+                        total: media.length,
+                      })
+                    : t("imageCountLabel", {
+                        current: safeIndex + 1,
+                        total: media.length,
+                      })}
                 </p>
               ) : null}
             </div>
 
-            {images.length > 1 ? (
+            {media.length > 1 ? (
               <div className="shrink-0 space-y-2 border-t border-border bg-card p-3">
                 {groups.map((group) => (
                   <section
@@ -224,41 +285,69 @@ export function ListingGalleryLightbox({
                   >
                     {showGroupLabels && group.label ? (
                       <p className="px-0.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                        {group.label} ({group.photos.length})
+                        {group.label} ({group.items.length})
                       </p>
                     ) : null}
 
                     <ul className="flex gap-2 overflow-x-auto">
-                      {group.photos.map((image, index) => {
-                        const photoIndex = group.start + index;
+                      {group.items.map((item, index) => {
+                        const mediaIndex = group.start + index;
+                        const isVideo = item.kind === "video";
+                        const url = isVideo
+                          ? item.video.posterUrl
+                          : item.image.url;
 
                         return (
-                          <li
-                            key={`${image.url}-${photoIndex}`}
-                            className="shrink-0"
-                          >
+                          <li key={`${url}-${mediaIndex}`} className="shrink-0">
                             <button
                               type="button"
-                              aria-label={t("showPhoto", {
-                                number: photoIndex + 1,
-                              })}
-                              aria-current={
-                                photoIndex === safeIndex ? "true" : undefined
+                              aria-label={
+                                isVideo
+                                  ? t("showVideo", {
+                                      title:
+                                        item.video.title?.[locale] ||
+                                        listing.title[locale],
+                                    })
+                                  : t("showPhoto", {
+                                      number: mediaIndex + 1,
+                                    })
                               }
-                              onClick={() => setActiveIndex(photoIndex)}
+                              aria-current={
+                                mediaIndex === safeIndex ? "true" : undefined
+                              }
+                              onClick={() => setActiveIndex(mediaIndex)}
                               className={cn(
                                 "relative block h-16 w-24 overflow-hidden rounded-md border-2 transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none",
-                                photoIndex === safeIndex
+                                mediaIndex === safeIndex
                                   ? "border-highlight"
                                   : "border-transparent hover:border-border",
                               )}
                             >
                               <RemoteImage
-                                src={image.url}
+                                src={url}
                                 alt=""
                                 fill
                                 sizes="96px"
                               />
+                              {isVideo ? (
+                                <>
+                                  <span className="absolute inset-0 grid place-items-center bg-ink/20">
+                                    <span className="grid size-6 place-items-center rounded-full bg-card/95 text-ink">
+                                      <PlayIcon
+                                        aria-hidden="true"
+                                        className="size-3"
+                                      />
+                                    </span>
+                                  </span>
+                                  {item.video.durationSeconds ? (
+                                    <span className="absolute right-1 bottom-1 rounded bg-ink/80 px-1 text-[10px] font-semibold text-brand-foreground tabular-nums">
+                                      {formatDuration(
+                                        item.video.durationSeconds,
+                                      )}
+                                    </span>
+                                  ) : null}
+                                </>
+                              ) : null}
                             </button>
                           </li>
                         );

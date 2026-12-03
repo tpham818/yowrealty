@@ -6,6 +6,7 @@ import path from "node:path";
 import {
   deleteImageObjects as deleteR2ImageObjects,
   deleteOriginalObject as deleteR2OriginalObject,
+  deleteVideoObjects as deleteR2VideoObjects,
   getOriginalObject as getR2OriginalObject,
   isMediaStorageConfigured as isR2Configured,
   putOriginalObject as putR2OriginalObject,
@@ -146,5 +147,26 @@ export async function deleteImageObjects(image: {
 
   if (image.originalKey) {
     await unlink(originalPath(image.originalKey)).catch(() => {});
+  }
+}
+
+export async function deleteVideoObjects(video: {
+  storageKey: string;
+  posterKey: string;
+}): Promise<void> {
+  if (isR2Configured()) {
+    await deleteR2VideoObjects(video);
+
+    return;
+  }
+
+  await unlink(publicPath(video.storageKey)).catch(() => {});
+
+  const base = video.posterKey.replace(/-\d+\.(?:avif|webp)$/i, "");
+
+  for (const width of [400, 800, 1200, 1600]) {
+    for (const extension of ["avif", "webp"]) {
+      await unlink(publicPath(`${base}-${width}.${extension}`)).catch(() => {});
+    }
   }
 }

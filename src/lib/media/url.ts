@@ -17,6 +17,22 @@ const LOCAL_MEDIA_ENABLED =
   process.env.NODE_ENV !== "production" ||
   process.env.MEDIA_LOCAL_STORAGE === "true";
 
+export function resolveStoredMediaUrl(key: string, label = "media"): string {
+  const clean = key.replace(/^\/+/, "");
+
+  if (!MEDIA_BASE_URL) {
+    if (LOCAL_MEDIA_ENABLED) {
+      return `/uploads/${clean}`;
+    }
+
+    throw new Error(
+      `NEXT_PUBLIC_MEDIA_BASE_URL is required to resolve ${label} key "${key}".`,
+    );
+  }
+
+  return `${MEDIA_BASE_URL}/${clean}`;
+}
+
 export function resolveMediaUrl(
   image: { storageKey: string | null; externalUrl: string | null },
   slug: string,
@@ -29,17 +45,5 @@ export function resolveMediaUrl(
     throw new Error(`Image for listing "${slug}" has no public source.`);
   }
 
-  const key = image.storageKey.replace(/^\/+/, "");
-
-  if (!MEDIA_BASE_URL) {
-    if (LOCAL_MEDIA_ENABLED) {
-      return `/uploads/${key}`;
-    }
-
-    throw new Error(
-      `NEXT_PUBLIC_MEDIA_BASE_URL is required to resolve R2 key "${image.storageKey}".`,
-    );
-  }
-
-  return `${MEDIA_BASE_URL}/${key}`;
+  return resolveStoredMediaUrl(image.storageKey, `image for "${slug}"`);
 }

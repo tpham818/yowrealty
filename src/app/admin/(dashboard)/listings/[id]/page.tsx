@@ -11,8 +11,8 @@ import { StatusBadge } from "@/components/admin/status-badge";
 import { Button } from "@/components/ui/button";
 import { getAdminDictionary } from "@/lib/admin/locale";
 import { getAdminRepository } from "@/lib/admin/repository";
-import type { AdminImage } from "@/lib/admin/types";
-import { resolveMediaUrl } from "@/lib/media/url";
+import type { AdminImage, AdminVideo } from "@/lib/admin/types";
+import { resolveMediaUrl, resolveStoredMediaUrl } from "@/lib/media/url";
 import { isMediaUploadConfigured } from "@/lib/media/storage";
 
 export const instant = false;
@@ -28,6 +28,18 @@ function imageUrl(image: AdminImage, slug: string): PhotoManagerImage {
     };
   } catch {
     return { ...image, url: "" };
+  }
+}
+
+function videoUrls(video: AdminVideo): AdminVideo {
+  try {
+    return {
+      ...video,
+      url: resolveStoredMediaUrl(video.storageKey, "video"),
+      posterUrl: resolveStoredMediaUrl(video.posterKey, "video poster"),
+    };
+  } catch {
+    return { ...video, url: "", posterUrl: "" };
   }
 }
 
@@ -52,6 +64,7 @@ export default async function AdminListingEditPage({
   const images = listing.images.map((image) => imageUrl(image, listing.slug));
   const listingForForm = {
     ...listing,
+    videos: listing.videos.map(videoUrls),
     units: listing.units.map((unit) => ({
       ...unit,
       images: unit.images.map((image) => imageUrl(image, listing.slug)),

@@ -19,6 +19,7 @@ import {
   type PhotoManagerImage,
 } from "@/components/admin/photo-manager";
 import { StatusBadge } from "@/components/admin/status-badge";
+import { VideoManager } from "@/components/admin/video-manager";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -757,6 +758,12 @@ export function ListingForm({
           jobs={mediaJobs.filter((job) => job.unitId === null)}
           t={t}
           uploadEnabled={uploadEnabled}
+        />
+
+        <VideoManager
+          key={`videos-${listing.version}-${listing.videos.map((video) => video.id).join("-")}`}
+          videos={listing.videos}
+          t={t}
         />
 
         <div className="sticky bottom-0 z-30 rounded-xl border border-border bg-card/95 p-4 shadow-[0_-12px_32px_-16px_rgba(0,0,0,0.35)] backdrop-blur sm:p-6">

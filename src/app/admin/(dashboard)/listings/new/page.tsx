@@ -41,6 +41,7 @@ function emptyListing(today: string): AdminListing {
     views: [],
     units: [],
     images: [],
+    videos: [],
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

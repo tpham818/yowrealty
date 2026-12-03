@@ -278,8 +278,12 @@
         "emailLabel": "Email",
         "button": "Liên hệ"
       },
-      "mobileCtaLabel": "Liên hệ về bất động sản này"
-    }
+      "mobileCtaLabel": "Liên hệ về bất động sản này",
+      "videos": "Video"
+    },
+    "playVideo": "Xem video: {title}",
+    "showVideo": "Xem video: {title}",
+    "videoCountLabel": "Video {current} trên {total}"
   },
   "contact": {
     "eyebrow": "Liên hệ",

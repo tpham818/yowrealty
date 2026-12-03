@@ -140,9 +140,15 @@ burst.
   recoverable.
 - Public-read only for derivatives. Keep originals behind a token.
 - R2 requires a payment method even on the free allowance. Set billing alerts at
-  50/80/100%; there is no guaranteed hard cap.
+  50/80/100%; there is no guaranteed hard cap. For YOW-0024, also set a
+  **7 GB storage alert** so video growth is visible before the 10 GB free tier
+  is reached.
 - Expected launch usage: ~40 listings × 5 photos × 4 widths × 2 formats ≈ 1,600
-  objects, well under 100 MB → $0. Video storage is the only likely charge.
+  objects for images. Videos are capped at 3 × 80 MB = 240 MB per listing at
+  the worst case. At a ~20 MB average, 100 video-heavy listings ≈ 6 GB video +
+  1.5 GB images ≈ 7.5 GB; at the full cap the 10 GB free tier only holds ~35
+  listings. Migrate to Cloudflare Stream earlier if long/high-bitrate clips
+  become common or the 5 min/80 MB limits must grow.
 - **Admin upload CORS.** The browser PUTs a presigned URL directly into
   `yow-originals`, so that bucket needs a CORS policy allowing `PUT` from the
   site origin (`content-type` signed):

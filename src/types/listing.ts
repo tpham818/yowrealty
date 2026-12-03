@@ -148,6 +148,28 @@ export interface ListingImage {
   blurDataUrl?: string;
 }
 
+export type VideoProvider = "r2" | "cloudflare_stream";
+
+/**
+ * A web-optimized listing video (YOW-0024).
+ *
+ * Only the detail/unit gallery reads videos; card, map, home and similar-home
+ * queries deliberately omit the array so they stay image-only.
+ */
+export interface ListingVideo {
+  id: string;
+  provider: VideoProvider;
+  /** Playable MP4 URL (R2 today). */
+  url: string;
+  /** Image used as the <video poster> and gallery thumbnail. */
+  posterUrl: string;
+  /** Optional title; falls back to the listing title. */
+  title: LocalizedText | null;
+  durationSeconds: number | null;
+  width: number | null;
+  height: number | null;
+}
+
 export interface ListingAddress {
   /** Vietnamese street line. Not translated for the English site. */
   street: string;
@@ -168,6 +190,11 @@ interface ListingBase {
   amenities: Amenity[];
   views: ViewId[];
   images: ListingImage[];
+  /**
+   * Detail-gallery videos only. Undefined/empty on card, map, home and similar
+   * reads, which never query `listing_videos`.
+   */
+  videos?: ListingVideo[];
   /** ISO date (`YYYY-MM-DD`), newest first when sorting by "newest". */
   listedAt: string;
   featured?: boolean;

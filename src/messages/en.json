@@ -278,8 +278,12 @@
         "emailLabel": "Email",
         "button": "Contact"
       },
-      "mobileCtaLabel": "Contact us about this home"
-    }
+      "mobileCtaLabel": "Contact us about this home",
+      "videos": "Videos"
+    },
+    "playVideo": "Play video: {title}",
+    "showVideo": "Show video: {title}",
+    "videoCountLabel": "Video {current} of {total}"
   },
   "contact": {
     "eyebrow": "Contact",

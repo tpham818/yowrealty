@@ -49,6 +49,28 @@ This writes content-hashed 400/800/1200/1600 px AVIF + WebP files under
 Cache-Control: public, max-age=31536000, immutable
 ```
 
+## Listing videos (YOW-0024)
+
+Videos are a separate table (`listing_videos`) and a separate offline import.
+They never go through `next/image`, the image importer or the card carousel.
+
+- One compressed **720p H.264 MP4** per video, stored at
+  `videos/<content-hash>-720.mp4` in `yow-public`.
+- `ffprobe` validates the source (≤500 MB, ≤5 min) and the output (≤80 MB,
+  ≤1280x720) before upload; the raw source is never stored in R2.
+- The poster is a frame at ~1 s run through the normal sharp pipeline, so it
+  gets the usual 400/800/1200/1600 AVIF + WebP derivatives.
+- Up to **3 videos per listing**, enforced by a database trigger and the
+  offline import tool.
+- Only the detail/unit gallery reads videos. Cards, map popups and home rows
+  stay image-only; a video-only listing shows the empty image state on cards.
+
+`ffmpeg` and `ffprobe` are required only on the import machine, never in the
+Vercel runtime. The import is content-addressed and skips a `source_url` that
+already exists, so a retry is safe. Admin video uploads stay out of the Vercel
+function: the editor can reorder, retitle, preview and delete imported rows,
+while transcoding runs offline.
+
 Bucket creation, custom domains, CORS and verification commands are in
 [CLOUDFLARE.md](./CLOUDFLARE.md).
 

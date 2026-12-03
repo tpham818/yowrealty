@@ -17,7 +17,7 @@ import type { Locale } from "@/i18n/routing";
 import * as schema from "@/lib/db/schema";
 import { getDistrict } from "@/lib/data/districts";
 import { normalizeSearchText } from "@/lib/filters/text";
-import { resolveMediaUrl } from "@/lib/media/url";
+import { resolveMediaUrl, resolveStoredMediaUrl } from "@/lib/media/url";
 import type {
   Amenity,
   BuildingListing,
@@ -28,6 +28,7 @@ import type {
   ListingImage,
   ListingKind,
   ListingSort,
+  ListingVideo,
   PropertyType,
   Unit,
   UnitFeature,
@@ -61,6 +62,7 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
 type ListingRow = typeof schema.listings.$inferSelect;
 type ImageRow = typeof schema.listingImages.$inferSelect;
 type UnitRow = typeof schema.units.$inferSelect;
+type VideoRow = typeof schema.listingVideos.$inferSelect;
 
 export interface PageOptions {
   cursor?: string | null;
@@ -247,6 +249,27 @@ function imageFromRow(row: ImageRow, slug: string): ListingImage {
   };
 }
 
+function videoFromRow(row: VideoRow): ListingVideo {
+  const title =
+    row.titleVi || row.titleEn
+      ? toLocalized(
+          row.titleVi ?? row.titleEn ?? "",
+          row.titleEn ?? row.titleVi ?? "",
+        )
+      : null;
+
+  return {
+    id: row.id,
+    provider: row.provider as ListingVideo["provider"],
+    url: resolveStoredMediaUrl(row.storageKey, "video"),
+    posterUrl: resolveStoredMediaUrl(row.posterKey, "video poster"),
+    title,
+    durationSeconds: row.durationSeconds,
+    width: row.width,
+    height: row.height,
+  };
+}
+
 function unitFromRow(
   row: UnitRow,
   images: readonly ImageRow[],
@@ -397,21 +420,60 @@ async function loadChildren(
   return result;
 }
 
+async function loadVideos(
+  db: Database,
+  listingIds: readonly string[],
+): Promise<Map<string, ListingVideo[]>> {
+  const result = new Map<string, ListingVideo[]>();
+
+  if (listingIds.length === 0) {
+    return result;
+  }
+
+  const rows = await db
+    .select()
+    .from(schema.listingVideos)
+    .where(inArray(schema.listingVideos.listingId, [...listingIds]))
+    .orderBy(asc(schema.listingVideos.sortOrder));
+
+  for (const row of rows) {
+    const videos = result.get(row.listingId) ?? [];
+
+    videos.push(videoFromRow(row));
+    result.set(row.listingId, videos);
+  }
+
+  return result;
+}
+
 async function hydrate(
   db: Database,
   rows: readonly ListingRow[],
+  options: { includeVideos?: boolean } = {},
 ): Promise<Listing[]> {
-  const children = await loadChildren(db, rows);
+  const [children, videos] = await Promise.all([
+    loadChildren(db, rows),
+    options.includeVideos
+      ? loadVideos(
+          db,
+          rows.map((row) => row.id),
+        )
+      : Promise.resolve(null),
+  ]);
 
   return rows.map((row) => {
     const child = children.get(row.id);
-
-    return toListing(
+    const listing = toListing(
       row,
       child?.images ?? [],
       child?.units ?? [],
       child?.unitImages ?? new Map(),
     );
+
+    // Cards and search never request videos; the detail gallery does.
+    return options.includeVideos
+      ? { ...listing, videos: videos?.get(row.id) ?? [] }
+      : listing;
   });
 }
 
@@ -528,7 +590,7 @@ export function createDbListingRepository(db: Database) {
       return null;
     }
 
-    const [listing] = await hydrate(db, [row]);
+    const [listing] = await hydrate(db, [row], { includeVideos: true });
 
     return listing ?? null;
   }

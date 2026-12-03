@@ -323,6 +323,26 @@ export function siblingDerivativeKeys(storageKey: string): string[] {
 }
 
 /**
+ * Best-effort removal of a deleted video's MP4 and poster derivatives.
+ */
+export async function deleteVideoObjects(video: {
+  storageKey: string;
+  posterKey: string;
+}): Promise<void> {
+  const config = readConfig();
+
+  if (!config) {
+    return;
+  }
+
+  await deleteObject(config, config.publicBucket, video.storageKey);
+
+  for (const key of siblingDerivativeKeys(video.posterKey)) {
+    await deleteObject(config, config.publicBucket, key);
+  }
+}
+
+/**
  * Best-effort removal of a deleted photo's public derivatives and private
  * original. Versioning on the originals bucket keeps a bad delete recoverable.
  */

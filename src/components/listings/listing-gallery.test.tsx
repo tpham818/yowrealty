@@ -5,7 +5,7 @@ import type { AnchorHTMLAttributes, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { ALL_LISTINGS } from "@/lib/data/listings";
-import type { Listing } from "@/types/listing";
+import type { Listing, ListingVideo } from "@/types/listing";
 
 import enMessages from "@/messages/en.json";
 import viMessages from "@/messages/vi.json";
@@ -137,6 +137,46 @@ describe("ListingGallery", () => {
     expect(
       within(dialog).getByRole("button", { name: "Show photo 3" }),
     ).toBeInTheDocument();
+  });
+
+  it("renders videos and no photo mosaic for a video-only listing", async () => {
+    const user = userEvent.setup();
+    const video: ListingVideo = {
+      id: "video-1",
+      provider: "r2",
+      url: "https://media.example.com/videos/abc-720.mp4",
+      posterUrl: "https://media.example.com/listings/abc-1200.avif",
+      title: { vi: "Tham quan căn hộ", en: "Apartment tour" },
+      durationSeconds: 72,
+      width: 1280,
+      height: 720,
+    };
+
+    render(
+      <NextIntlClientProvider locale="vi" messages={MESSAGES.vi}>
+        <ListingGallery
+          listing={{ ...LISTING, images: [], videos: [video] }}
+          locale="vi"
+        />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText("Video")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Xem tất cả/ }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("1:12")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: "Xem video: Tham quan căn hộ" }),
+    );
+
+    const dialog = await screen.findByRole("dialog");
+    const player = dialog.querySelector("video");
+
+    expect(player).not.toBeNull();
+    expect(player).toHaveAttribute("poster", video.posterUrl);
+    expect(player).toHaveAttribute("controls");
   });
 
   it("renders nothing when the listing has no photos", () => {

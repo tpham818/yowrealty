@@ -250,6 +250,62 @@ export const listingImages = pgTable(
 );
 
 /**
+ * One compressed, web-optimized video per row (YOW-0024).
+ *
+ * Only the 720p MP4 and its image poster are retained; the raw upload never
+ * reaches R2. `provider` keeps R2 keys out of the UI so a later move to
+ * Cloudflare Stream can add new rows without migrating existing ones.
+ *
+ * The three-video cap is enforced by a database trigger in migration 0015 as
+ * well as by the import script, so a buggy writer cannot exceed it.
+ */
+export const listingVideos = pgTable(
+  "listing_videos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    provider: text("provider").notNull().default("r2"),
+    /** Public MP4 key in `yow-public`, e.g. `videos/<hash>-720.mp4`. */
+    storageKey: text("storage_key").notNull(),
+    /** Public poster derivative key, e.g. `listings/<hash>-1200.avif`. */
+    posterKey: text("poster_key").notNull(),
+    /** Provenance for offline imports; null for staff uploads. */
+    sourceUrl: text("source_url"),
+    titleVi: text("title_vi"),
+    titleEn: text("title_en"),
+    durationSeconds: numeric("duration_seconds", {
+      precision: 6,
+      scale: 2,
+      mode: "number",
+    }),
+    width: integer("width"),
+    height: integer("height"),
+    /** Compressed MP4 size, not the source size. */
+    sizeBytes: integer("size_bytes"),
+    sortOrder: smallint("sort_order").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "listing_videos_provider_check",
+      sql`${table.provider} in ('r2', 'cloudflare_stream')`,
+    ),
+    uniqueIndex("listing_videos_listing_sort_order_idx").on(
+      table.listingId,
+      table.sortOrder,
+    ),
+    uniqueIndex("listing_videos_source_url_idx")
+      .on(table.sourceUrl)
+      .where(sql`${table.sourceUrl} is not null`),
+    index("listing_videos_storage_key_idx").on(table.storageKey),
+  ],
+);
+
+/**
  * Append-only audit trail for dashboard writes (YOW-0015).
  *
  * The auth model is one shared password, so there is deliberately no actor
