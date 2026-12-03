@@ -1,0 +1,19 @@
+# Never upload local environment files to a Vercel deployment. Vercel project
+# env vars are the source of truth there; a stray `.env` can point the build at
+# local services (for example NEON_LOCAL_PROXY_URL=db.localtest.me).
+.env
+.env.*
+!.env.example
+
+# Local-only data and build artifacts. Keep these anchored to the repo root:
+# an unanchored `media/` also matches `src/lib/media/`.
+/.cache/
+/.data/
+/media/
+/public/tiles/
+/public/uploads/
+/test-results/
+/playwright-report/
+/blob-report/
+/docs/tickets/
+*.tsbuildinfo

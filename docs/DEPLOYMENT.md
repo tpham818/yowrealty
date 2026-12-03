@@ -63,7 +63,11 @@ are manual, as described in [Deploying](#deploying).
 prerenders listing pages and the sitemap from Postgres. A preview branch needs
 migrations and the seed applied before its first preview build.
 
-Never commit `.env`; never expose secrets in `NEXT_PUBLIC_*`.
+Never commit `.env`; never expose secrets in `NEXT_PUBLIC_*`. The committed
+`.vercelignore` also keeps every local `.env*` file out of CLI deployments:
+Vercel project variables must be the only source of build/runtime config.
+`NEON_LOCAL_PROXY_URL` is Docker-Compose-only and must not exist in Vercel, and
+`DATABASE_URL` there must be the pooled Neon connection string.
 
 ## First deploy
 

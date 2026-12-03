@@ -3,14 +3,16 @@ import "server-only";
 import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 
+import { resolveLocalProxyUrl } from "./local-proxy";
 import * as schema from "./schema";
 
 export type AppDatabase = NeonHttpDatabase<typeof schema>;
 
 // Local development only: `docker-compose.yml` runs the Neon HTTP proxy in
-// front of the local Postgres container. Deployed environments leave this
-// unset and talk to Neon directly.
-const localProxyUrl = process.env.NEON_LOCAL_PROXY_URL?.trim();
+// front of the local Postgres container. Deployed environments talk to Neon
+// directly; `resolveLocalProxyUrl` ignores the value on Vercel even if a local
+// env file is accidentally included in the deployment.
+const localProxyUrl = resolveLocalProxyUrl();
 
 if (localProxyUrl) {
   neonConfig.fetchEndpoint = localProxyUrl;
