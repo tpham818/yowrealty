@@ -12,6 +12,19 @@ import viMessages from "@/messages/vi.json";
 
 import { ListingGallery } from "./listing-gallery";
 
+vi.mock("@/components/contact/contact-form", async () => {
+  const React = await import("react");
+
+  function MockContactForm() {
+    return React.createElement("input", {
+      "aria-label": "message",
+      name: "name",
+    });
+  }
+
+  return { ContactForm: MockContactForm };
+});
+
 vi.mock("@/i18n/navigation", async () => {
   const React = await import("react");
   const { useLocale } = await import("next-intl");
@@ -94,6 +107,21 @@ describe("ListingGallery", () => {
     ).toHaveAttribute("href", `/vi/contact?listing=${LISTING.slug}`);
     expect(
       within(dialog).getByRole("button", { name: "Xem ảnh 5" }),
+    ).toBeInTheDocument();
+  });
+
+  it("opens the contact form from the photo viewer without leaving it", async () => {
+    const user = userEvent.setup();
+    renderGallery("vi");
+
+    await user.click(screen.getByRole("button", { name: "Xem tất cả 5 ảnh" }));
+
+    const dialog = await screen.findByRole("dialog");
+
+    await user.click(within(dialog).getByRole("link", { name: "Liên hệ" }));
+
+    expect(
+      await screen.findByRole("textbox", { name: "message" }),
     ).toBeInTheDocument();
   });
 

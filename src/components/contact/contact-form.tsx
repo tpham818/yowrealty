@@ -58,7 +58,15 @@ export interface ContactFormProps {
   listing: ContactListingContext | null;
   /** Phone fallback shown when sending fails. */
   phone: string;
+  /**
+   * `card` is the standalone contact-page presentation. `panel` drops the
+   * outer card so the form can sit inside a dialog/sheet.
+   */
+  variant?: "card" | "panel";
 }
+
+const CARD_SHELL =
+  "rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8";
 
 const fieldFocus =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2";
@@ -88,7 +96,13 @@ function MessageTextarea(props: ComponentProps<typeof Textarea>) {
   );
 }
 
-export function ContactForm({ locale, listing, phone }: ContactFormProps) {
+export function ContactForm({
+  locale,
+  listing,
+  phone,
+  variant = "card",
+}: ContactFormProps) {
+  const isCard = variant === "card";
   const t = useTranslations("contact.form");
   const successT = useTranslations("contact.success");
   const validationT = useTranslations("validation.contact");
@@ -204,7 +218,7 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
       <div
         role="status"
         aria-live="polite"
-        className="rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8"
+        className={cn(isCard && CARD_SHELL)}
       >
         <span className="inline-flex size-11 items-center justify-center rounded-full bg-accent text-brand">
           <CheckCircle2Icon aria-hidden="true" className="size-6" />
@@ -231,8 +245,8 @@ export function ContactForm({ locale, listing, phone }: ContactFormProps) {
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8">
-      <div className="space-y-2">
+    <div className={cn(isCard && CARD_SHELL)}>
+      <div className={cn("space-y-2", !isCard && "pe-10")}>
         <h2 className="font-display text-2xl font-semibold text-ink">
           {t("title")}
         </h2>

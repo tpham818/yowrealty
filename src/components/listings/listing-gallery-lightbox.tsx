@@ -21,7 +21,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getDistrict } from "@/lib/data/districts";
 import { PROPERTY_TYPE_LABELS } from "@/lib/data/taxonomy";
@@ -32,6 +31,7 @@ import { formatDuration } from "@/lib/format/duration";
 import { cn } from "@/lib/utils";
 import type { Listing, ListingImage, ListingVideo } from "@/types/listing";
 
+import { ListingContactDialog } from "./listing-contact-dialog";
 import { RangeSpecRow, SpecRow } from "./spec-row";
 
 export interface ListingGalleryLightboxProps {
@@ -402,11 +402,15 @@ export function ListingGalleryLightbox({
             </p>
 
             <div className="mt-6 space-y-3">
-              <Button asChild size="lg" className="w-full">
-                <Link href={contactHref(listing.slug)}>
-                  {contactT("button")}
-                </Link>
-              </Button>
+              <ListingContactDialog
+                locale={locale}
+                listing={{ slug: listing.slug, title: listing.title[locale] }}
+                phone={footerT("phone")}
+                triggerLabel={contactT("button")}
+                triggerHref={contactHref(listing.slug)}
+                triggerClassName="w-full"
+                modal
+              />
 
               <div className="space-y-2 text-sm">
                 <a

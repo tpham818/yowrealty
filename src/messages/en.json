@@ -277,7 +277,8 @@
         "agentRole": "Real estate advisors",
         "phoneLabel": "Phone",
         "emailLabel": "Email",
-        "button": "Contact"
+        "button": "Contact",
+        "close": "Close contact form"
       },
       "mobileCtaLabel": "Contact us about this home",
       "videos": "Videos"

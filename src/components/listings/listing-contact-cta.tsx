@@ -2,12 +2,12 @@ import { MailIcon, PhoneIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Logo } from "@/components/layout/logo";
-import { Button } from "@/components/ui/button";
-import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { getListingShortPriceLabel } from "@/lib/listings/price-label";
 import { cn } from "@/lib/utils";
 import type { Listing } from "@/types/listing";
+
+import { ListingContactDialog } from "./listing-contact-dialog";
 
 function contactHref(slug: string): string {
   return `/contact?listing=${encodeURIComponent(slug)}`;
@@ -84,9 +84,14 @@ export async function ListingContactCard({
         </div>
       </dl>
 
-      <Button asChild size="lg" className="mt-5 w-full">
-        <Link href={contactHref(listing.slug)}>{t("button")}</Link>
-      </Button>
+      <ListingContactDialog
+        locale={locale}
+        listing={{ slug: listing.slug, title: listing.title[locale] }}
+        phone={footerT("phone")}
+        triggerLabel={t("button")}
+        triggerHref={contactHref(listing.slug)}
+        triggerClassName="mt-5 w-full"
+      />
     </aside>
   );
 }
@@ -113,6 +118,7 @@ export async function ListingMobileContactBar({
     namespace: "listing.detail",
   });
   const listingT = await getTranslations({ locale, namespace: "listing" });
+  const footerT = await getTranslations({ locale, namespace: "footer" });
 
   const price = getListingShortPriceLabel(
     listing,
@@ -133,9 +139,14 @@ export async function ListingMobileContactBar({
           </p>
         </div>
 
-        <Button asChild size="lg" className="shrink-0">
-          <Link href={contactHref(listing.slug)}>{t("button")}</Link>
-        </Button>
+        <ListingContactDialog
+          locale={locale}
+          listing={{ slug: listing.slug, title: listing.title[locale] }}
+          phone={footerT("phone")}
+          triggerLabel={t("button")}
+          triggerHref={contactHref(listing.slug)}
+          triggerClassName="shrink-0"
+        />
       </div>
     </div>
   );

@@ -277,7 +277,8 @@
         "agentRole": "Tư vấn viên bất động sản",
         "phoneLabel": "Điện thoại",
         "emailLabel": "Email",
-        "button": "Liên hệ"
+        "button": "Liên hệ",
+        "close": "Đóng biểu mẫu liên hệ"
       },
       "mobileCtaLabel": "Liên hệ về bất động sản này",
       "videos": "Video"
