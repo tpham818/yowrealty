@@ -6,6 +6,12 @@ checklist; incident, cost and rollback procedures are in
 [RUNBOOK.md](./RUNBOOK.md), and Cloudflare/R2 configuration is in
 [CLOUDFLARE.md](./CLOUDFLARE.md).
 
+> **Two phases.** The first testing deployment runs on
+> `https://yowrealty.vercel.app` with Resend's sandbox sender and a temporary
+> `r2.dev` media URL; indexing stays off. The custom-domain, Cloudflare,
+> verified-Resend and `cdn.`/`tiles.` steps below are the later cutover after the
+> domain is chosen.
+
 ## CI
 
 `.github/workflows/ci.yml` runs on pull requests and pushes to `main`:
@@ -13,8 +19,9 @@ checklist; incident, cost and rollback procedures are in
 - `quality`: audit, lint, typecheck, unit tests, build, secret scan. The build
   starts the compose Postgres and seeds it first, because listing pages and the
   sitemap are prerendered from the database.
-- `e2e`: Playwright starts the compose database, migrates and seeds it, builds
-  and serves the production app, then runs smoke + axe checks.
+- `e2e`: Playwright resets the disposable `yowrealty_e2e` database, starts its
+  dedicated Neon proxy, migrates and seeds it, builds and serves the production
+  app, then runs smoke + axe checks. The developer database is untouched.
 
 Protect `main` and require both jobs.
 
@@ -37,12 +44,12 @@ Protect `main` and require both jobs.
 | `NEXT_PUBLIC_SITE_URL`           | preview URL              | `https://<domain>`                               |
 | `NEXT_PUBLIC_VND_PER_USD`        | 26000                    | current rate                                     |
 | `NEXT_PUBLIC_PMTILES_URL`        | local extract `/tiles/…` | `https://tiles.<domain>/vietnam-YYYY-MM.pmtiles` |
-| `NEXT_PUBLIC_MEDIA_BASE_URL`     | Unsplash or preview CDN  | `https://cdn.<domain>`                           |
+| `NEXT_PUBLIC_MEDIA_BASE_URL`     | preview R2 CDN           | `https://cdn.<domain>`                           |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | test/preview key         | prod key                                         |
 | `TURNSTILE_SECRET_KEY`           | test secret              | prod secret                                      |
 | `RESEND_API_KEY`                 | dev key                  | prod key                                         |
 | `CONTACT_TO_EMAIL`               | your inbox               | business inbox                                   |
-| `CONTACT_FROM_EMAIL`             | onboarding@resend.dev    | `hello@<domain>`                                 |
+| `CONTACT_FROM_EMAIL`             | onboarding@resend.dev    | `info@<domain>`                                  |
 | `DATABASE_URL`                   | Neon branch (pooled)     | Neon prod (pooled)                               |
 | `DIRECT_URL`                     | Neon branch (direct)     | Neon prod (direct, migrations only)              |
 | `ADMIN_PASSWORD_HASH`            | preview password hash    | production password hash                         |
@@ -57,11 +64,40 @@ Never commit `.env`; never expose secrets in `NEXT_PUBLIC_*`.
 
 ## First deploy
 
+Migrations first. Then load the real listing data from a data-only export of the
+staging/local database (the fixture seed is not launch data). Do **not** run
+`npm run db:seed` against production: it upserts the fixture set, resets
+versions/status and replaces images for those slugs.
+
 ```bash
 # Once per environment, with DATABASE_URL/DIRECT_URL pointed at that database:
 npm run db:migrate
-npm run db:seed          # idempotent; upserts by slug/natural key
+
+# Restore/import the real listing data (data-only dump) here.
 ```
+
+A data-only export from the cleaned local database is enough. Keep it to the
+public application tables and exclude the materialized view, audit log and
+stale media jobs:
+
+```bash
+docker compose exec -T postgres pg_dump -U yow -d yowrealty \
+  --data-only --schema=public --no-owner --no-privileges \
+  --exclude-table=public.listing_summary \
+  --exclude-table=public.listing_audit_log \
+  --exclude-table=public.media_jobs \
+  > .data/yowrealty-data.sql
+
+# Production target (unpooled connection):
+psql "$DIRECT_URL" -v ON_ERROR_STOP=1 -f .data/yowrealty-data.sql
+
+# pg_dump does not restore materialized-view contents:
+psql "$DIRECT_URL" -c "refresh materialized view listing_summary;"
+```
+
+Do this into a migrated, empty database. If you ran `npm run db:seed` first,
+the fixture rows are already there; truncate/recreate instead of importing on
+top of them. Never run `db:seed` against production after staff edits.
 
 Then deploy. Pushing to `main` deploys production; pull requests get preview
 URLs that are `noindex`.
@@ -72,7 +108,9 @@ URLs that are `noindex`.
   `cdn` → R2 public bucket; `tiles` → R2 tile bucket.
 - SSL/TLS **Full (strict)**. Do not enable Rocket Loader, Auto Minify or Email
   Obfuscation. Confirm HSTS and security headers survive the proxy.
-- Add apex, `www` and `*.vercel.app` preview hosts to Turnstile.
+- Add apex, `www` and `*.vercel.app` preview hosts to Turnstile. Before the
+  custom domain is ready, `yowrealty.vercel.app` (and the preview wildcard) is
+  enough; add the final apex/`www` to the same widget later.
 - Verify the Resend sending domain (SPF/DKIM/DMARC) and switch
   `CONTACT_FROM_EMAIL` to the business address.
 
@@ -114,14 +152,15 @@ locally or in CI.
   visible, refresh scheduled.
 - **Security.** Header/CSP checks pass, contact rate limiting works, `/admin` is
   uncached and `noindex`.
-- **Database.** Neon production database created, migrations applied, seed/parity
-  suite passed, no fixtures on the runtime path, PITR/branching enabled.
+- **Database.** Neon production database created, migrations applied, real
+  listing data imported (not the fixture seed), PITR/branching enabled.
 - **Dashboard.** Admin password hash and session secret set; a draft can be
   created, previewed, published and archived.
 - **Content.** Staff have entered and reviewed real listings with licensed
-  photography, verified stats and no placeholder copy.
-- **Legal.** Privacy, Terms and brokerage license/registration reviewed for
-  Vietnam.
+  photography and approved stats; no placeholder copy.
+- **Legal.** Privacy and Terms are drafted; have a Vietnamese lawyer review them
+  before a real commercial launch, and add a real business registration/licence
+  if one applies.
 - **Contact.** Resend domain verified, inbox monitored, fallback phone correct.
 - **Indexing.** `NEXT_PUBLIC_ALLOW_INDEXING=true` only after content and legal
   sign-off.

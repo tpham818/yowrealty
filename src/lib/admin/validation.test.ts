@@ -12,6 +12,7 @@ import {
   slugify,
   uniqueSlug,
   unitsInputSchema,
+  GENERATED_SLUG_MAX,
 } from "./validation";
 
 function formData(overrides: Record<string, string> = {}): FormData {
@@ -77,6 +78,15 @@ describe("slug helpers", () => {
 
   it("falls back to a stable slug for empty titles", () => {
     expect(slugify("   ")).toBe("listing");
+  });
+
+  it("caps generated slugs at the shorter limit", () => {
+    const slug = slugify(
+      "Căn hộ cao cấp view biển Đà Nẵng với ban công rộng và nội thất đầy đủ",
+    );
+
+    expect(slug.length).toBeLessThanOrEqual(GENERATED_SLUG_MAX);
+    expect(slug.endsWith("-")).toBe(false);
   });
 
   it("suffixes colliding slugs", () => {

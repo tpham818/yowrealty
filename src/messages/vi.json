@@ -37,7 +37,6 @@
       "submit": "Tìm kiếm"
     },
     "stats": {
-      "_sampleDataNote": "SAMPLE DATA: các số liệu này cần được xác minh trước khi ra mắt.",
       "label": "Thống kê YOW Realty",
       "items": {
         "sold": {
@@ -45,7 +44,7 @@
           "label": "Nhà đã bán"
         },
         "active": {
-          "value": "120+",
+          "value": "250+",
           "label": "Tin đang đăng"
         },
         "days": {
@@ -277,7 +276,6 @@
         "agentRole": "Tư vấn viên bất động sản",
         "phoneLabel": "Điện thoại",
         "emailLabel": "Email",
-        "hoursLabel": "Giờ làm việc",
         "button": "Liên hệ"
       },
       "mobileCtaLabel": "Liên hệ về bất động sản này"
@@ -287,7 +285,7 @@
     "eyebrow": "Liên hệ",
     "title": "Cho chúng tôi biết bạn đang tìm gì",
     "description": "Dù bạn đang mua, thuê hay chỉ tìm hiểu thị trường Đà Nẵng, hãy gửi tin nhắn để đội ngũ YOW Realty đồng hành cùng bạn.",
-    "responseNote": "Chúng tôi phản hồi trong vòng một ngày làm việc. Với yêu cầu gấp, vui lòng gọi điện trong giờ làm việc.",
+    "responseNote": "Chúng tôi thường phản hồi trong vòng một ngày làm việc. Với yêu cầu gấp, vui lòng gọi điện.",
     "detailsTitle": "Thông tin liên hệ",
     "form": {
       "title": "Gửi tin nhắn",
@@ -321,67 +319,66 @@
   },
   "legal": {
     "label": "Pháp lý",
-    "placeholderNote": "Nội dung tạm thời — sẽ được rà soát pháp lý trước khi ra mắt.",
-    "lastUpdated": "Cập nhật lần cuối: Tháng 12/2026",
+    "lastUpdated": "Cập nhật lần cuối: 03/12/2026",
     "privacy": {
       "title": "Chính sách quyền riêng tư",
       "description": "Cách YOW Realty thu thập, sử dụng và bảo vệ thông tin bạn chia sẻ.",
-      "intro": "YOW Realty tôn trọng quyền riêng tư của bạn. Trang này giải thích những thông tin chúng tôi thu thập khi bạn truy cập website hoặc liên hệ, cùng các lựa chọn của bạn. Đây là nội dung tạm thời cho đến khi hoàn tất rà soát pháp lý.",
+      "intro": "YOW Realty tôn trọng quyền riêng tư của bạn. Trang này giải thích những thông tin chúng tôi thu thập khi bạn truy cập website hoặc liên hệ, cách chúng tôi sử dụng và các lựa chọn của bạn.",
       "sections": {
         "collect": {
           "title": "Thông tin chúng tôi thu thập",
-          "body": "Khi bạn gửi yêu cầu, chúng tôi thu thập họ tên, email, số điện thoại và nội dung bạn cung cấp. Chúng tôi cũng nhận một số thông tin kỹ thuật cơ bản như loại trình duyệt và các trang bạn đã xem."
+          "body": "Khi bạn gửi yêu cầu, chúng tôi thu thập họ tên, email, số điện thoại, nội dung bạn cung cấp và bất động sản bạn đang hỏi. Chúng tôi cũng nhận thông tin kỹ thuật cơ bản như loại trình duyệt, các trang bạn đã xem và địa chỉ IP dùng cho bảo mật và giới hạn tần suất."
         },
         "use": {
           "title": "Cách chúng tôi sử dụng",
-          "body": "Chúng tôi dùng thông tin của bạn để phản hồi yêu cầu, sắp xếp lịch xem nhà và tư vấn về bất động sản bạn quan tâm. Chúng tôi không bán thông tin cá nhân của bạn."
+          "body": "Chúng tôi dùng thông tin của bạn để phản hồi yêu cầu, sắp xếp lịch xem nhà, tư vấn về bất động sản bạn quan tâm, ngăn chặn lạm dụng và cải thiện website. Chúng tôi không bán thông tin cá nhân của bạn."
         },
         "sharing": {
           "title": "Chia sẻ thông tin",
-          "body": "Chúng tôi chỉ chia sẻ thông tin với các nhà cung cấp dịch vụ giúp vận hành website và phản hồi yêu cầu, hoặc khi pháp luật yêu cầu."
+          "body": "Chúng tôi chỉ chia sẻ thông tin với các nhà cung cấp dịch vụ giúp vận hành website và phản hồi yêu cầu — ví dụ dịch vụ lưu trữ, cơ sở dữ liệu, CDN, bảo vệ bot và email — hoặc khi pháp luật yêu cầu. Các nhà cung cấp này xử lý dữ liệu theo hướng dẫn của chúng tôi."
         },
         "analytics": {
-          "title": "Phân tích",
-          "body": "Chúng tôi dùng Vercel Analytics và Speed Insights để hiểu hiệu năng website. Các công cụ này không dùng cookie và không tạo hồ sơ quảng cáo về bạn."
+          "title": "Phân tích và cookie",
+          "body": "Chúng tôi dùng Vercel Analytics và Speed Insights để hiểu hiệu năng website. Các công cụ này không dùng cookie và không tạo hồ sơ quảng cáo về bạn. Cloudflare Turnstile và các nhà cung cấp bảo mật có thể xử lý dữ liệu kỹ thuật để bảo vệ website khỏi lạm dụng."
         },
         "rights": {
           "title": "Lựa chọn của bạn",
-          "body": "Bạn có thể yêu cầu xem, chỉnh sửa hoặc xóa thông tin đã gửi. Hãy liên hệ với chúng tôi và chúng tôi sẽ phản hồi trong thời gian hợp lý."
+          "body": "Bạn có thể yêu cầu xem, chỉnh sửa hoặc xóa thông tin đã gửi, hoặc yêu cầu ngừng sử dụng thông tin để tư vấn. Hãy liên hệ với chúng tôi và chúng tôi sẽ phản hồi trong thời gian hợp lý. Chúng tôi chỉ lưu hồ sơ yêu cầu trong thời gian cần thiết để xử lý và tuân thủ nghĩa vụ pháp lý."
         },
         "contact": {
           "title": "Liên hệ",
-          "body": "Mọi câu hỏi về chính sách này có thể gửi đến hello@yowrealty.vn hoặc +84 236 000 0000."
+          "body": "Mọi câu hỏi về chính sách này có thể gửi đến infoyowrealty@gmail.com hoặc +84 903 129 374. Địa chỉ: 34 Phan Huy Thực, Sơn Trà, Đà Nẵng 550000, Việt Nam."
         }
       }
     },
     "terms": {
       "title": "Điều khoản sử dụng",
       "description": "Các điều khoản áp dụng khi bạn sử dụng website và thông tin bất động sản của YOW Realty.",
-      "intro": "Các điều khoản này giải thích cách bạn được phép sử dụng website YOW Realty. Khi truy cập website hoặc liên hệ với chúng tôi, bạn chấp nhận các điều khoản này. Đây là nội dung tạm thời cho đến khi hoàn tất rà soát pháp lý.",
+      "intro": "Các điều khoản này giải thích cách bạn được phép sử dụng website YOW Realty. Khi truy cập website hoặc liên hệ với chúng tôi, bạn chấp nhận các điều khoản này.",
       "sections": {
         "use": {
           "title": "Sử dụng website",
-          "body": "Bạn có thể truy cập website cho mục đích cá nhân. Không được gây gián đoạn dịch vụ, thu thập dữ liệu bất động sản với quy mô lớn hoặc sử dụng website cho mục đích trái pháp luật."
+          "body": "Bạn có thể truy cập website cho mục đích cá nhân. Không được gây gián đoạn dịch vụ, thu thập dữ liệu bất động sản với quy mô lớn, đưa mã độc hoặc sử dụng website cho mục đích trái pháp luật."
         },
         "listings": {
           "title": "Thông tin bất động sản",
-          "body": "Thông tin bất động sản, giá, tình trạng và diện tích được cung cấp với thiện chí nhưng có thể thay đổi mà không báo trước. Vui lòng xác nhận lại với đội ngũ của chúng tôi trước khi đưa ra quyết định."
+          "body": "Thông tin bất động sản, giá, tình trạng và diện tích được cung cấp với thiện chí chỉ để tham khảo, không phải là đề nghị giao kết hay hợp đồng. Thông tin có thể thay đổi mà không báo trước. Vui lòng xác nhận lại với đội ngũ của chúng tôi trước khi đưa ra quyết định."
         },
         "noAdvice": {
           "title": "Không phải tư vấn chuyên môn",
-          "body": "Website cung cấp thông tin bất động sản, không phải tư vấn pháp lý, thuế hoặc tài chính. Bạn nên tìm tư vấn độc lập trước khi thực hiện giao dịch."
+          "body": "Website cung cấp thông tin bất động sản, không phải tư vấn pháp lý, thuế, tài chính hoặc định giá. Bạn nên tìm tư vấn độc lập trước khi thực hiện giao dịch."
         },
         "ip": {
           "title": "Nội dung và thương hiệu",
-          "body": "Tên, logo, hình ảnh và nội dung của YOW Realty thuộc quyền sở hữu của chúng tôi hoặc bên cấp phép và không được sử dụng lại nếu không có sự cho phép."
+          "body": "Tên, logo, hình ảnh và nội dung của YOW Realty thuộc quyền sở hữu của chúng tôi hoặc bên cấp phép và không được sử dụng lại nếu không có sự cho phép. Một số thông tin và hình ảnh bất động sản có thể do bên thứ ba cung cấp."
         },
         "liability": {
           "title": "Giới hạn trách nhiệm",
-          "body": "Chúng tôi cố gắng giữ thông tin chính xác và website luôn hoạt động, nhưng không bảo đảm website không có lỗi. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm cho thiệt hại phát sinh từ việc dựa vào website."
+          "body": "Chúng tôi cố gắng giữ thông tin chính xác và website luôn hoạt động, nhưng không bảo đảm website không có lỗi hoặc không bị gián đoạn. Trong phạm vi pháp luật cho phép, chúng tôi không chịu trách nhiệm cho thiệt hại phát sinh từ việc dựa vào website. Không nội dung nào trong các điều khoản này loại trừ các quyền không thể bị loại trừ theo pháp luật."
         },
         "contact": {
           "title": "Liên hệ",
-          "body": "Mọi câu hỏi về các điều khoản này có thể gửi đến hello@yowrealty.vn hoặc +84 236 000 0000."
+          "body": "Mọi câu hỏi về các điều khoản này có thể gửi đến infoyowrealty@gmail.com hoặc +84 903 129 374. Địa chỉ: 34 Phan Huy Thực, Sơn Trà, Đà Nẵng 550000, Việt Nam. Các điều khoản này được điều chỉnh bởi pháp luật Việt Nam."
         }
       }
     }
@@ -396,13 +393,11 @@
     "phoneLabel": "Điện thoại",
     "emailLabel": "Email",
     "addressLabel": "Địa chỉ",
-    "hoursLabel": "Giờ làm việc",
-    "phone": "+84 236 000 0000",
-    "email": "hello@yowrealty.vn",
-    "address": "Đà Nẵng, Việt Nam",
-    "hours": "Thứ 2 – Thứ 7, 08:00–18:00",
+    "phone": "+84 903 129 374",
+    "email": "infoyowrealty@gmail.com",
+    "address": "34 Phan Huy Thực, Sơn Trà, Đà Nẵng 550000, Việt Nam",
     "copyright": "© {year} YOW Realty",
-    "license": "Giấy phép môi giới bất động sản: đang cập nhật.",
+    "license": "YOW Realty · Đà Nẵng, Việt Nam",
     "priceNote": "Giá quy đổi sang USD chỉ mang tính tham khảo."
   },
   "validation": {

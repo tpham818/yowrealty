@@ -23,6 +23,10 @@ import {
 } from "@/lib/seo/listing-json-ld";
 import { buildListingMetadata } from "@/lib/seo/listing-metadata";
 
+// The detail page blocks on its listing query; Cache Components should treat it
+// as a blocking SEO route rather than an instant client navigation.
+export const instant = false;
+
 export async function generateStaticParams() {
   const slugs = await getPublishedListingSlugs();
 

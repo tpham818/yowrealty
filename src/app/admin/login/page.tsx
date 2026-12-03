@@ -16,6 +16,9 @@ export const metadata: Metadata = {
 
 export const instant = false;
 
+// Turnstile + bcrypt can take longer than the default function budget.
+export const maxDuration = 30;
+
 export default async function AdminLoginPage({
   searchParams,
 }: {

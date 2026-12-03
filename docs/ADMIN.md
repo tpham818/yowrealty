@@ -13,6 +13,9 @@ npm run admin:hash -- "<long shared password>"   # ADMIN_PASSWORD_HASH
 npm run admin:secret                              # ADMIN_SESSION_SECRET
 ```
 
+`ADMIN_SESSION_SECRET` must be at least 32 characters; `admin:secret` generates 43. A shorter value is rejected and the login screen shows the configuration
+notice.
+
 Next expands `$NAME` in `.env` files, and bcrypt hashes contain `$`. Escape every
 dollar sign when writing the hash to `.env.local`:
 

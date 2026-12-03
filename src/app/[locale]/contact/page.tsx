@@ -13,6 +13,9 @@ import { buildMetadata } from "@/lib/seo/metadata";
 
 type ContactPageProps = PageProps<"/[locale]/contact">;
 
+// Turnstile can take ~8s and Resend another ~10s before the action returns.
+export const maxDuration = 30;
+
 export async function generateMetadata({
   params,
 }: ContactPageProps): Promise<Metadata> {

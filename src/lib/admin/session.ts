@@ -12,6 +12,15 @@
 
 export const ADMIN_SESSION_TTL_SECONDS = 8 * 60 * 60;
 
+/** Minimum length for the HMAC signing secret. `admin:secret` produces 43 chars. */
+export const ADMIN_SESSION_SECRET_MIN_LENGTH = 32;
+
+export function isStrongAdminSecret(
+  secret: string | undefined | null,
+): boolean {
+  return (secret?.trim().length ?? 0) >= ADMIN_SESSION_SECRET_MIN_LENGTH;
+}
+
 /** 8 hours, matching the token. `__Host-` requires Secure + Path=/ + no Domain. */
 export const ADMIN_COOKIE_NAME = "yow_admin";
 export const ADMIN_COOKIE_NAME_SECURE = "__Host-yow_admin";

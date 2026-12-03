@@ -5,9 +5,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ADMIN_COOKIE_NAME,
   ADMIN_COOKIE_NAME_SECURE,
+  ADMIN_SESSION_SECRET_MIN_LENGTH,
   ADMIN_SESSION_TTL_SECONDS,
   adminCookieName,
   createSessionToken,
+  isStrongAdminSecret,
   verifySessionToken,
 } from "./session";
 
@@ -73,5 +75,18 @@ describe("admin session token", () => {
   it("uses the __Host- cookie name only in production", () => {
     expect(adminCookieName(true)).toBe(ADMIN_COOKIE_NAME_SECURE);
     expect(adminCookieName(false)).toBe(ADMIN_COOKIE_NAME);
+  });
+});
+
+describe("admin secret strength", () => {
+  it("requires at least the documented minimum length", () => {
+    expect(
+      isStrongAdminSecret("a".repeat(ADMIN_SESSION_SECRET_MIN_LENGTH - 1)),
+    ).toBe(false);
+    expect(
+      isStrongAdminSecret("a".repeat(ADMIN_SESSION_SECRET_MIN_LENGTH)),
+    ).toBe(true);
+    expect(isStrongAdminSecret("   ")).toBe(false);
+    expect(isStrongAdminSecret(undefined)).toBe(false);
   });
 });

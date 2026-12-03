@@ -37,7 +37,6 @@
       "submit": "Search"
     },
     "stats": {
-      "_sampleDataNote": "SAMPLE DATA: these figures require verification before launch.",
       "label": "YOW Realty at a glance",
       "items": {
         "sold": {
@@ -45,7 +44,7 @@
           "label": "Homes sold"
         },
         "active": {
-          "value": "120+",
+          "value": "250+",
           "label": "Active listings"
         },
         "days": {
@@ -277,7 +276,6 @@
         "agentRole": "Real estate advisors",
         "phoneLabel": "Phone",
         "emailLabel": "Email",
-        "hoursLabel": "Hours",
         "button": "Contact"
       },
       "mobileCtaLabel": "Contact us about this home"
@@ -287,7 +285,7 @@
     "eyebrow": "Contact",
     "title": "Tell us what you are looking for",
     "description": "Whether you are buying, renting, or just exploring the Da Nang market, send us a message and our team will help you take the next step.",
-    "responseNote": "We reply within one business day. For urgent enquiries, call us during office hours.",
+    "responseNote": "We usually reply within one business day. For urgent enquiries, please call us.",
     "detailsTitle": "Contact details",
     "form": {
       "title": "Send a message",
@@ -321,67 +319,66 @@
   },
   "legal": {
     "label": "Legal",
-    "placeholderNote": "Placeholder copy — pending legal review before launch.",
-    "lastUpdated": "Last updated: December 2026",
+    "lastUpdated": "Last updated: 3 December 2026",
     "privacy": {
       "title": "Privacy Policy",
       "description": "How YOW Realty collects, uses and protects the information you share with us.",
-      "intro": "YOW Realty respects your privacy. This page explains what we collect when you browse the site or contact us, and the choices you have. It is placeholder copy until our legal review is complete.",
+      "intro": "YOW Realty respects your privacy. This page explains what we collect when you browse the site or contact us, how we use it, and the choices you have.",
       "sections": {
         "collect": {
           "title": "Information we collect",
-          "body": "When you send an enquiry we collect the name, email address, phone number and message you provide. We also receive basic technical information such as your browser type and the pages you visit."
+          "body": "When you send an enquiry we collect the name, email address, phone number and message you provide, together with the listing you are asking about. We also receive basic technical information such as your browser type, the pages you visit, and the IP address used for security and rate limiting."
         },
         "use": {
           "title": "How we use it",
-          "body": "We use your details to answer your enquiry, arrange viewings and follow up about the home you asked about. We do not sell your personal information."
+          "body": "We use your details to answer your enquiry, arrange viewings, follow up about the property you asked about, prevent abuse, and improve the site. We do not sell your personal information."
         },
         "sharing": {
           "title": "Sharing",
-          "body": "We share information only with service providers that help us run the site and respond to enquiries, or where the law requires it."
+          "body": "We share information only with service providers that help us run the site and respond to enquiries — for example our hosting, database, CDN, bot-protection and email providers — or where the law requires it. Those providers process data on our instructions."
         },
         "analytics": {
-          "title": "Analytics",
-          "body": "We use Vercel Analytics and Speed Insights to understand how the site performs. They are cookieless and do not build an advertising profile of you."
+          "title": "Analytics and cookies",
+          "body": "We use Vercel Analytics and Speed Insights to understand how the site performs. They are cookieless and do not build an advertising profile of you. Cloudflare Turnstile and our security providers may process technical data to protect the site from abuse."
         },
         "rights": {
           "title": "Your choices",
-          "body": "You can ask us to access, correct or delete the information you sent us. Contact us and we will respond within a reasonable time."
+          "body": "You can ask us to access, correct or delete the information you sent us, or to stop using it for follow-up. Contact us and we will respond within a reasonable time. We keep enquiry records only as long as needed to handle the enquiry and meet our legal obligations."
         },
         "contact": {
           "title": "Contact",
-          "body": "Questions about this policy can be sent to hello@yowrealty.vn or +84 236 000 0000."
+          "body": "Questions about this policy can be sent to infoyowrealty@gmail.com or +84 903 129 374. Our address is 34 Phan Huy Thuc, Son Tra, Da Nang 550000, Vietnam."
         }
       }
     },
     "terms": {
       "title": "Terms of Use",
       "description": "The terms that apply when you use the YOW Realty website and listing information.",
-      "intro": "These terms explain how you may use the YOW Realty website. By browsing the site or contacting us you accept them. This is placeholder copy until our legal review is complete.",
+      "intro": "These terms explain how you may use the YOW Realty website. By browsing the site or contacting us you accept them.",
       "sections": {
         "use": {
           "title": "Using the site",
-          "body": "You may browse the site for your own personal use. Do not attempt to disrupt the service, scrape the listing data at scale, or use the site for unlawful purposes."
+          "body": "You may browse the site for your own personal use. Do not attempt to disrupt the service, scrape the listing data at scale, introduce malicious code, or use the site for unlawful purposes."
         },
         "listings": {
           "title": "Listing information",
-          "body": "Listings, prices, availability and measurements are provided in good faith but may change without notice. Please confirm the details with our team before making a decision."
+          "body": "Listings, prices, availability and measurements are provided in good faith for information only and are not an offer or a contract. They may change without notice. Please confirm the details with our team before making a decision."
         },
         "noAdvice": {
           "title": "No professional advice",
-          "body": "The site provides property information, not legal, tax or financial advice. You should obtain independent advice before entering into a transaction."
+          "body": "The site provides property information, not legal, tax, financial or valuation advice. You should obtain independent advice before entering into a transaction."
         },
         "ip": {
           "title": "Content and trademarks",
-          "body": "The YOW Realty name, logo, photos and written content belong to us or our licensors and may not be reused without permission."
+          "body": "The YOW Realty name, logo, photos and written content belong to us or our licensors and may not be reused without permission. Some listing information and photography may be supplied by third parties."
         },
         "liability": {
           "title": "Liability",
-          "body": "We aim to keep the site accurate and available, but we do not guarantee that it will always be error-free. To the extent permitted by law, we are not liable for losses arising from reliance on the site."
+          "body": "We aim to keep the site accurate and available, but we do not guarantee that it will always be error-free or uninterrupted. To the extent permitted by law, we are not liable for losses arising from reliance on the site. Nothing in these terms excludes rights that cannot be excluded by law."
         },
         "contact": {
           "title": "Contact",
-          "body": "Questions about these terms can be sent to hello@yowrealty.vn or +84 236 000 0000."
+          "body": "Questions about these terms can be sent to infoyowrealty@gmail.com or +84 903 129 374. Our address is 34 Phan Huy Thuc, Son Tra, Da Nang 550000, Vietnam. These terms are governed by the laws of Vietnam."
         }
       }
     }
@@ -396,13 +393,11 @@
     "phoneLabel": "Phone",
     "emailLabel": "Email",
     "addressLabel": "Address",
-    "hoursLabel": "Hours",
-    "phone": "+84 236 000 0000",
-    "email": "hello@yowrealty.vn",
-    "address": "Da Nang, Vietnam",
-    "hours": "Mon–Sat, 08:00–18:00",
+    "phone": "+84 903 129 374",
+    "email": "infoyowrealty@gmail.com",
+    "address": "34 Phan Huy Thuc, Son Tra, Da Nang 550000, Vietnam",
     "copyright": "© {year} YOW Realty",
-    "license": "Real estate brokerage license: pending.",
+    "license": "YOW Realty · Da Nang, Vietnam",
     "priceNote": "Prices in USD are approximate."
   },
   "validation": {

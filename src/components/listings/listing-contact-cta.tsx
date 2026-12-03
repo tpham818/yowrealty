@@ -1,4 +1,4 @@
-import { ClockIcon, MailIcon, PhoneIcon } from "lucide-react";
+import { MailIcon, PhoneIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { Logo } from "@/components/layout/logo";
@@ -81,12 +81,6 @@ export async function ListingContactCard({
               {footerT("email")}
             </a>
           </dd>
-        </div>
-
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <dt className="sr-only">{t("hoursLabel")}</dt>
-          <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
-          <dd>{footerT("hours")}</dd>
         </div>
       </dl>
 

@@ -64,7 +64,14 @@ export default function imageLoader({
 
   const url = parseAbsoluteUrl(src);
 
-  if (url && url.hostname === UNSPLASH_HOST) {
+  // Unsplash is a local fixture fallback only. Production must serve images
+  // from the configured media CDN, so a stray Unsplash URL is left alone and
+  // fails closed against the production CSP.
+  if (
+    url &&
+    url.hostname === UNSPLASH_HOST &&
+    process.env.NODE_ENV !== "production"
+  ) {
     url.searchParams.set("w", String(width));
     url.searchParams.set("auto", "format");
 

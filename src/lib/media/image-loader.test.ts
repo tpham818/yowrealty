@@ -26,6 +26,14 @@ describe("imageLoader", () => {
     expect(url.searchParams.get("auto")).toBe("format");
   });
 
+  it("leaves Unsplash URLs alone in production so the CSP fails closed", () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    const src = "https://images.unsplash.com/photo-123?w=1200&q=80";
+
+    expect(imageLoader({ src, width: 800, quality: 55 })).toBe(src);
+  });
+
   it("rewrites an R2 derivative to a sibling width", () => {
     expect(
       imageLoader({

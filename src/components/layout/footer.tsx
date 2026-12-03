@@ -110,10 +110,6 @@ export async function Footer({ locale }: { locale: Locale }) {
                   <dt className="sr-only">{t("addressLabel")}</dt>
                   <dd className="text-muted-foreground">{t("address")}</dd>
                 </div>
-                <div>
-                  <dt className="sr-only">{t("hoursLabel")}</dt>
-                  <dd className="text-muted-foreground">{t("hours")}</dd>
-                </div>
               </dl>
             </address>
           </div>

@@ -13,7 +13,9 @@ export const TURNSTILE_ORIGIN = "https://challenges.cloudflare.com";
 
 /**
  * Fixture listings still point at Unsplash until staff enter real photography.
- * Remove this origin once the media pool has been backfilled onto R2.
+ * This origin is development-only: production must serve every image from the
+ * configured media CDN. Keeping it out of the production CSP makes a stray
+ * fixture URL fail closed instead of silently hotlinking Unsplash.
  */
 export const PLACEHOLDER_IMAGE_ORIGIN = "https://images.unsplash.com";
 
@@ -83,7 +85,7 @@ export function buildContentSecurityPolicy(
     "'self'",
     "data:",
     "blob:",
-    PLACEHOLDER_IMAGE_ORIGIN,
+    isProduction ? null : PLACEHOLDER_IMAGE_ORIGIN,
     mediaOrigin,
   ]);
   const mediaSources = uniqueOrigins(["'self'", mediaOrigin]);

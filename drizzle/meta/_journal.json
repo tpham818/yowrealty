@@ -99,6 +99,13 @@
       "when": 1796189112140,
       "tag": "0013_unit_features",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796267622589,
+      "tag": "0014_slug_constraints",
+      "breakpoints": true
     }
   ]
 }

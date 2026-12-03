@@ -69,7 +69,7 @@ vi.mock("@/i18n/navigation", async () => {
 });
 
 const MESSAGES = { vi: viMessages, en: enMessages } as const;
-const PHONE = "+84 236 000 0000";
+const PHONE = "+84 903 129 374";
 
 function renderForm(locale: Locale = "vi") {
   return render(

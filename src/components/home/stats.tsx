@@ -5,9 +5,8 @@ import type { Locale } from "@/i18n/routing";
 /**
  * Landlord/agency trust band.
  *
- * SAMPLE DATA — every figure below comes from the `home.stats` message catalog
- * and must be replaced with verified numbers before launch (see the
- * `_sampleDataNote` key). Advertising unverifiable figures carries legal risk.
+ * Figures are maintained in the `home.stats` message catalog. Keep them
+ * current as the business changes.
  */
 export async function HomeStats({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "home.stats" });

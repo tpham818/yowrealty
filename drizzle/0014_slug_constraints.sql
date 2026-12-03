@@ -1,0 +1,2 @@
+ALTER TABLE "listings" ADD CONSTRAINT "listings_slug_length_check" CHECK (char_length("listings"."slug") <= 80);--> statement-breakpoint
+ALTER TABLE "listings" ADD CONSTRAINT "listings_slug_format_check" CHECK ("listings"."slug" ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$');

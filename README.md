@@ -52,26 +52,29 @@ Open <http://localhost:3000>. `/` redirects to `/vi`; English lives under
 
 ## Commands
 
-| Command                     | Purpose                                                     |
-| --------------------------- | ----------------------------------------------------------- |
-| `npm run dev`               | Start the Turbopack dev server                              |
-| `npm run build`             | Production build (needs a seeded database)                  |
-| `npm start`                 | Serve the production build                                  |
-| `npm run lint`              | ESLint (`eslint .`)                                         |
-| `npm run typecheck`         | TypeScript, no emit                                         |
-| `npm test`                  | Vitest, single run                                          |
-| `npm run test:watch`        | Vitest, watch mode                                          |
-| `npm run test:e2e`          | Seed a compose DB, build, start, run Playwright smoke + axe |
-| `npm run test:e2e:install`  | Install the Chromium browser                                |
-| `npm run format`            | Prettier + Tailwind class sorting                           |
-| `npm run db:generate`       | Generate a Drizzle migration                                |
-| `npm run db:migrate`        | Apply migrations (`DIRECT_URL`)                             |
-| `npm run db:seed`           | Upsert fixture data (idempotent)                            |
-| `npm run db:seed:reset`     | Delete + reseed (local only)                                |
-| `npm run db:studio`         | Open Drizzle Studio                                         |
-| `npm run media:build`       | Generate R2 derivatives + manifest                          |
-| `npm run secrets:check`     | Scan build output for secret values                         |
-| `npm run verify:production` | Post-deploy cache/header/tile checks                        |
+| Command                         | Purpose                                                    |
+| ------------------------------- | ---------------------------------------------------------- |
+| `npm run dev`                   | Start the Turbopack dev server                             |
+| `npm run build`                 | Production build (needs a migrated database with listings) |
+| `npm start`                     | Serve the production build                                 |
+| `npm run lint`                  | ESLint (`eslint .`)                                        |
+| `npm run typecheck`             | TypeScript, no emit                                        |
+| `npm test`                      | Vitest, single run                                         |
+| `npm run test:watch`            | Vitest, watch mode                                         |
+| `npm run test:e2e`              | Run Playwright against the disposable e2e DB               |
+| `npm run test:e2e:install`      | Install the Chromium browser                               |
+| `npm run format`                | Prettier + Tailwind class sorting                          |
+| `npm run db:generate`           | Generate a Drizzle migration                               |
+| `npm run db:migrate`            | Apply migrations (`DIRECT_URL`)                            |
+| `npm run db:seed`               | Upsert fixture data (idempotent)                           |
+| `npm run db:seed:reset`         | Delete + reseed (local only; add `-- --confirm`)           |
+| `npm run db:e2e:prepare`        | Reset the disposable e2e database + proxy                  |
+| `npm run db:shorten-slugs`      | Shorten over-long slugs (dry-run or `--apply`)             |
+| `npm run db:studio`             | Open Drizzle Studio                                        |
+| `npm run media:build`           | Generate R2 derivatives + manifest                         |
+| `npm run media:import-fixtures` | Move fixture photos into R2                                |
+| `npm run secrets:check`         | Scan build output for secret values                        |
+| `npm run verify:production`     | Post-deploy cache/header/tile checks                       |
 
 ## Environment
 
@@ -81,8 +84,8 @@ files are git-ignored; commit only `.env.example`.
 - `DATABASE_URL` is required for `npm run dev` and `npm run build`.
 - Migrations and the seed also need `DIRECT_URL`.
 - `npm test` needs no database: it runs against in-process PGlite.
-- `npm run test:e2e` starts the compose Postgres, migrates and seeds it, so it
-  never touches the database in `.env.local`.
+- `npm run test:e2e` resets a disposable `yowrealty_e2e` database and its own
+  Neon proxy, so it never touches the developer database in `.env.local`.
 
 ## Local database
 
@@ -114,7 +117,7 @@ Why the proxy exists and how the data layer works:
 
 ```bash
 npm test          # unit, component and PGlite SQL tests
-npm run test:e2e  # compose DB + production build + Playwright
+npm run test:e2e  # disposable e2e DB + production build + Playwright
 ```
 
 SQL integration tests run the real migrations and seed against in-process
@@ -169,7 +172,7 @@ MapLibre worker are documented in [MAP.md](./docs/MAP.md).
   request.
 - Pushing to `main` deploys production; pull requests get `noindex` previews.
 - The build needs `DATABASE_URL`, and each preview branch must be migrated and
-  seeded before its first build.
+  have listing data (a seed or a sanitized import) before its first build.
 
 See [DEPLOYMENT.md](./docs/DEPLOYMENT.md) for the Vercel/Cloudflare setup,
 environment matrix and launch checklist.

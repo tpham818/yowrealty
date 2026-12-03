@@ -64,6 +64,8 @@ async function purgeCloudflare(paths: readonly string[]): Promise<void> {
         body: JSON.stringify({
           files: paths.map((path) => absoluteUrl(path)),
         }),
+        // Never let a slow Cloudflare API hold an admin write open.
+        signal: AbortSignal.timeout(5_000),
       },
     );
 

@@ -30,12 +30,20 @@ describe("buildContentSecurityPolicy", () => {
       isProduction: true,
     });
 
-    expect(csp).toContain(
-      "img-src 'self' data: blob: https://images.unsplash.com https://cdn.example.com",
-    );
+    expect(csp).toContain("img-src 'self' data: blob: https://cdn.example.com");
     expect(csp).toContain("media-src 'self' https://cdn.example.com");
     expect(csp).toContain(
       "connect-src 'self' https://cdn.example.com https://tiles.example.com https://challenges.cloudflare.com",
+    );
+    expect(csp).not.toContain("https://images.unsplash.com");
+  });
+
+  it("allows Unsplash fixtures only outside production", () => {
+    expect(buildContentSecurityPolicy({ isProduction: false })).toContain(
+      "https://images.unsplash.com",
+    );
+    expect(buildContentSecurityPolicy({ isProduction: true })).not.toContain(
+      "https://images.unsplash.com",
     );
   });
 

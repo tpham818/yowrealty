@@ -11,6 +11,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 
 import { assertResetAllowed, seedDatabase } from "../src/lib/db/seed";
+import { assertResetConfirmed } from "../src/lib/db/reset-guard";
 import * as schema from "../src/lib/db/schema";
 
 for (const file of [".env.local", ".env"]) {
@@ -31,6 +32,11 @@ if (!connectionString) {
   console.error("DATABASE_URL or DIRECT_URL must be set to seed the database.");
   process.exit(1);
 }
+
+assertResetConfirmed(reset, {
+  confirm: process.argv.includes("--confirm"),
+  connectionString,
+});
 
 async function main(): Promise<void> {
   const pool = new Pool({ connectionString });

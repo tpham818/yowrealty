@@ -20,6 +20,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:reset": "tsx scripts/seed.ts --reset",
+    "db:e2e:prepare": "bash scripts/prepare-e2e-db.sh",
+    "db:shorten-slugs": "tsx scripts/shorten-listing-slugs.ts",
     "db:studio": "drizzle-kit studio",
     "media:build": "tsx scripts/build-media.ts",
     "media:import-fixtures": "tsx scripts/import-fixture-media.ts",

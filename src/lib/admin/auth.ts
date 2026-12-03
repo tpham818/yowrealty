@@ -4,11 +4,13 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { isSameOrigin } from "./origin";
-import { getAdminPasswordHash } from "./password";
+import { getAdminPasswordHash, isSupportedPasswordHash } from "./password";
 import {
+  ADMIN_SESSION_SECRET_MIN_LENGTH,
   ADMIN_SESSION_TTL_SECONDS,
   adminCookieName,
   createSessionToken,
+  isStrongAdminSecret,
   verifySessionToken,
   type AdminSession,
 } from "./session";
@@ -27,9 +29,12 @@ export function getAdminSessionSecret(): string {
   return process.env.ADMIN_SESSION_SECRET?.trim() ?? "";
 }
 
-/** Both the hash and the signing secret are required to sign in. */
+/** Both a strong signing secret and a valid bcrypt hash are required. */
 export function isAdminConfigured(): boolean {
-  return Boolean(getAdminSessionSecret() && getAdminPasswordHash());
+  return (
+    isStrongAdminSecret(getAdminSessionSecret()) &&
+    isSupportedPasswordHash(getAdminPasswordHash())
+  );
 }
 
 export async function getAdminSession(): Promise<AdminSession | null> {
@@ -40,6 +45,10 @@ export async function getAdminSession(): Promise<AdminSession | null> {
 }
 
 export async function isAdminSessionValid(): Promise<boolean> {
+  if (!isAdminConfigured()) {
+    return false;
+  }
+
   return (await getAdminSession()) !== null;
 }
 
@@ -53,8 +62,10 @@ export async function requireAdmin(): Promise<void> {
 export async function establishAdminSession(): Promise<void> {
   const secret = getAdminSessionSecret();
 
-  if (!secret) {
-    throw new Error("ADMIN_SESSION_SECRET is not configured.");
+  if (!isStrongAdminSecret(secret)) {
+    throw new Error(
+      `ADMIN_SESSION_SECRET must be at least ${ADMIN_SESSION_SECRET_MIN_LENGTH} characters.`,
+    );
   }
 
   const token = await createSessionToken(secret);

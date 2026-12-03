@@ -107,6 +107,11 @@ export const listings = pgTable(
       "listings_status_check",
       sql`${table.status} in ('draft', 'published', 'archived')`,
     ),
+    check("listings_slug_length_check", sql`char_length(${table.slug}) <= 80`),
+    check(
+      "listings_slug_format_check",
+      sql`${table.slug} ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'`,
+    ),
     check(
       "single_has_numbers",
       sql`${table.listingType} <> 'single' or (${table.priceVnd} is not null and ${table.areaM2} is not null)`,

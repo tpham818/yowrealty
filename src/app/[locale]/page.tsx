@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
 import { HomeContactCta } from "@/components/home/contact-cta";
 import { HomeFeaturedListings } from "@/components/home/featured-listings";
+import { HomeFeaturedListingsSkeleton } from "@/components/home/featured-listings-skeleton";
 import { HomeHero } from "@/components/home/hero";
 import { HomeStats } from "@/components/home/stats";
 import { resolveLocale } from "@/i18n/resolve-locale";
@@ -51,7 +53,9 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
       <HomeHero locale={locale} />
       <HomeStats locale={locale} />
-      <HomeFeaturedListings locale={locale} />
+      <Suspense fallback={<HomeFeaturedListingsSkeleton />}>
+        <HomeFeaturedListings locale={locale} />
+      </Suspense>
       <HomeContactCta locale={locale} />
     </>
   );

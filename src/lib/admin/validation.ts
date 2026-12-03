@@ -38,7 +38,7 @@ export const ADMIN_LIMITS = {
   description: 5000,
   street: 200,
   ward: 120,
-  slug: 100,
+  slug: 80,
   website: 300,
   password: 200,
   unitName: 80,
@@ -377,15 +377,30 @@ export function fieldIssues(error: z.ZodError): AdminFieldIssues {
 /* Slugs                                                               */
 /* ------------------------------------------------------------------ */
 
+/** Dashboard-generated slugs stay short; collision suffixes can take them to 80. */
+export const GENERATED_SLUG_MAX = 60;
+
+function truncateSlug(value: string, max: number): string {
+  if (value.length <= max) {
+    return value;
+  }
+
+  const clipped = value.slice(0, max);
+  const boundary = clipped.lastIndexOf("-");
+  const trimmed = (
+    boundary > 20 ? clipped.slice(0, boundary) : clipped
+  ).replace(/-+$/g, "");
+
+  return trimmed || "listing";
+}
+
 /** ASCII slug from the Vietnamese title; diacritics are stripped first. */
 export function slugify(value: string): string {
   const base = normalizeSearchText(value)
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80)
-    .replace(/-+$/g, "");
+    .replace(/^-+|-+$/g, "");
 
-  return base || "listing";
+  return truncateSlug(base, GENERATED_SLUG_MAX) || "listing";
 }
 
 /** `base`, then `base-2`, `base-3`… until it is not in `taken`. */

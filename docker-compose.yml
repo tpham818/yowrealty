@@ -8,6 +8,9 @@
 #   docker compose up -d --build
 #   docker compose exec app npm run db:seed   # once, or whenever fixtures change
 #
+# The Playwright suite uses a separate `yowrealty_e2e` database and the
+# `neon-proxy-e2e` service on port 4445; see scripts/prepare-e2e-db.sh.
+#
 # Postgres is exposed on 5433 because 5432 is commonly already in use. The
 # credentials below are local-only and intentionally simple. GUI tools should
 # connect to 127.0.0.1:5433 with user/password/database `yow`/`yow`/`yowrealty`.
@@ -40,6 +43,20 @@ services:
       PG_CONNECTION_STRING: postgres://yow:yow@postgres:5432/yowrealty
     ports:
       - "127.0.0.1:4444:4444"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Isolated e2e proxy. Playwright uses port 4445 and the `yowrealty_e2e`
+  # database, so a test run can reset/seed without touching the developer's
+  # `yowrealty` database.
+  neon-proxy-e2e:
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+    container_name: yow-neon-proxy-e2e
+    environment:
+      PG_CONNECTION_STRING: postgres://yow:yow@postgres:5432/yowrealty_e2e
+    ports:
+      - "127.0.0.1:4445:4444"
     depends_on:
       postgres:
         condition: service_healthy

@@ -23,8 +23,8 @@ export interface LegalDocumentProps {
 }
 
 /**
- * Shared legal placeholder layout. Real legal copy is out of scope for launch;
- * the banner makes the review status obvious to staff and visitors.
+ * Shared legal document layout. The copy is maintained in the message catalogs;
+ * have it reviewed by a Vietnamese lawyer before a real commercial launch.
  */
 export async function LegalDocument({
   locale,
@@ -46,9 +46,6 @@ export async function LegalDocument({
           </h1>
           <p className="text-sm text-muted-foreground">
             {shared("lastUpdated")}
-          </p>
-          <p className="rounded-xl border border-border bg-muted/60 px-4 py-3 text-sm text-muted-foreground">
-            {shared("placeholderNote")}
           </p>
         </header>
 

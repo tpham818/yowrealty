@@ -18,11 +18,7 @@ import { resolveLocale } from "@/i18n/resolve-locale";
 import { getDistrict } from "@/lib/data/districts";
 import { formatNumber } from "@/lib/format/number";
 import { getListingBreadcrumbs } from "@/lib/listings/breadcrumbs";
-import {
-  getListingBySlugCached,
-  getListingsNow,
-  getPublishedUnitPathsCached,
-} from "@/lib/listings/queries";
+import { getListingBySlugCached, getListingsNow } from "@/lib/listings/queries";
 import {
   buildListingStructuredData,
   serializeJsonLd,
@@ -71,11 +67,9 @@ function unitListing(
   };
 }
 
-export async function generateStaticParams() {
-  const paths = await getPublishedUnitPathsCached();
-
-  return paths.map(({ slug, unitId }) => ({ slug, unitId }));
-}
+// Unit pages are rendered on demand: a database with no buildings must still
+// build, and Cache Components rejects an empty `generateStaticParams`.
+export const instant = false;
 
 export async function generateMetadata({
   params,

@@ -4,7 +4,6 @@ import { useState, type KeyboardEvent } from "react";
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
-  ClockIcon,
   MailIcon,
   MapPinIcon,
   PhoneIcon,
@@ -342,11 +341,6 @@ export function ListingGalleryLightbox({
                   />
                   {footerT("email")}
                 </a>
-
-                <p className="flex items-center gap-2 text-muted-foreground">
-                  <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
-                  {footerT("hours")}
-                </p>
               </div>
             </div>
           </aside>

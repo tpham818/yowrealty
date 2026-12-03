@@ -150,14 +150,21 @@ export async function sendContactEmail(
   // it silently blocks real enquiries; the form's error copy keeps the phone
   // fallback visible.
   try {
-    const { data, error } = await client.emails.send({
-      from,
-      to,
-      replyTo: sanitizeHeaderValue(input.email),
-      subject: buildContactSubject(input),
-      html: buildHtmlBody(input),
-      text: buildTextBody(input),
-    });
+    const { data, error } = await client.emails.send(
+      {
+        from,
+        to,
+        replyTo: sanitizeHeaderValue(input.email),
+        subject: buildContactSubject(input),
+        html: buildHtmlBody(input),
+        text: buildTextBody(input),
+      },
+      {
+        // The platform function has its own limit; fail the form before that
+        // so the visitor sees the phone/email fallback instead of a timeout.
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
 
     if (error || !data?.id) {
       console.error("[contact] send failed", {

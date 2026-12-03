@@ -44,7 +44,9 @@ export function buildOrganizationStructuredData(
     },
     address: {
       "@type": "PostalAddress",
-      addressLocality: address,
+      streetAddress: address,
+      addressLocality: locale === "vi" ? "Đà Nẵng" : "Da Nang",
+      addressRegion: locale === "vi" ? "Đà Nẵng" : "Da Nang",
       addressCountry: "VN",
     },
   };

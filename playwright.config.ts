@@ -2,15 +2,15 @@ import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 3100;
 
-// Disposable database from docker-compose.yml. The Neon HTTP driver talks to
-// `NEON_LOCAL_PROXY_URL` rather than `DATABASE_URL`, so these explicit values
-// override `.env.local` and e2e never touches a developer's or preview database.
-const LOCAL_DATABASE_URL = "postgres://yow:yow@127.0.0.1:5433/yowrealty";
-const LOCAL_PROXY_URL = "http://127.0.0.1:4444/sql";
+// Disposable e2e database and proxy. Playwright resets and seeds this database
+// before the build, so the developer's `yowrealty` database and the normal
+// `neon-proxy` on port 4444 are never touched.
+const E2E_DATABASE_URL = "postgres://yow:yow@127.0.0.1:5433/yowrealty_e2e";
+const E2E_PROXY_URL = "http://127.0.0.1:4445/sql";
 
 /**
- * Public production smoke suite. The webServer command starts the compose
- * Postgres, migrates and seeds it, then builds and starts the production app
+ * Public production smoke suite. The webServer command resets the disposable
+ * e2e database, migrates and seeds it, then builds and starts the production app
  * (never `next dev`) against that database with Turnstile's always-pass test
  * key. Docker must be running; `npm run test:e2e` works on a clean checkout.
  */
@@ -34,16 +34,19 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `docker compose up -d --wait postgres neon-proxy && npm run db:migrate && npm run db:seed && npm run build && npm run start -- --port ${PORT}`,
+    command: `bash scripts/prepare-e2e-db.sh && npm run db:migrate && npm run db:seed && npm run build && npm run start -- --port ${PORT}`,
     url: `http://127.0.0.1:${PORT}/vi`,
-    reuseExistingServer: !process.env.CI,
+    // Always start the disposable server: reusing an old process would skip the
+    // database reset and could serve stale data.
+    reuseExistingServer: false,
     timeout: 420_000,
     env: {
-      DATABASE_URL: LOCAL_DATABASE_URL,
-      DIRECT_URL: LOCAL_DATABASE_URL,
-      NEON_LOCAL_PROXY_URL: LOCAL_PROXY_URL,
+      DATABASE_URL: E2E_DATABASE_URL,
+      DIRECT_URL: E2E_DATABASE_URL,
+      NEON_LOCAL_PROXY_URL: E2E_PROXY_URL,
       NEXT_PUBLIC_ALLOW_INDEXING: "false",
       NEXT_PUBLIC_SITE_URL: `http://127.0.0.1:${PORT}`,
+      NEXT_PUBLIC_MEDIA_BASE_URL: "",
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
     },
   },
