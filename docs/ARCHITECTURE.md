@@ -18,10 +18,11 @@ How the site is put together. For product/domain rules see
   authorization — every admin page, Server Action and route handler re-checks
   the session.
 
-Public routes are prerendered where possible. Listing detail pages and unit
-pages use `generateStaticParams`, and the sitemap reads published slugs, so
-**`next build` queries Postgres**. A missing or unreachable `DATABASE_URL`
-fails the build instead of silently serving placeholder data.
+Public routes are prerendered where possible. Listing detail and unit pages
+render on demand and block on their queries (`instant = false`), while the
+sitemap reads published slugs, so **`next build` queries Postgres**. A missing
+or unreachable `DATABASE_URL` fails the build instead of silently serving
+placeholder data, and a database with no published listings still builds.
 
 ## Data access
 

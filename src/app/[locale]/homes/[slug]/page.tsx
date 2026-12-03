@@ -16,7 +16,6 @@ import { ListingMapLoader } from "@/components/map/listing-map-loader";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { getListingBreadcrumbs } from "@/lib/listings/breadcrumbs";
 import { getListingBySlugCached, getListingsNow } from "@/lib/listings/queries";
-import { getPublishedListingSlugs } from "@/lib/listings/repository";
 import {
   buildListingStructuredData,
   serializeJsonLd,
@@ -24,14 +23,11 @@ import {
 import { buildListingMetadata } from "@/lib/seo/listing-metadata";
 
 // The detail page blocks on its listing query; Cache Components should treat it
-// as a blocking SEO route rather than an instant client navigation.
+// as a blocking SEO route rather than an instant client navigation. It renders
+// on demand instead of using `generateStaticParams` because Cache Components
+// rejects an empty params list, and a database with no published listings must
+// still build.
 export const instant = false;
-
-export async function generateStaticParams() {
-  const slugs = await getPublishedListingSlugs();
-
-  return slugs.map((slug) => ({ slug }));
-}
 
 export async function generateMetadata({
   params,
