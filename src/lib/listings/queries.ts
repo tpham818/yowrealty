@@ -3,13 +3,20 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 
 import type { Locale } from "@/i18n/routing";
-import type { Listing, ListingFilters, ListingKind } from "@/types/listing";
+import type {
+  Listing,
+  ListingFilters,
+  ListingKind,
+  MapListing,
+} from "@/types/listing";
 
 import { LISTINGS_TAG, listingTag } from "./cache";
+import { toMapListing } from "./map-listing";
 import type { ListingPage, PageOptions } from "./repository";
 import {
   getFeaturedOrNewestListings,
   getListingBySlug,
+  getListings,
   getListingsPage,
   getMaxPrice,
   getPublishedListingSlugs,
@@ -41,6 +48,24 @@ export async function getListingsPageCached(
   cacheTag(LISTINGS_TAG);
 
   return getListingsPage(filters, locale, options);
+}
+
+/**
+ * Every listing matching the filters, for map markers and popups. The results
+ * list is paginated, but the map is not: it keeps all matches in view and the
+ * projection strips the fields a marker or popup never reads.
+ */
+export async function getMapListingsCached(
+  filters: ListingFilters,
+  locale: Locale,
+): Promise<MapListing[]> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG);
+
+  const listings = await getListings(filters, locale);
+
+  return listings.map(toMapListing);
 }
 
 export async function getListingBySlugCached(

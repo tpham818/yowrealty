@@ -1,18 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import { ALL_LISTINGS } from "@/lib/data/listings";
-import type { Listing } from "@/types/listing";
+import { toMapListing } from "@/lib/listings/map-listing";
+import type { MapListing } from "@/types/listing";
 
 import { getMarkerPriceLabel } from "./marker-label";
 
-function findBySlug(slug: string): Listing {
+function findBySlug(slug: string): MapListing {
   const listing = ALL_LISTINGS.find((candidate) => candidate.slug === slug);
 
   if (!listing) {
     throw new Error(`Missing fixture ${slug}`);
   }
 
-  return listing;
+  return toMapListing(listing);
 }
 
 describe("getMarkerPriceLabel", () => {

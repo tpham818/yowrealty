@@ -5,14 +5,14 @@ import { useTranslations } from "next-intl";
 
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils";
-import type { Listing } from "@/types/listing";
+import type { MapListing } from "@/types/listing";
 
 import { getMarkerPriceLabel } from "./marker-label";
 
 export type MarkerState = "default" | "hovered" | "selected";
 
 export interface PriceMarkerProps {
-  listing: Listing;
+  listing: MapListing;
   locale: Locale;
   state?: MarkerState;
   onSelect?: (id: string) => void;

@@ -314,3 +314,24 @@ export interface ListingSummary {
   /** Buildings only. */
   unitsAvailable?: number;
 }
+
+/**
+ * Slim listing projection for map markers and popups.
+ *
+ * The map shows every matching listing, even when the results list is
+ * paginated, so it ships only the fields a marker or popup reads. Build it with
+ * `toMapListing`; full `Listing` rows stay server-side.
+ */
+export interface MapListing {
+  id: string;
+  slug: string;
+  kind: ListingKind;
+  listingType: "single" | "building";
+  propertyType: PropertyType;
+  title: LocalizedText;
+  address: ListingAddress;
+  coords: Coords;
+  images: ListingImage[];
+  listedAt: string;
+  summary: ListingSummary;
+}

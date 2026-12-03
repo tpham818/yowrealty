@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { Locale } from "@/i18n/routing";
 import { ALL_LISTINGS } from "@/lib/data/listings";
+import { toMapListing } from "@/lib/listings/map-listing";
 import type { Listing } from "@/types/listing";
 
 import enMessages from "@/messages/en.json";
@@ -35,7 +36,7 @@ function renderMarker(
   render(
     <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
       <PriceMarker
-        listing={listing}
+        listing={toMapListing(listing)}
         locale={locale}
         state={state}
         onSelect={onSelect}

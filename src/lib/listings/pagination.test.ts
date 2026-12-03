@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  currentPageNumber,
   decodeCursor,
   decodeCursorStack,
   encodeCursor,
@@ -79,5 +80,20 @@ describe("pushCursorTrail", () => {
 
   it("appends the current cursor", () => {
     expect(pushCursorTrail(["a"], "b")).toEqual(["a", "b"]);
+  });
+});
+
+describe("currentPageNumber", () => {
+  it("is page 1 without a cursor or trail", () => {
+    expect(currentPageNumber([], null)).toBe(1);
+  });
+
+  it("counts page 2 even though its trail is still empty", () => {
+    expect(currentPageNumber([], "cursor-1")).toBe(2);
+  });
+
+  it("counts pages after the second from the trail plus the current cursor", () => {
+    expect(currentPageNumber(["cursor-1"], "cursor-2")).toBe(3);
+    expect(currentPageNumber(["cursor-1", "cursor-2"], "cursor-3")).toBe(4);
   });
 });

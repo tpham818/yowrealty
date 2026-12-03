@@ -21,9 +21,10 @@ import { useTranslations } from "next-intl";
 
 import type { Locale } from "@/i18n/routing";
 import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
+import { ensureMapListing } from "@/lib/listings/map-listing";
 import { readMapCamera, writeMapCamera } from "@/lib/search/results-state";
 import { cn } from "@/lib/utils";
-import type { Listing } from "@/types/listing";
+import type { MapListing } from "@/types/listing";
 
 import { getMapBounds } from "./bounds";
 import { ListingPopup } from "./listing-popup";
@@ -70,7 +71,7 @@ interface PopupPlacement {
 type MapStatus = "loading" | "ready" | "error";
 
 export interface ListingMapProps {
-  listings: readonly Listing[];
+  listings: readonly MapListing[];
   locale: Locale;
   /** Current date from `getListingsNow()`, used by the popup's newness badge. */
   now: Date;
@@ -150,12 +151,16 @@ export function ListingMap({
 
   ensurePmtilesProtocol();
 
+  // A deploy can briefly hand the client a full-listing payload from an older
+  // cache entry; normalize it instead of assuming `summary` always exists.
+  const mapListings = useMemo(() => listings.map(ensureMapListing), [listings]);
+
   const selectedListing = useMemo(
     () =>
       readOnly
         ? undefined
-        : listings.find((listing) => listing.id === selectedListingId),
-    [listings, readOnly, selectedListingId],
+        : mapListings.find((listing) => listing.id === selectedListingId),
+    [mapListings, readOnly, selectedListingId],
   );
 
   const handleError = useCallback(
@@ -227,15 +232,15 @@ export function ListingMap({
 
     fittedKey.current = resultKey;
 
-    const bounds = getMapBounds(listings);
+    const bounds = getMapBounds(mapListings);
     const duration = reducedMotion ? 0 : 500;
 
     if (!bounds) {
       return;
     }
 
-    if (listings.length === 1) {
-      const listing = listings[0];
+    if (mapListings.length === 1) {
+      const listing = mapListings[0];
 
       if (listing) {
         mapRef.current?.flyTo({
@@ -252,7 +257,7 @@ export function ListingMap({
       maxZoom: 14,
       duration,
     });
-  }, [listings, reducedMotion, resultKey, status]);
+  }, [mapListings, reducedMotion, resultKey, status]);
 
   // Esc closes the popup without trapping focus.
   useEffect(() => {
@@ -368,7 +373,7 @@ export function ListingMap({
             <ScaleControl position="bottom-left" />
             <AttributionControl position="bottom-right" compact={false} />
 
-            {listings.map((listing) => {
+            {mapListings.map((listing) => {
               const state =
                 !readOnly && listing.id === selectedListingId
                   ? "selected"
@@ -433,7 +438,7 @@ export function ListingMap({
             </div>
           ) : null}
 
-          {status === "ready" && listings.length === 0 ? (
+          {status === "ready" && mapListings.length === 0 ? (
             <div className="pointer-events-none absolute inset-x-4 top-4 z-10 mx-auto max-w-sm rounded-xl border border-border bg-card/95 p-4 text-center shadow-card backdrop-blur-sm">
               <p className="font-display text-base font-semibold text-ink">
                 {t("emptyTitle")}

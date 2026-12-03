@@ -18,6 +18,7 @@ import { resolveLocale } from "@/i18n/resolve-locale";
 import { getDistrict } from "@/lib/data/districts";
 import { formatNumber } from "@/lib/format/number";
 import { getListingBreadcrumbs } from "@/lib/listings/breadcrumbs";
+import { toMapListing } from "@/lib/listings/map-listing";
 import { getListingBySlugCached, getListingsNow } from "@/lib/listings/queries";
 import {
   buildListingStructuredData,
@@ -235,7 +236,7 @@ export default async function UnitDetailPage({
 
               <div className="h-80 overflow-hidden rounded-xl border border-border bg-muted">
                 <ListingMapLoader
-                  listings={[listing]}
+                  listings={[toMapListing(listing)]}
                   locale={locale}
                   now={now}
                   resultKey={listing.id}

@@ -127,6 +127,21 @@ export function pushCursorTrail(
   return current ? [...trail, current] : [...trail];
 }
 
+/**
+ * 1-based number of the page currently in view.
+ *
+ * `trail` holds the cursors of the pages before the current one, so it does not
+ * count the page being displayed. The first page has neither a trail nor a
+ * cursor; every later page has a cursor, and pages after the second also have
+ * at least one trail entry.
+ */
+export function currentPageNumber(
+  trail: readonly string[],
+  currentCursor: string | null,
+): number {
+  return currentCursor ? trail.length + 2 : 1;
+}
+
 /** Sort keys shared by the query builder and tests. */
 export function cursorForSort(
   sort: ListingSort,

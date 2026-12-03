@@ -23,12 +23,11 @@ import {
 import { serializeFilters } from "@/lib/filters/schema";
 import { useIsomorphicLayoutEffect } from "@/lib/hooks/use-isomorphic-layout-effect";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
-import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import {
   readScrollPosition,
   writeScrollPosition,
 } from "@/lib/search/results-state";
-import type { Listing, ListingKind } from "@/types/listing";
+import type { Listing, ListingKind, MapListing } from "@/types/listing";
 
 import { MobileMapSheet } from "./mobile-map-sheet";
 import { ResultsView } from "./results-view";
@@ -37,6 +36,8 @@ import { SortSelect } from "./sort-select";
 export interface ResultsExplorerProps {
   /** One server-paginated page of matching listings. */
   listings: readonly Listing[];
+  /** Every match, independent of the list's current page, for map markers. */
+  mapListings: readonly MapListing[];
   /** Total matches across all pages, used for the count and map label. */
   total: number;
   kind: ListingKind;
@@ -59,6 +60,7 @@ export interface ResultsExplorerProps {
  */
 export function ResultsExplorer({
   listings,
+  mapListings,
   total,
   kind,
   locale,
@@ -72,11 +74,11 @@ export function ResultsExplorer({
     scroll: false,
     shallow: false,
   });
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [listSelectedId, setListSelectedId] = useState<string | null>(null);
+  const [mapSelectedId, setMapSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
-  const reducedMotion = usePrefersReducedMotion();
   const isDesktop = useMediaQuery("(min-width: 64rem)");
 
   const filters = useMemo(() => toListingFilters(state), [state]);
@@ -89,32 +91,39 @@ export function ResultsExplorer({
   const windowStateKey = `results:window:${kind}:${pageStateKey}`;
   const mapStateKey = `results:map:${kind}`;
 
-  // Stable filter identity for the map's fit-bounds effect. Sorting changes
-  // the array order but not this key, so it never refits.
+  // Stable result-set identity for the map's fit-bounds effect. It covers the
+  // filters and listing kind but not sort or pagination: sorting only reorders
+  // the same markers, and paging changes only the list, not the map.
   const resultKey = useMemo(
-    () =>
-      results
-        .map((listing) => listing.id)
-        .sort()
-        .join("|"),
-    [results],
+    () => `${kind}|${serializeFilters({ ...filters, sort: undefined })}`,
+    [filters, kind],
   );
 
-  // A filter can remove the selected/hovered listing before the next render.
-  // Treat stale ids as empty without calling setState from an effect.
-  const selectedListingId = useMemo(
+  // A filter or page change can remove a selected/hovered id before the next
+  // render. Treat stale ids as empty without calling setState from an effect.
+  const pageListingIds = useMemo(
+    () => new Set(results.map((listing) => listing.id)),
+    [results],
+  );
+  const mapListingIds = useMemo(
+    () => new Set(mapListings.map((listing) => listing.id)),
+    [mapListings],
+  );
+  const selectedListListingId = useMemo(
     () =>
-      selectedId && results.some((listing) => listing.id === selectedId)
-        ? selectedId
+      listSelectedId && pageListingIds.has(listSelectedId)
+        ? listSelectedId
         : null,
-    [results, selectedId],
+    [listSelectedId, pageListingIds],
+  );
+  const selectedMapListingId = useMemo(
+    () =>
+      mapSelectedId && mapListingIds.has(mapSelectedId) ? mapSelectedId : null,
+    [mapSelectedId, mapListingIds],
   );
   const hoveredListingId = useMemo(
-    () =>
-      hoveredId && results.some((listing) => listing.id === hoveredId)
-        ? hoveredId
-        : null,
-    [hoveredId, results],
+    () => (hoveredId && mapListingIds.has(hoveredId) ? hoveredId : null),
+    [hoveredId, mapListingIds],
   );
 
   const clearHoverTimer = useCallback(() => {
@@ -142,28 +151,19 @@ export function ResultsExplorer({
     [clearHoverTimer],
   );
 
-  const handleSelect = useCallback((id: string | null) => {
-    setSelectedId(id);
+  // Selecting a card also opens its map popup. Selecting a marker only affects
+  // the map: it must not highlight or scroll the paginated list.
+  const handleListSelect = useCallback((id: string) => {
+    setListSelectedId(id);
+    setMapSelectedId(id);
+  }, []);
+
+  const handleMapSelect = useCallback((id: string | null) => {
+    setListSelectedId(null);
+    setMapSelectedId(id);
   }, []);
 
   useEffect(() => clearHoverTimer, [clearHoverTimer]);
-
-  // Marker selection scrolls the matching card into view. Card clicks land on
-  // an already-visible card, so this is a no-op there.
-  useEffect(() => {
-    if (!selectedListingId) {
-      return;
-    }
-
-    const card = document.querySelector<HTMLElement>(
-      `[data-listing-id="${selectedListingId}"]`,
-    );
-
-    card?.scrollIntoView({
-      block: "nearest",
-      behavior: reducedMotion ? "auto" : "smooth",
-    });
-  }, [reducedMotion, selectedListingId]);
 
   // Returning from a listing restores the list position on desktop and the
   // window position on mobile. Keys include the URL filter/page state, so a new
@@ -228,15 +228,15 @@ export function ResultsExplorer({
 
   const map = isDesktop ? (
     <ListingMapLoader
-      listings={results}
+      listings={mapListings}
       locale={locale}
       now={now}
       resultKey={resultKey}
       resultCount={total}
-      selectedListingId={selectedListingId}
+      selectedListingId={selectedMapListingId}
       hoveredListingId={hoveredListingId}
       onHoverChange={handleHover}
-      onSelect={handleSelect}
+      onSelect={handleMapSelect}
       persistKey={mapStateKey}
     />
   ) : undefined;
@@ -264,23 +264,23 @@ export function ResultsExplorer({
         }
         mobileMap={
           <MobileMapSheet
-            listings={results}
+            listings={mapListings}
             locale={locale}
             now={now}
             resultKey={resultKey}
             resultCount={total}
-            selectedListingId={selectedListingId}
+            selectedListingId={selectedMapListingId}
             hoveredListingId={hoveredListingId}
             onHoverChange={handleHover}
-            onSelect={handleSelect}
+            onSelect={handleMapSelect}
             persistKey={mapStateKey}
           />
         }
         pagination={pagination}
-        selectedListingId={selectedListingId}
+        selectedListingId={selectedListListingId}
         hoveredListingId={hoveredListingId}
         onListingHover={handleHover}
-        onListingSelect={handleSelect}
+        onListingSelect={handleListSelect}
         listRef={listRef}
         onListScroll={handleListScroll}
       />

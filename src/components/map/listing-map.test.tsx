@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { getDistrict } from "@/lib/data/districts";
 import { ALL_LISTINGS } from "@/lib/data/listings";
+import { toMapListing } from "@/lib/listings/map-listing";
 import { readMapCamera } from "@/lib/search/results-state";
 import type { Listing } from "@/types/listing";
 
@@ -161,15 +162,16 @@ function renderMap(
   listings: readonly Listing[],
   overrides: Partial<ListingMapProps> = {},
 ) {
+  const mapListings = listings.map(toMapListing);
   const props: ListingMapProps = {
-    listings,
+    listings: mapListings,
     locale: "vi",
     now: NOW,
-    resultKey: listings
+    resultKey: mapListings
       .map((listing) => listing.id)
       .sort()
       .join("|"),
-    resultCount: listings.length,
+    resultCount: mapListings.length,
     selectedListingId: null,
     hoveredListingId: null,
     onHoverChange: vi.fn(),

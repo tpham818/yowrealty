@@ -10,11 +10,10 @@ import type { Locale } from "@/i18n/routing";
 import { getDistrict } from "@/lib/data/districts";
 import { formatPriceShort, formatRentShort } from "@/lib/format/money";
 import { isNewListing } from "@/lib/listings/new";
-import { getListingSummary } from "@/lib/listings/summary";
-import type { Listing } from "@/types/listing";
+import type { MapListing } from "@/types/listing";
 
 export interface ListingPopupProps {
-  listing: Listing;
+  listing: MapListing;
   locale: Locale;
   /** Current date from `getListingsNow()`, passed down through the map. */
   now: Date;
@@ -27,7 +26,7 @@ export interface ListingPopupProps {
  */
 export function ListingPopup({ listing, locale, now }: ListingPopupProps) {
   const t = useTranslations("listing");
-  const summary = getListingSummary(listing);
+  const { summary } = listing;
   const isBuilding = listing.listingType === "building";
   const isLand = listing.propertyType === "land";
   const isRent = listing.kind === "rent";

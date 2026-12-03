@@ -16,10 +16,10 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import type { Locale } from "@/i18n/routing";
-import type { Listing } from "@/types/listing";
+import type { MapListing } from "@/types/listing";
 
 export interface MobileMapSheetProps {
-  listings: readonly Listing[];
+  listings: readonly MapListing[];
   locale: Locale;
   /** Current date from `getListingsNow()`, forwarded to the map popup. */
   now: Date;

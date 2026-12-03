@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { filtersToSearchParams, parseFilters } from "@/lib/filters/schema";
 import { getPriceCeilingFromMax } from "@/lib/filters/price-range";
 import {
+  currentPageNumber,
   encodeCursorStack,
   parsePagination,
   pushCursorTrail,
@@ -12,6 +13,7 @@ import {
 import {
   getListingsNow,
   getListingsPageCached,
+  getMapListingsCached,
   getMaxPriceCached,
 } from "@/lib/listings/queries";
 import type { ListingFilters, ListingKind } from "@/types/listing";
@@ -86,17 +88,23 @@ async function ResultsData({
   const filters = parseFilters(params);
   const pagination = parsePagination(params);
   const currentCursor = pagination.cursor ? rawValue(params.cursor) : null;
-  const [page, maxPrice, now] = await Promise.all([
+  const [page, mapListings, maxPrice, now] = await Promise.all([
     getListingsPageCached({ ...filters, kind }, locale, {
       cursor: currentCursor,
       limit: RESULTS_PAGE_SIZE,
     }),
+    // The map shows every match, independent of the list's cursor. Sort order
+    // is irrelevant for markers, so leave it out to avoid extra cache entries.
+    getMapListingsCached({ ...filters, kind, sort: undefined }, locale),
     getMaxPriceCached(kind),
     getListingsNow(),
   ]);
   const priceCeiling = getPriceCeilingFromMax(maxPrice, locale, kind);
   const totalPages = Math.max(1, Math.ceil(page.total / page.pageSize));
-  const pageNumber = Math.min(pagination.trail.length + 1, totalPages);
+  const pageNumber = Math.min(
+    currentPageNumber(pagination.trail, currentCursor),
+    totalPages,
+  );
   const nextHref = page.nextCursor
     ? resultsHref(
         kind,
@@ -105,14 +113,22 @@ async function ResultsData({
         pushCursorTrail(pagination.trail, currentCursor),
       )
     : null;
-  const previousCursor = pagination.trail.at(-1) ?? null;
-  const previousHref = previousCursor
-    ? resultsHref(kind, filters, previousCursor, pagination.trail.slice(0, -1))
+  // The trail only holds cursors for pages before the current one. The first
+  // page has no cursor at all; every other page can step back, even page 2,
+  // whose trail is still empty.
+  const previousHref = currentCursor
+    ? resultsHref(
+        kind,
+        filters,
+        pagination.trail.at(-1) ?? null,
+        pagination.trail.slice(0, -1),
+      )
     : null;
 
   return (
     <ResultsExplorer
       listings={page.listings}
+      mapListings={mapListings}
       total={page.total}
       kind={kind}
       locale={locale}
