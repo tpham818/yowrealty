@@ -70,6 +70,34 @@ export const listings = pgTable(
     beds: smallint("beds"),
     baths: numeric("baths", { precision: 3, scale: 1, mode: "number" }),
     websiteUrl: text("website_url"),
+    /** Original post URL for scraped listings; admin/provenance only. */
+    sourceUrl: text("source_url"),
+    /** First source post observed for this property (YOW-0026). */
+    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }),
+    /** Latest source post across all posters (YOW-0025 freshness). */
+    lastPostedAt: timestamp("last_posted_at", { withTimezone: true }),
+    /**
+     * Scraper review worklist state, separate from YOW-0025 reviewStatus.
+     * Manual listings default to `reviewed`; the scraper sets `pending`
+     * explicitly when it auto-publishes.
+     */
+    importReviewStatus: text("import_review_status")
+      .notNull()
+      .default("reviewed"),
+    needsLocationReview: boolean("needs_location_review")
+      .notNull()
+      .default(false),
+    locationConfidence: text("location_confidence")
+      .notNull()
+      .default("high"),
+    outsideArea: boolean("outside_area").notNull().default(false),
+    extractionConfidence: numeric("extraction_confidence", {
+      precision: 3,
+      scale: 2,
+      mode: "number",
+    }),
+    autoPublished: boolean("auto_published").notNull().default(false),
+    translationProvider: text("translation_provider"),
     amenities: text("amenities")
       .array()
       .notNull()
@@ -120,6 +148,20 @@ export const listings = pgTable(
       "published_has_date",
       sql`${table.status} <> 'published' or ${table.publishedAt} is not null`,
     ),
+    check(
+      "listings_import_review_status_check",
+      sql`${table.importReviewStatus} in ('pending', 'reviewed')`,
+    ),
+    check(
+      "listings_location_confidence_check",
+      sql`${table.locationConfidence} in ('high', 'low', 'unknown')`,
+    ),
+    index("listings_import_review_idx").on(
+      table.importReviewStatus,
+      table.needsLocationReview,
+      table.createdAt.desc(),
+    ),
+    index("listings_last_posted_at_idx").on(table.lastPostedAt.desc()),
     index("listings_status_kind_listed_at_idx").on(
       table.status,
       table.kind,
@@ -128,6 +170,189 @@ export const listings = pgTable(
     index("listings_district_id_idx").on(table.districtId),
     index("listings_amenities_idx").using("gin", table.amenities),
     index("listings_views_idx").using("gin", table.views),
+  ],
+);
+
+/**
+ * Facebook/Zalo identity that posted a source post (YOW-0026).
+ *
+ * Admin-only. Public pages never read this table; YOW-0025 uses `is_fake` to
+ * drive the listing-level fakeness meter, and the review queue shows the
+ * poster to admins.
+ */
+export const posters = pgTable(
+  "posters",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    source: text("source").notNull(),
+    externalId: text("external_id").notNull(),
+    displayName: text("display_name").notNull(),
+    profileUrl: text("profile_url"),
+    /**
+     * Boolean, no decay (YOW-0025). Set by an admin after reviewing the
+     * poster's listings; a single listing with a non-fake poster is not
+     * tainted by another poster's flag.
+     */
+    isFake: boolean("is_fake").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("posters_source_external_id_idx").on(
+      table.source,
+      table.externalId,
+    ),
+  ],
+);
+
+/**
+ * One source post, including every repost of an existing property (YOW-0026).
+ *
+ * Posts are recorded even when they dedupe to an existing listing, because
+ * YOW-0025 derives freshness from `max(posted_at)` and poster relationships
+ * from the full set of posts. A post may exist before its listing is created
+ * (`listing_id` null) and survives listing deletion (`on delete set null`).
+ */
+export const listingPosts = pgTable(
+  "listing_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id").references(() => listings.id, {
+      onDelete: "set null",
+    }),
+    posterId: uuid("poster_id").references(() => posters.id, {
+      onDelete: "set null",
+    }),
+    source: text("source").notNull(),
+    sourceGroupId: text("source_group_id").notNull(),
+    externalPostId: text("external_post_id").notNull(),
+    sourceUrl: text("source_url"),
+    postedAt: timestamp("posted_at", { withTimezone: true }).notNull(),
+    rawText: text("raw_text").notNull(),
+    /** Fetched post data, minus the raw HTML. Never rendered publicly. */
+    rawPayload: jsonb("raw_payload")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    /** Normalized fields plus per-field confidence. */
+    extracted: jsonb("extracted")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    language: text("language"),
+    kind: text("kind"),
+    priceVnd: bigint("price_vnd", { mode: "number" }),
+    areaM2: numeric("area_m2", { precision: 8, scale: 2, mode: "number" }),
+    beds: smallint("beds"),
+    baths: numeric("baths", { precision: 3, scale: 1, mode: "number" }),
+    districtId: text("district_id").references(() => districts.id),
+    ward: text("ward"),
+    street: text("street"),
+    normalizedStreet: text("normalized_street"),
+    lat: numeric("lat", { precision: 9, scale: 6, mode: "number" }),
+    lng: numeric("lng", { precision: 9, scale: 6, mode: "number" }),
+    locationConfidence: text("location_confidence")
+      .notNull()
+      .default("unknown"),
+    imageHashes: text("image_hashes")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    imageKeys: text("image_keys")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** new | linked | published | draft | reviewed | error */
+    status: text("status").notNull().default("new"),
+    duplicateOfListingId: uuid("duplicate_of_listing_id").references(
+      () => listings.id,
+      { onDelete: "set null" },
+    ),
+    duplicateScore: numeric("duplicate_score", {
+      precision: 4,
+      scale: 3,
+      mode: "number",
+    }),
+    duplicateReasons: jsonb("duplicate_reasons")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    extractionConfidence: numeric("extraction_confidence", {
+      precision: 3,
+      scale: 2,
+      mode: "number",
+    }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("listing_posts_source_external_post_id_idx").on(
+      table.source,
+      table.externalPostId,
+    ),
+    index("listing_posts_listing_id_posted_at_idx").on(
+      table.listingId,
+      table.postedAt.desc(),
+    ),
+    index("listing_posts_poster_id_idx").on(table.posterId),
+    index("listing_posts_posted_at_idx").on(table.postedAt.desc()),
+    index("listing_posts_status_idx").on(table.status),
+    check(
+      "listing_posts_kind_check",
+      sql`${table.kind} is null or ${table.kind} in ('rent', 'sale', 'unknown')`,
+    ),
+    check(
+      "listing_posts_location_confidence_check",
+      sql`${table.locationConfidence} in ('high', 'low', 'unknown')`,
+    ),
+    check(
+      "listing_posts_status_check",
+      sql`${table.status} in ('new', 'linked', 'published', 'draft', 'reviewed', 'error')`,
+    ),
+  ],
+);
+
+/**
+ * One row per scraper run (YOW-0026). Drives the admin health view and makes a
+ * silent login-wall/checkpoint failure visible.
+ */
+export const scrapeRuns = pgTable(
+  "scrape_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sourceGroupId: text("source_group_id").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    /** running | success | partial | login_required | checkpoint | error */
+    status: text("status").notNull().default("running"),
+    postsFetched: integer("posts_fetched").notNull().default(0),
+    postsNew: integer("posts_new").notNull().default(0),
+    offers: integer("offers").notNull().default(0),
+    ignored: integer("ignored").notNull().default(0),
+    published: integer("published").notNull().default(0),
+    drafted: integer("drafted").notNull().default(0),
+    errors: integer("errors").notNull().default(0),
+    errorMessage: text("error_message"),
+    cursorBefore: text("cursor_before"),
+    cursorAfter: text("cursor_after"),
+  },
+  (table) => [
+    check(
+      "scrape_runs_status_check",
+      sql`${table.status} in ('running', 'success', 'partial', 'login_required', 'checkpoint', 'error')`,
+    ),
+    index("scrape_runs_started_at_idx").on(table.startedAt.desc()),
+    index("scrape_runs_status_idx").on(table.status),
   ],
 );
 

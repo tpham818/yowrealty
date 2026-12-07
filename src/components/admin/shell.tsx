@@ -42,6 +42,10 @@ export function AdminShell({
               items={[
                 { href: "/admin", label: t.nav.dashboard },
                 { href: "/admin/listings", label: t.nav.listings },
+                {
+                  href: "/admin/queues/import",
+                  label: t.nav.importQueue,
+                },
               ]}
             />
 
