@@ -8,6 +8,7 @@ const NAMESPACES = [
   "home",
   "filters",
   "listing",
+  "reports",
   "contact",
   "legal",
   "footer",

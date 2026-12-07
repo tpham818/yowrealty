@@ -1,6 +1,7 @@
 import {
   type inferParserType,
   parseAsArrayOf,
+  parseAsBoolean,
   parseAsFloat,
   parseAsInteger,
   parseAsString,
@@ -36,6 +37,8 @@ export const filterParsers = {
   minArea: parseAsFloat,
   maxArea: parseAsFloat,
   keywords: parseAsString,
+  hideFake: parseAsBoolean,
+  hideStale: parseAsBoolean,
   sort: parseAsStringLiteral(LISTING_SORTS).withDefault("recommended"),
   cursor: parseAsString,
   trail: parseAsString,
@@ -69,6 +72,8 @@ export function toListingFilters(
     minArea: toRawValue(state.minArea),
     maxArea: toRawValue(state.maxArea),
     keywords: toRawValue(state.keywords),
+    hideFake: state.hideFake ? "1" : undefined,
+    hideStale: state.hideStale ? "1" : undefined,
     sort: toRawValue(state.sort),
   });
 }

@@ -15,6 +15,7 @@ import { toMapListing } from "./map-listing";
 import type { ListingPage, PageOptions } from "./repository";
 import {
   getFeaturedOrNewestListings,
+  getHiddenListingBySlug,
   getListingBySlug,
   getListings,
   getListingsPage,
@@ -22,6 +23,7 @@ import {
   getPublishedListingSlugs,
   getPublishedUnitPaths,
   getSimilarListings,
+  getSimilarToHidden,
 } from "./repository";
 
 /**
@@ -76,6 +78,27 @@ export async function getListingBySlugCached(
   cacheTag(LISTINGS_TAG, listingTag(slug));
 
   return getListingBySlug(slug);
+}
+
+export async function getHiddenListingBySlugCached(
+  slug: string,
+): Promise<Awaited<ReturnType<typeof getHiddenListingBySlug>>> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG, listingTag(slug));
+
+  return getHiddenListingBySlug(slug);
+}
+
+export async function getSimilarToHiddenCached(
+  slug: string,
+  limit: number,
+): Promise<Listing[]> {
+  "use cache";
+  cacheLife(FILTER_CACHE_LIFE);
+  cacheTag(LISTINGS_TAG, listingTag(slug));
+
+  return getSimilarToHidden(slug, limit);
 }
 
 export async function getFeaturedOrNewestListingsCached(

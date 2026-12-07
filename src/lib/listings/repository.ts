@@ -55,6 +55,19 @@ export async function getListingBySlug(slug: string): Promise<Listing | null> {
   return databaseRepository().getListingBySlug(slug);
 }
 
+export async function getHiddenListingBySlug(
+  slug: string,
+): Promise<Awaited<ReturnType<DbListingRepository["getHiddenListingBySlug"]>>> {
+  return databaseRepository().getHiddenListingBySlug(slug);
+}
+
+export async function getSimilarToHidden(
+  slug: string,
+  limit: number,
+): Promise<Listing[]> {
+  return databaseRepository().getSimilarToHidden(slug, limit);
+}
+
 export async function getFeaturedListings(limit: number): Promise<Listing[]> {
   return databaseRepository().getFeaturedListings(limit);
 }

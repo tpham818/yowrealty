@@ -46,6 +46,23 @@ export function AdminShell({
                   href: "/admin/queues/import",
                   label: t.nav.importQueue,
                 },
+                {
+                  href: "/admin/queues/availability",
+                  label: t.nav.availabilityQueue,
+                },
+                {
+                  href: "/admin/queues/fake",
+                  label: t.nav.fakeQueue,
+                },
+                {
+                  href: "/admin/queues/duplicates",
+                  label: t.nav.duplicateQueue,
+                },
+                { href: "/admin/posters", label: t.nav.posters },
+                { href: "/admin/reports", label: t.nav.reports },
+                { href: "/admin/suppressions", label: t.nav.suppressions },
+                { href: "/admin/audit", label: t.nav.audit },
+                { href: "/admin/settings", label: t.nav.settings },
               ]}
             />
 

@@ -14,6 +14,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 /**
@@ -76,6 +77,62 @@ export const listings = pgTable(
     firstSeenAt: timestamp("first_seen_at", { withTimezone: true }),
     /** Latest source post across all posters (YOW-0025 freshness). */
     lastPostedAt: timestamp("last_posted_at", { withTimezone: true }),
+    /** Expected days on market (E) at the last post; drives availability. */
+    expectedListedDays: numeric("expected_listed_days", {
+      precision: 6,
+      scale: 1,
+      mode: "number",
+    }),
+    /** Admin override for E; null means use the computed district default. */
+    expectedListedOverrideDays: numeric("expected_listed_override_days", {
+      precision: 6,
+      scale: 1,
+      mode: "number",
+    }),
+    /** Per-listing slow-mover multiplier, clamped to 1–5. */
+    listingMultiplier: numeric("listing_multiplier", {
+      precision: 4,
+      scale: 2,
+      mode: "number",
+    })
+      .notNull()
+      .default(1),
+    /** 0.050–1.000, stored so cached pages never read a request-time clock. */
+    availabilityScore: numeric("availability_score", {
+      precision: 4,
+      scale: 3,
+      mode: "number",
+    })
+      .notNull()
+      .default(1),
+    /** unreviewed | verified_real | confirmed_fake (YOW-0025). */
+    reviewStatus: text("review_status").notNull().default("unreviewed"),
+    /** Set by "verify real"; only an admin clearing the review unlocks it. */
+    reportsLocked: boolean("reports_locked").notNull().default(false),
+    /** Admin-confirmed unavailable suppression window. */
+    suppressedUntil: timestamp("suppressed_until", { withTimezone: true }),
+    /** unavailable | duplicate | confirmed_fake | … */
+    suppressedReason: text("suppressed_reason"),
+    availabilityCheckedAt: timestamp("availability_checked_at", {
+      withTimezone: true,
+    }),
+    /** Set by "confirm available"; suppresses re-queueing until this time. */
+    availabilitySnoozedUntil: timestamp("availability_snoozed_until", {
+      withTimezone: true,
+    }),
+    /** Lowest post price, for display/sorting without a join. */
+    minPriceVnd: bigint("min_price_vnd", { mode: "number" }),
+    /** Set when an admin merges this listing into a survivor. */
+    mergedIntoId: uuid("merged_into_id").references(
+      (): AnyPgColumn => listings.id,
+      { onDelete: "set null" },
+    ),
+    /** Stored fakeness meter output for cached public reads. */
+    fakenessLevel: text("fakeness_level").notNull().default("green"),
+    validFakeReports: integer("valid_fake_reports").notNull().default(0),
+    validUnavailableReports: integer("valid_unavailable_reports")
+      .notNull()
+      .default(0),
     /**
      * Scraper review worklist state, separate from YOW-0025 reviewStatus.
      * Manual listings default to `reviewed`; the scraper sets `pending`
@@ -87,9 +144,7 @@ export const listings = pgTable(
     needsLocationReview: boolean("needs_location_review")
       .notNull()
       .default(false),
-    locationConfidence: text("location_confidence")
-      .notNull()
-      .default("high"),
+    locationConfidence: text("location_confidence").notNull().default("high"),
     outsideArea: boolean("outside_area").notNull().default(false),
     extractionConfidence: numeric("extraction_confidence", {
       precision: 3,
@@ -156,12 +211,34 @@ export const listings = pgTable(
       "listings_location_confidence_check",
       sql`${table.locationConfidence} in ('high', 'low', 'unknown')`,
     ),
+    check(
+      "listings_review_status_check",
+      sql`${table.reviewStatus} in ('unreviewed', 'verified_real', 'confirmed_fake')`,
+    ),
+    check(
+      "listings_fakeness_level_check",
+      sql`${table.fakenessLevel} in ('green', 'orange', 'dark_orange', 'red')`,
+    ),
+    check(
+      "listings_availability_score_check",
+      sql`${table.availabilityScore} >= 0.05 and ${table.availabilityScore} <= 1`,
+    ),
+    check(
+      "listings_listing_multiplier_check",
+      sql`${table.listingMultiplier} >= 1 and ${table.listingMultiplier} <= 5`,
+    ),
     index("listings_import_review_idx").on(
       table.importReviewStatus,
       table.needsLocationReview,
       table.createdAt.desc(),
     ),
     index("listings_last_posted_at_idx").on(table.lastPostedAt.desc()),
+    index("listings_public_trust_idx").on(
+      table.status,
+      table.reviewStatus,
+      table.suppressedUntil,
+      table.mergedIntoId,
+    ),
     index("listings_status_kind_listed_at_idx").on(
       table.status,
       table.kind,
@@ -321,10 +398,186 @@ export const listingPosts = pgTable(
 );
 
 /**
+ * A verified reporter identity (YOW-0025 prerequisite).
+ *
+ * The public site has no general user accounts. Reports require an email magic
+ * link, which creates one row here the first time a link is verified.
+ */
+export const reporters = pgTable("reporters", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  /** Stored lowercased; the magic link verifies ownership. */
+  email: text("email").notNull().unique(),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+/**
+ * One verified user's report against a canonical listing (YOW-0025).
+ *
+ * Uniqueness is per listing, reporter and category so a user cannot inflate a
+ * meter by repeatedly reporting the same problem. There are deliberately no
+ * anonymous reports.
+ */
+export const listingReports = pgTable(
+  "listing_reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: uuid("listing_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    reporterId: uuid("reporter_id")
+      .notNull()
+      .references(() => reporters.id, { onDelete: "cascade" }),
+    category: text("category").notNull(),
+    status: text("status").notNull().default("valid"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "listing_reports_category_check",
+      sql`${table.category} in ('fake', 'unavailable', 'wrong_info', 'duplicate')`,
+    ),
+    check(
+      "listing_reports_status_check",
+      sql`${table.status} in ('valid', 'invalid')`,
+    ),
+    uniqueIndex("listing_reports_listing_reporter_category_idx").on(
+      table.listingId,
+      table.reporterId,
+      table.category,
+    ),
+    index("listing_reports_listing_category_idx").on(
+      table.listingId,
+      table.category,
+    ),
+    index("listing_reports_created_at_idx").on(table.createdAt.desc()),
+  ],
+);
+
+/**
+ * Append-only moderation history (YOW-0025). `target_id` is polymorphic
+ * (`listing` or `poster`) and intentionally has no FK.
+ */
+export const moderationActions = pgTable(
+  "moderation_actions",
+  {
+    id: bigint("id", { mode: "number" })
+      .primaryKey()
+      .generatedAlwaysAsIdentity(),
+    targetType: text("target_type").notNull(),
+    targetId: uuid("target_id").notNull(),
+    action: text("action").notNull(),
+    metadata: jsonb("metadata")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "moderation_actions_target_type_check",
+      sql`${table.targetType} in ('listing', 'poster')`,
+    ),
+    index("moderation_actions_created_at_idx").on(table.createdAt.desc()),
+    index("moderation_actions_target_idx").on(table.targetType, table.targetId),
+  ],
+);
+
+/**
+ * Ambiguous duplicate pair awaiting admin review (YOW-0025).
+ *
+ * Strong image + same/near street pairs auto-merge instead; these rows are the
+ * weaker combinations that must never be merged mechanically.
+ */
+export const duplicateCandidates = pgTable(
+  "duplicate_candidates",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingAId: uuid("listing_a_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    listingBId: uuid("listing_b_id")
+      .notNull()
+      .references(() => listings.id, { onDelete: "cascade" }),
+    imageSimilarity: numeric("image_similarity", {
+      precision: 4,
+      scale: 3,
+      mode: "number",
+    }),
+    streetDistanceM: numeric("street_distance_m", {
+      precision: 8,
+      scale: 1,
+      mode: "number",
+    }),
+    status: text("status").notNull().default("pending"),
+    reasons: jsonb("reasons")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default(sql`'{}'::jsonb`),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  },
+  (table) => [
+    check(
+      "duplicate_candidates_status_check",
+      sql`${table.status} in ('pending', 'merged', 'rejected')`,
+    ),
+    index("duplicate_candidates_status_idx").on(
+      table.status,
+      table.createdAt.desc(),
+    ),
+    index("duplicate_candidates_listing_a_idx").on(table.listingAId),
+    index("duplicate_candidates_listing_b_idx").on(table.listingBId),
+  ],
+);
+
+/**
+ * Completed-spell medians for the availability formula (YOW-0025).
+ *
+ * `scope` is a district id or `__city__` for the fallback. One row per season.
+ */
+export const districtListingStats = pgTable(
+  "district_listing_stats",
+  {
+    scope: text("scope").notNull(),
+    season: text("season").notNull(),
+    medianDays: numeric("median_days", {
+      precision: 6,
+      scale: 1,
+      mode: "number",
+    }).notNull(),
+    sampleSize: integer("sample_size").notNull(),
+    computedAt: timestamp("computed_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "district_listing_stats_season_check",
+      sql`${table.season} in ('high', 'low')`,
+    ),
+    uniqueIndex("district_listing_stats_scope_season_idx").on(
+      table.scope,
+      table.season,
+    ),
+  ],
+);
+
+/**
  * One row per scraper run (YOW-0026). Drives the admin health view and makes a
  * silent login-wall/checkpoint failure visible.
- */
-export const scrapeRuns = pgTable(
+ */ export const scrapeRuns = pgTable(
   "scrape_runs",
   {
     id: uuid("id").primaryKey().defaultRandom(),

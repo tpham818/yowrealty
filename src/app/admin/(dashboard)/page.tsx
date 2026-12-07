@@ -9,6 +9,8 @@ import {
   isAdminDatabaseReady,
 } from "@/lib/admin/repository";
 import type { AdminCounts } from "@/lib/admin/types";
+import { getDb } from "@/lib/db/client";
+import { createTrustRepository } from "@/lib/trust/repository";
 import { cn } from "@/lib/utils";
 
 export const instant = false;
@@ -28,9 +30,10 @@ export default async function AdminDashboardPage() {
   }
 
   const repository = getAdminRepository();
-  const [counts, recent] = await Promise.all([
+  const [counts, recent, trustCounts] = await Promise.all([
     repository.counts(),
     repository.recentAudit(10),
+    createTrustRepository(getDb()).getCounts(),
   ]);
 
   const cards: Array<{
@@ -111,6 +114,57 @@ export default async function AdminDashboardPage() {
                 {card.label}
               </dt>
               <dd className="mt-1 font-display text-3xl font-semibold tabular-nums">
+                {card.value}
+              </dd>
+            </Link>
+          ))}
+        </dl>
+      </section>
+
+      <section aria-label={t.trust.title}>
+        <h2 className="mb-3 font-display text-lg font-semibold text-ink">
+          {t.trust.title}
+        </h2>
+        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          {[
+            {
+              label: t.trust.counts.stale,
+              value: trustCounts.stale,
+              href: "/admin/queues/availability",
+            },
+            {
+              label: t.trust.counts.fakeQueue,
+              value: trustCounts.fakeQueue,
+              href: "/admin/queues/fake",
+            },
+            {
+              label: t.trust.counts.reports,
+              value: trustCounts.reports,
+              href: "/admin/reports",
+            },
+            {
+              label: t.trust.counts.suppressed,
+              value: trustCounts.suppressed,
+              href: "/admin/suppressions",
+            },
+            {
+              label: t.trust.counts.duplicates,
+              value: trustCounts.duplicates,
+              href: "/admin/queues/duplicates",
+            },
+            {
+              label: t.trust.counts.fakePosters,
+              value: trustCounts.fakePosters,
+              href: "/admin/posters",
+            },
+          ].map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className="rounded-xl border border-border bg-card p-4 shadow-card transition-colors hover:border-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              <dt className="text-sm text-muted-foreground">{card.label}</dt>
+              <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">
                 {card.value}
               </dd>
             </Link>

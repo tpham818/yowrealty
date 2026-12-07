@@ -6,6 +6,11 @@
  * functions.
  */
 
+import type {
+  FakenessLevel,
+  UnavailableReportLevel,
+} from "@/lib/trust/fakeness";
+
 export type LocalizedText = { vi: string; en: string };
 
 export type ListingKind = "sale" | "rent";
@@ -178,6 +183,23 @@ export interface ListingAddress {
   district: DistrictId;
 }
 
+/**
+ * Public trust signals for a listing (YOW-0025).
+ *
+ * Poster identity, poster status and expected listing days are intentionally
+ * absent: they are admin-only and must never reach a public payload.
+ */
+export interface ListingTrust {
+  /** Stored 0.05–1.000 availability score. */
+  availabilityScore: number;
+  /** Whole days since the latest source post; null for manual listings. */
+  daysSincePosted: number | null;
+  lastPostedAt: string | null;
+  fakeness: FakenessLevel;
+  unavailableReports: number;
+  unavailableWarning: UnavailableReportLevel;
+}
+
 interface ListingBase {
   id: string;
   slug: string;
@@ -198,6 +220,8 @@ interface ListingBase {
   /** ISO date (`YYYY-MM-DD`), newest first when sorting by "newest". */
   listedAt: string;
   featured?: boolean;
+  /** YOW-0025 meters. Optional only for older serialized fixtures. */
+  trust?: ListingTrust;
   /**
    * Public path after `/homes/` when it differs from `slug`. Unit pages use
    * `building-slug/units/unit-id` while keeping `slug` as the building slug so
@@ -295,6 +319,9 @@ export interface ListingFilters {
   featured?: boolean;
   minArea?: number;
   maxArea?: number;
+  /** Public trust filters (YOW-0025). */
+  hideFake?: boolean;
+  hideStale?: boolean;
   sort?: ListingSort;
 }
 

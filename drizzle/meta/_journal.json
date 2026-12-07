@@ -120,6 +120,13 @@
       "when": 1796635258152,
       "tag": "0016_curved_freak",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796636111764,
+      "tag": "0017_complete_leper_queen",
+      "breakpoints": true
     }
   ]
 }

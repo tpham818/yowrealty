@@ -6,14 +6,17 @@ import { AuditList } from "@/components/admin/audit-list";
 import { DeleteListingButton } from "@/components/admin/delete-listing-button";
 import { DuplicateListingButton } from "@/components/admin/duplicate-listing-button";
 import { ListingForm } from "@/components/admin/listing-form";
+import { AdminListingTrustCard } from "@/components/admin/listing-trust-card";
 import type { PhotoManagerImage } from "@/components/admin/photo-manager";
 import { StatusBadge } from "@/components/admin/status-badge";
 import { Button } from "@/components/ui/button";
 import { getAdminDictionary } from "@/lib/admin/locale";
 import { getAdminRepository } from "@/lib/admin/repository";
 import type { AdminImage, AdminVideo } from "@/lib/admin/types";
+import { getDb } from "@/lib/db/client";
 import { resolveMediaUrl, resolveStoredMediaUrl } from "@/lib/media/url";
 import { isMediaUploadConfigured } from "@/lib/media/storage";
+import { createTrustRepository } from "@/lib/trust/repository";
 
 export const instant = false;
 
@@ -61,6 +64,9 @@ export default async function AdminListingEditPage({
     repository.auditForListing(listing.id, 20),
     repository.unfinishedMediaJobs(listing.id),
   ]);
+  const trust = await createTrustRepository(getDb()).getListingTrust(
+    listing.id,
+  );
   const images = listing.images.map((image) => imageUrl(image, listing.slug));
   const listingForForm = {
     ...listing,
@@ -129,6 +135,8 @@ export default async function AdminListingEditPage({
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-6">
+          {trust ? <AdminListingTrustCard snapshot={trust} t={t} /> : null}
+
           <section className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-6">
             <h2 className="font-display text-lg font-semibold text-ink">
               {t.audit.title}

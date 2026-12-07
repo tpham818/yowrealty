@@ -148,6 +148,9 @@
       "sizeError": "Vui lòng nhập diện tích hợp lệ.",
       "keywords": "Từ khóa",
       "keywordsPlaceholder": "Ví dụ: Mỹ Khê, hồ bơi, gần biển",
+      "trust": "Độ tin cậy",
+      "hideFake": "Ẩn tin có báo cáo giả",
+      "hideStale": "Ẩn tin có thể không còn trống",
       "clearAll": "Xóa tất cả",
       "apply": "Áp dụng",
       "close": "Đóng"
@@ -285,7 +288,71 @@
     },
     "playVideo": "Xem video: {title}",
     "showVideo": "Xem video: {title}",
-    "videoCountLabel": "Video {current} trên {total}"
+    "videoCountLabel": "Video {current} trên {total}",
+    "trust": {
+      "availability": "Tình trạng còn trống",
+      "repostedToday": "Đăng lại hôm nay",
+      "reposted": "{days, plural, other {Đăng lại # ngày trước}}",
+      "fakeness": "Độ tin cậy",
+      "fakenessLevels": {
+        "green": "Không có báo cáo giả",
+        "orange": "Có vài báo cáo giả",
+        "dark_orange": "Có nhiều báo cáo giả",
+        "red": "Có dấu hiệu tin giả"
+      },
+      "unavailableWarning": "{count, plural, other {# người báo không còn trống}}",
+      "report": "Báo cáo tin này",
+      "reportHint": "Cần xác minh email để gửi báo cáo."
+    },
+    "unavailable": {
+      "eyebrow": "Không còn trống",
+      "title": "Tin đăng này không còn khả dụng",
+      "description": "Tin đã được gỡ sau khi kiểm tra tình trạng. Các bất động sản tương tự ở bên dưới.",
+      "similar": "Bất động sản tương tự"
+    }
+  },
+  "reports": {
+    "title": "Báo cáo tin đăng",
+    "description": "Chỉ nhận báo cáo từ email đã xác minh. Mỗi người một báo cáo cho mỗi loại.",
+    "login": {
+      "title": "Xác minh email",
+      "description": "Chúng tôi sẽ gửi một liên kết dùng một lần. Không cần tài khoản hay mật khẩu.",
+      "email": "Địa chỉ email",
+      "submit": "Gửi liên kết xác minh",
+      "sending": "Đang gửi…",
+      "sent": "Kiểm tra hộp thư để mở liên kết xác minh.",
+      "errors": {
+        "validation": "Nhập địa chỉ email hợp lệ.",
+        "rate": "Quá nhiều lần thử. Vui lòng thử lại sau.",
+        "unavailable": "Chức năng báo cáo chưa được cấu hình.",
+        "send": "Không gửi được email. Vui lòng thử lại."
+      }
+    },
+    "form": {
+      "signedInAs": "Đang báo cáo với {email}",
+      "choose": "Tin đăng có vấn đề gì?",
+      "categories": {
+        "fake": "Tin giả hoặc câu khách",
+        "unavailable": "Không còn trống",
+        "wrong_info": "Thông tin sai",
+        "duplicate": "Tin bị trùng"
+      },
+      "submit": "Gửi báo cáo",
+      "sending": "Đang gửi…",
+      "success": "Cảm ơn — báo cáo đã được ghi nhận.",
+      "already": "Bạn đã báo cáo tin này ở mục này rồi.",
+      "errors": {
+        "auth": "Hãy xác minh email trước khi báo cáo.",
+        "validation": "Chọn loại báo cáo.",
+        "rate": "Quá nhiều báo cáo. Vui lòng thử lại sau.",
+        "locked": "Tin này đã đóng nhận báo cáo.",
+        "hidden": "Tin này không còn công khai.",
+        "notfound": "Tin này không còn tồn tại."
+      },
+      "logout": "Đăng xuất"
+    },
+    "backToListing": "Quay lại tin đăng",
+    "linkInvalid": "Liên kết xác minh không hợp lệ hoặc đã hết hạn. Hãy yêu cầu liên kết mới."
   },
   "contact": {
     "eyebrow": "Liên hệ",

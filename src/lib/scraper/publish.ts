@@ -144,7 +144,7 @@ export async function publishPost(input: PublishInput): Promise<PublishResult> {
 
   // A strong image + location match is auto-linked. Weaker combinations fall
   // through and create a second listing plus an admin duplicate candidate.
-  if (duplicate.listingId) {
+  if (duplicate.listingId && duplicate.decision === "link") {
     const postId = await repo.insertPost(
       postValues(input, duplicate.listingId),
     );
@@ -159,6 +159,8 @@ export async function publishPost(input: PublishInput): Promise<PublishResult> {
     }
 
     await repo.updateListingFreshness(duplicate.listingId, input.post.postedAt);
+    await repo.syncLowestPriceDetails(duplicate.listingId);
+    await repo.refreshTrust(duplicate.listingId);
 
     return {
       kind: "linked",
@@ -263,6 +265,25 @@ export async function publishPost(input: PublishInput): Promise<PublishResult> {
     ...postValues(input, listingId),
     status: publishable ? "published" : "draft",
   });
+
+  if (duplicate.decision === "review" && duplicate.listingId) {
+    await repo.recordDuplicateCandidate({
+      listingAId: duplicate.listingId,
+      listingBId: listingId,
+      imageSimilarity: duplicate.reasons.some((reason) =>
+        reason.startsWith("images:"),
+      )
+        ? duplicate.score
+        : null,
+      reasons: {
+        score: duplicate.score,
+        reasons: duplicate.reasons,
+        sourcePostId: input.post.externalPostId,
+      },
+    });
+  }
+
+  await repo.refreshTrust(listingId);
 
   return {
     kind: publishable ? "published" : "draft",

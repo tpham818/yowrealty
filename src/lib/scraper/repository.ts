@@ -1,14 +1,19 @@
 import {
   and,
+  asc,
   desc,
   eq,
   gt,
   isNotNull,
+  isNull,
+  lt,
+  or,
   sql,
 } from "drizzle-orm";
 
 import * as schema from "@/lib/db/schema";
 import type { Database } from "@/lib/listings/db-repository";
+import { createTrustRepository } from "@/lib/trust/repository";
 
 /** Write-side helpers for the local scraper (YOW-0026). */
 
@@ -329,9 +334,22 @@ export function createScraperRepository(db: Database) {
         priceVnd: sql`least(coalesce(${LISTINGS.priceVnd}, ${priceVnd}), ${priceVnd})`,
         updatedAt: new Date(),
       })
-      .where(eq(LISTINGS.id, listingId));
+      .where(
+        and(
+          eq(LISTINGS.id, listingId),
+          or(
+            isNull(LISTINGS.suppressedUntil),
+            lt(LISTINGS.suppressedUntil, new Date()),
+          ),
+        ),
+      );
   }
 
+  /**
+   * Reposts are ignored while an admin suppression is active, and an old post
+   * cannot resurface a listing after its cooldown. Only a post newer than
+   * `suppressed_until` advances freshness.
+   */
   async function updateListingFreshness(
     listingId: string,
     postedAt: Date,
@@ -342,7 +360,100 @@ export function createScraperRepository(db: Database) {
         lastPostedAt: sql`greatest(coalesce(${LISTINGS.lastPostedAt}, ${postedAt}), ${postedAt})`,
         updatedAt: new Date(),
       })
+      .where(
+        and(
+          eq(LISTINGS.id, listingId),
+          or(
+            isNull(LISTINGS.suppressedUntil),
+            lt(LISTINGS.suppressedUntil, postedAt),
+          ),
+        ),
+      );
+  }
+
+  /**
+   * Re-select the displayed detail set from the lowest-priced post
+   * (tie-break: most recent). No field merging across posts.
+   *
+   * Titles stay as generated for the property; the post supplies the numeric
+   * and address facts plus the translated description recorded on the post.
+   */
+  async function syncLowestPriceDetails(listingId: string): Promise<void> {
+    const [listing] = await db
+      .select()
+      .from(LISTINGS)
+      .where(eq(LISTINGS.id, listingId))
+      .limit(1);
+
+    if (!listing) return;
+    if (listing.suppressedUntil && listing.suppressedUntil > new Date()) {
+      return;
+    }
+
+    const [lowest] = await db
+      .select({
+        priceVnd: POSTS.priceVnd,
+        areaM2: POSTS.areaM2,
+        beds: POSTS.beds,
+        baths: POSTS.baths,
+        street: POSTS.street,
+        ward: POSTS.ward,
+        districtId: POSTS.districtId,
+        lat: POSTS.lat,
+        lng: POSTS.lng,
+        rawText: POSTS.rawText,
+        extracted: POSTS.extracted,
+      })
+      .from(POSTS)
+      .where(and(eq(POSTS.listingId, listingId), isNotNull(POSTS.priceVnd)))
+      .orderBy(asc(POSTS.priceVnd), desc(POSTS.postedAt))
+      .limit(1);
+
+    if (!lowest) return;
+
+    const translated = lowest.extracted.translated as
+      { vi?: unknown; en?: unknown } | undefined;
+    const descriptionVi =
+      typeof translated?.vi === "string" && translated.vi.trim()
+        ? translated.vi
+        : lowest.rawText;
+    const descriptionEn =
+      typeof translated?.en === "string" && translated.en.trim()
+        ? translated.en
+        : listing.descriptionEn;
+
+    await db
+      .update(LISTINGS)
+      .set({
+        priceVnd: lowest.priceVnd,
+        minPriceVnd: lowest.priceVnd,
+        areaM2: lowest.areaM2 ?? listing.areaM2,
+        beds: lowest.beds ?? listing.beds,
+        baths: lowest.baths ?? listing.baths,
+        street: lowest.street ?? listing.street,
+        ward: lowest.ward ?? listing.ward,
+        districtId: lowest.districtId ?? listing.districtId,
+        lat: lowest.lat ?? listing.lat,
+        lng: lowest.lng ?? listing.lng,
+        descriptionVi,
+        descriptionEn,
+        updatedAt: new Date(),
+      })
       .where(eq(LISTINGS.id, listingId));
+  }
+
+  async function refreshTrust(listingId: string): Promise<void> {
+    await createTrustRepository(db).recalculateListing(listingId);
+  }
+
+  async function recordDuplicateCandidate(input: {
+    listingAId: string;
+    listingBId: string;
+    imageSimilarity?: number | null;
+    streetDistanceM?: number | null;
+    reasons?: Record<string, unknown>;
+  }): Promise<string | null> {
+    return createTrustRepository(db).recordDuplicateCandidate(input);
   }
 
   async function lastRun(sourceGroupId: string) {
@@ -398,6 +509,9 @@ export function createScraperRepository(db: Database) {
     recentDedupeCandidates,
     updateListingPriceFloor,
     updateListingFreshness,
+    syncLowestPriceDetails,
+    refreshTrust,
+    recordDuplicateCandidate,
     lastRun,
     createScrapeRun,
     finishScrapeRun,

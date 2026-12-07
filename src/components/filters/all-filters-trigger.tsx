@@ -42,6 +42,8 @@ export interface AllFiltersValues {
   minArea: number | null;
   maxArea: number | null;
   keywords: string | null;
+  hideFake: boolean;
+  hideStale: boolean;
 }
 
 export interface AllFiltersTriggerProps {
@@ -164,6 +166,8 @@ function AllFiltersBody({
     formatAreaInput(filters.maxArea, locale),
   );
   const [keywords, setKeywords] = useState(filters.keywords ?? "");
+  const [hideFake, setHideFake] = useState(filters.hideFake ?? false);
+  const [hideStale, setHideStale] = useState(filters.hideStale ?? false);
   const [sizeError, setSizeError] = useState(false);
 
   function clearAll() {
@@ -172,6 +176,8 @@ function AllFiltersBody({
     setMinArea("");
     setMaxArea("");
     setKeywords("");
+    setHideFake(false);
+    setHideStale(false);
     setSizeError(false);
   }
 
@@ -206,6 +212,8 @@ function AllFiltersBody({
       minArea: nextMin,
       maxArea: nextMax,
       keywords: keywords.trim() || null,
+      hideFake,
+      hideStale,
     });
   }
 
@@ -377,6 +385,28 @@ function AllFiltersBody({
               </p>
             ) : null}
           </fieldset>
+        </fieldset>
+
+        <fieldset className="min-w-0">
+          <legend className={SECTION_LEGEND}>{t("trust")}</legend>
+          <div className="mt-2 space-y-0.5">
+            <label className={CHECK_ROW}>
+              <Checkbox
+                aria-label={t("hideFake")}
+                checked={hideFake}
+                onCheckedChange={(checked) => setHideFake(checked === true)}
+              />
+              <span>{t("hideFake")}</span>
+            </label>
+            <label className={CHECK_ROW}>
+              <Checkbox
+                aria-label={t("hideStale")}
+                checked={hideStale}
+                onCheckedChange={(checked) => setHideStale(checked === true)}
+              />
+              <span>{t("hideStale")}</span>
+            </label>
+          </div>
         </fieldset>
 
         <fieldset className="min-w-0">

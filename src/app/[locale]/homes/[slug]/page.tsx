@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { ListingBreadcrumbs } from "@/components/listings/listing-breadcrumbs";
+import { ListingCard } from "@/components/listings/listing-card";
 import {
   ListingContactCard,
   ListingMobileContactBar,
@@ -12,11 +13,17 @@ import { ListingFeatures } from "@/components/listings/listing-features";
 import { ListingUnits } from "@/components/listings/listing-units";
 import { ListingGallery } from "@/components/listings/listing-gallery";
 import { ListingSimilarHomes } from "@/components/listings/listing-similar-homes";
+import { ListingTrustPanel } from "@/components/listings/listing-trust-panel";
 import { ListingMapLoader } from "@/components/map/listing-map-loader";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { getListingBreadcrumbs } from "@/lib/listings/breadcrumbs";
 import { toMapListing } from "@/lib/listings/map-listing";
-import { getListingBySlugCached, getListingsNow } from "@/lib/listings/queries";
+import {
+  getHiddenListingBySlugCached,
+  getListingBySlugCached,
+  getListingsNow,
+  getSimilarToHiddenCached,
+} from "@/lib/listings/queries";
 import {
   buildListingStructuredData,
   serializeJsonLd,
@@ -38,6 +45,19 @@ export async function generateMetadata({
   const listing = await getListingBySlugCached(slug);
 
   if (!listing) {
+    const hidden = await getHiddenListingBySlugCached(slug);
+    if (hidden) {
+      const t = await getTranslations({
+        locale,
+        namespace: "listing.unavailable",
+      });
+
+      return {
+        title: t("title"),
+        robots: { index: false, follow: false },
+      };
+    }
+
     notFound();
   }
 
@@ -52,6 +72,55 @@ export default async function ListingDetailPage({
   const listing = await getListingBySlugCached(slug);
 
   if (!listing) {
+    const hidden = await getHiddenListingBySlugCached(slug);
+
+    if (hidden?.mergedIntoSlug) {
+      redirect(`/${locale}/homes/${hidden.mergedIntoSlug}`);
+    }
+
+    if (hidden) {
+      const [t, now, similar] = await Promise.all([
+        getTranslations({ locale, namespace: "listing.unavailable" }),
+        getListingsNow(),
+        getSimilarToHiddenCached(slug, 3),
+      ]);
+
+      return (
+        <div className="mx-auto w-full max-w-page px-4 py-16 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {t("eyebrow")}
+            </p>
+            <h1 className="mt-2 font-display text-3xl font-semibold text-ink sm:text-4xl">
+              {t("title")}
+            </h1>
+            <p className="mt-3 text-muted-foreground">{t("description")}</p>
+            <p className="mt-4 text-sm font-medium text-ink">
+              {locale === "vi" ? hidden.titleVi : hidden.titleEn}
+            </p>
+          </div>
+
+          {similar.length > 0 ? (
+            <section className="mt-12 space-y-4">
+              <h2 className="font-display text-xl font-semibold text-ink">
+                {t("similar")}
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {similar.map((candidate) => (
+                  <ListingCard
+                    key={candidate.id}
+                    listing={candidate}
+                    locale={locale}
+                    now={now}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
+        </div>
+      );
+    }
+
     notFound();
   }
 
@@ -108,6 +177,8 @@ export default async function ListingDetailPage({
         <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           <div className="min-w-0 space-y-10">
             <ListingDetailHeader listing={listing} locale={locale} now={now} />
+
+            <ListingTrustPanel listing={listing} locale={locale} />
 
             <section
               aria-labelledby="listing-description-heading"

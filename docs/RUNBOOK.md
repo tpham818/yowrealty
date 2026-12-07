@@ -70,6 +70,22 @@ is Vercel Pro (or Cloudflare R2 storage if video exceeds 10 GB).
 - Never purge the whole zone for routine edits; it turns a small write into a
   traffic spike against Vercel and Neon.
 
+## 3a. Listing trust recompute (YOW-0025)
+
+```bash
+npm run trust:recompute
+```
+
+- Recomputes district/city completion medians, then availability scores,
+  fakeness levels and report counters for every published listing.
+- Run it daily after the scraper (or hourly during a launch burst). The scraper
+  also refreshes trust for each listing it touches, so this job mostly handles
+  age decay and district median drift.
+- The formula and thresholds live in `src/lib/trust/config.ts`; the admin
+  Settings page documents the deployed values.
+- Admin moderation writes refresh the affected listing immediately; the job is
+  not required for a verify-real, confirm-fake or suppression action to show.
+
 ## 4. Media pipeline
 
 ```bash

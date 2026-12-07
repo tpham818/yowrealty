@@ -150,6 +150,8 @@ export const filterParamsSchema = z.object({
   minArea: areaSchema.optional(),
   maxArea: areaSchema.optional(),
   keywords: qSchema.optional(),
+  hideFake: z.string().optional(),
+  hideStale: z.string().optional(),
   sort: z.enum(LISTING_SORTS).default("recommended"),
 });
 
@@ -165,6 +167,8 @@ const FILTER_KEYS = [
   "minArea",
   "maxArea",
   "keywords",
+  "hideFake",
+  "hideStale",
   "sort",
 ] as const;
 
@@ -279,6 +283,14 @@ export function parseFilters(input: RawFilterInput): ListingFilters {
   const keywords = parseField(fields.keywords, values.keywords);
   if (keywords !== undefined) filters.keywords = keywords;
 
+  if (values.hideFake === "1" || values.hideFake === "true") {
+    filters.hideFake = true;
+  }
+
+  if (values.hideStale === "1" || values.hideStale === "true") {
+    filters.hideStale = true;
+  }
+
   swapInvertedRange(filters, "minPrice", "maxPrice");
   swapInvertedRange(filters, "minArea", "maxArea");
 
@@ -313,6 +325,8 @@ export function filtersToSearchParams(
     params.set("maxArea", String(filters.maxArea));
   }
   if (filters.keywords) params.set("keywords", filters.keywords);
+  if (filters.hideFake) params.set("hideFake", "1");
+  if (filters.hideStale) params.set("hideStale", "1");
   if (filters.sort && filters.sort !== "recommended") {
     params.set("sort", filters.sort);
   }

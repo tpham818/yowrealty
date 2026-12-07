@@ -56,6 +56,8 @@ describe("AllFiltersTrigger", () => {
       minArea: null,
       maxArea: null,
       keywords: null,
+      hideFake: false,
+      hideStale: false,
     });
   });
 
@@ -83,6 +85,8 @@ describe("AllFiltersTrigger", () => {
       minArea: null,
       maxArea: null,
       keywords: null,
+      hideFake: false,
+      hideStale: false,
     });
   });
 
@@ -111,6 +115,8 @@ describe("AllFiltersTrigger", () => {
       minArea: 92.9,
       maxArea: 185.81,
       keywords: "sun symphony",
+      hideFake: false,
+      hideStale: false,
     });
   });
 
@@ -129,6 +135,8 @@ describe("AllFiltersTrigger", () => {
       minArea: 0,
       maxArea: 9.29,
       keywords: null,
+      hideFake: false,
+      hideStale: false,
     });
     expect(screen.queryByText("Enter a valid area.")).not.toBeInTheDocument();
   });

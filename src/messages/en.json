@@ -148,6 +148,9 @@
       "sizeError": "Enter a valid area.",
       "keywords": "Keywords",
       "keywordsPlaceholder": "e.g. My Khe, pool, near the beach",
+      "trust": "Listing quality",
+      "hideFake": "Hide listings with fake reports",
+      "hideStale": "Hide listings that may no longer be available",
       "clearAll": "Clear all",
       "apply": "Apply",
       "close": "Close"
@@ -285,7 +288,71 @@
     },
     "playVideo": "Play video: {title}",
     "showVideo": "Show video: {title}",
-    "videoCountLabel": "Video {current} of {total}"
+    "videoCountLabel": "Video {current} of {total}",
+    "trust": {
+      "availability": "Availability",
+      "repostedToday": "Reposted today",
+      "reposted": "{days, plural, one {Reposted # day ago} other {Reposted # days ago}}",
+      "fakeness": "Listing quality",
+      "fakenessLevels": {
+        "green": "No fake reports",
+        "orange": "A few fake reports",
+        "dark_orange": "Several fake reports",
+        "red": "Likely fake"
+      },
+      "unavailableWarning": "{count, plural, one {# person reports it is no longer available} other {# people report it is no longer available}}",
+      "report": "Report this listing",
+      "reportHint": "Reports require a verified email address."
+    },
+    "unavailable": {
+      "eyebrow": "No longer available",
+      "title": "This listing is no longer available",
+      "description": "The property was taken down after an availability review. Similar homes are shown below.",
+      "similar": "Similar homes"
+    }
+  },
+  "reports": {
+    "title": "Report this listing",
+    "description": "Reports are only accepted from verified email addresses. One report per person and category.",
+    "login": {
+      "title": "Verify your email",
+      "description": "We will email you a one-time link. No account or password is needed.",
+      "email": "Email address",
+      "submit": "Send verification link",
+      "sending": "Sending…",
+      "sent": "Check your inbox for the verification link.",
+      "errors": {
+        "validation": "Enter a valid email address.",
+        "rate": "Too many attempts. Please try again later.",
+        "unavailable": "Reporting is not configured yet.",
+        "send": "We could not send the email. Please try again."
+      }
+    },
+    "form": {
+      "signedInAs": "Reporting as {email}",
+      "choose": "What is wrong with this listing?",
+      "categories": {
+        "fake": "It looks fake or bait",
+        "unavailable": "It is no longer available",
+        "wrong_info": "The details are wrong",
+        "duplicate": "It is a duplicate"
+      },
+      "submit": "Send report",
+      "sending": "Sending…",
+      "success": "Thanks — your report was recorded.",
+      "already": "You already reported this listing in this category.",
+      "errors": {
+        "auth": "Verify your email before reporting.",
+        "validation": "Choose a report category.",
+        "rate": "Too many reports. Please try again later.",
+        "locked": "Reporting is closed for this listing.",
+        "hidden": "This listing is no longer public.",
+        "notfound": "This listing no longer exists."
+      },
+      "logout": "Sign out"
+    },
+    "backToListing": "Back to listing",
+    "linkInvalid": "That verification link is invalid or has expired. Request a new one."
   },
   "contact": {
     "eyebrow": "Contact",

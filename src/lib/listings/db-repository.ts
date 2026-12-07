@@ -19,6 +19,15 @@ import { getDistrict } from "@/lib/data/districts";
 import { normalizeSearchText } from "@/lib/filters/text";
 import { resolveMediaUrl, resolveStoredMediaUrl } from "@/lib/media/url";
 import type {
+  FakenessLevel,
+  UnavailableReportLevel,
+} from "@/lib/trust/fakeness";
+import { unavailableReportLevel } from "@/lib/trust/fakeness";
+import {
+  isListingPubliclyVisible,
+  publicListingCondition,
+} from "@/lib/trust/visibility";
+import type {
   Amenity,
   BuildingListing,
   District,
@@ -100,7 +109,7 @@ function buildConditions(
   const conditions: SQL[] = [];
 
   if (!options.includeUnpublished) {
-    conditions.push(eq(LISTINGS.status, "published"));
+    conditions.push(publicListingCondition());
   }
 
   if (filters.kind) {
@@ -161,6 +170,14 @@ function buildConditions(
 
   if (filters.featured !== undefined) {
     conditions.push(eq(LISTINGS.featured, filters.featured));
+  }
+
+  if (filters.hideFake) {
+    conditions.push(eq(LISTINGS.fakenessLevel, "green"));
+  }
+
+  if (filters.hideStale) {
+    conditions.push(gt(LISTINGS.availabilityScore, 0.05));
   }
 
   return conditions;
@@ -332,6 +349,13 @@ function toListing(
   units: readonly UnitRow[],
   unitImages: ReadonlyMap<string, ImageRow[]>,
 ): Listing {
+  const daysSincePosted = row.lastPostedAt
+    ? Math.max(
+        0,
+        Math.floor((Date.now() - row.lastPostedAt.getTime()) / 86_400_000),
+      )
+    : null;
+  const unavailableReports = row.validUnavailableReports;
   const base = {
     id: row.id,
     slug: row.slug,
@@ -350,6 +374,16 @@ function toListing(
     images: imagesFromRows(images, row.slug),
     listedAt: row.listedAt.toISOString().slice(0, 10),
     featured: row.featured,
+    trust: {
+      availabilityScore: row.availabilityScore,
+      daysSincePosted,
+      lastPostedAt: row.lastPostedAt?.toISOString() ?? null,
+      fakeness: row.fakenessLevel as FakenessLevel,
+      unavailableReports,
+      unavailableWarning: unavailableReportLevel(
+        unavailableReports,
+      ) as UnavailableReportLevel,
+    },
   };
 
   if (row.listingType === "building") {
@@ -609,7 +643,7 @@ export function createDbListingRepository(db: Database) {
     const [row] = await db
       .select()
       .from(LISTINGS)
-      .where(and(eq(LISTINGS.slug, slug), eq(LISTINGS.status, "published")))
+      .where(and(eq(LISTINGS.slug, slug), publicListingCondition()))
       .limit(1);
 
     if (!row) {
@@ -678,7 +712,7 @@ export function createDbListingRepository(db: Database) {
       .innerJoin(SUMMARY, eq(SUMMARY.id, LISTINGS.id))
       .where(
         and(
-          eq(LISTINGS.status, "published"),
+          publicListingCondition(),
           eq(LISTINGS.kind, listing.kind),
           ne(LISTINGS.slug, listing.slug),
         ),
@@ -716,7 +750,8 @@ export function createDbListingRepository(db: Database) {
         value: sql<number>`max(${SUMMARY.maxPriceVnd})::double precision`,
       })
       .from(SUMMARY)
-      .where(and(eq(SUMMARY.kind, kind), eq(SUMMARY.status, "published")));
+      .innerJoin(LISTINGS, eq(LISTINGS.id, SUMMARY.id))
+      .where(and(eq(SUMMARY.kind, kind), publicListingCondition()));
 
     return row?.value ?? 0;
   }
@@ -725,7 +760,7 @@ export function createDbListingRepository(db: Database) {
     const rows = await db
       .select({ slug: LISTINGS.slug })
       .from(LISTINGS)
-      .where(eq(LISTINGS.status, "published"))
+      .where(publicListingCondition())
       .orderBy(asc(sql`${LISTINGS.slug} collate "C"`));
 
     return rows.map((row) => row.slug);
@@ -739,10 +774,7 @@ export function createDbListingRepository(db: Database) {
       .from(LISTINGS)
       .innerJoin(schema.units, eq(schema.units.listingId, LISTINGS.id))
       .where(
-        and(
-          eq(LISTINGS.status, "published"),
-          eq(LISTINGS.listingType, "building"),
-        ),
+        and(publicListingCondition(), eq(LISTINGS.listingType, "building")),
       )
       .orderBy(
         asc(sql`${LISTINGS.slug} collate "C"`),
@@ -750,10 +782,94 @@ export function createDbListingRepository(db: Database) {
       );
   }
 
+  /** Non-public state for an otherwise-known slug; powers the unavailability page. */
+  async function hiddenBySlug(slug: string): Promise<{
+    slug: string;
+    titleVi: string;
+    titleEn: string;
+    kind: ListingKind;
+    districtId: DistrictId;
+    status: string;
+    reviewStatus: string;
+    suppressedUntil: Date | null;
+    mergedIntoSlug: string | null;
+  } | null> {
+    const [row] = await db
+      .select()
+      .from(LISTINGS)
+      .where(eq(LISTINGS.slug, slug))
+      .limit(1);
+
+    if (!row) return null;
+
+    if (
+      isListingPubliclyVisible({
+        status: row.status,
+        reviewStatus: row.reviewStatus,
+        mergedIntoId: row.mergedIntoId,
+        suppressedUntil: row.suppressedUntil,
+        lastPostedAt: row.lastPostedAt,
+      })
+    ) {
+      return null;
+    }
+
+    let mergedIntoSlug: string | null = null;
+    if (row.mergedIntoId) {
+      const [survivor] = await db
+        .select({ slug: LISTINGS.slug })
+        .from(LISTINGS)
+        .where(eq(LISTINGS.id, row.mergedIntoId))
+        .limit(1);
+      mergedIntoSlug = survivor?.slug ?? null;
+    }
+
+    return {
+      slug: row.slug,
+      titleVi: row.titleVi,
+      titleEn: row.titleEn,
+      kind: row.kind as ListingKind,
+      districtId: row.districtId as DistrictId,
+      status: row.status,
+      reviewStatus: row.reviewStatus,
+      suppressedUntil: row.suppressedUntil,
+      mergedIntoSlug,
+    };
+  }
+
+  /** Visible same-kind/same-district listings for an unavailable page. */
+  async function similarToHidden(
+    slug: string,
+    limit: number,
+  ): Promise<Listing[]> {
+    if (limit <= 0) return [];
+
+    const [row] = await db
+      .select({ kind: LISTINGS.kind, districtId: LISTINGS.districtId })
+      .from(LISTINGS)
+      .where(eq(LISTINGS.slug, slug))
+      .limit(1);
+
+    if (!row) return [];
+
+    const { rows } = await selectListings(
+      db,
+      {
+        kind: row.kind as ListingKind,
+        district: row.districtId as DistrictId,
+      },
+      { limit },
+    );
+
+    return hydrate(db, rows);
+  }
+
   return {
     getListings: list,
     getListingsPage: page,
     getListingBySlug: bySlug,
+    getHiddenListingBySlug: hiddenBySlug,
+    getSimilarToHidden: similarToHidden,
     getFeaturedListings: featured,
     getFeaturedOrNewestListings: featuredOrNewest,
     getSimilarListings: similar,
