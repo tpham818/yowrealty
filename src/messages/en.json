@@ -24,15 +24,12 @@
       "imageAlt": "Aerial view of the Da Nang coastline"
     },
     "search": {
-      "modeLabel": "Choose listing type",
+      "kindLabel": "Buy or rent",
+      "typeLabel": "Property type",
+      "anyType": "Any property type",
       "tabs": {
         "buy": "Buy",
         "rent": "Rent"
-      },
-      "label": "Search keywords",
-      "placeholder": {
-        "buy": "City, neighborhood, keyword",
-        "rent": "City, neighborhood, keyword to rent"
       },
       "submit": "Search"
     },
@@ -110,10 +107,9 @@
       "clear": "Clear property type",
       "options": {
         "house": "House",
-        "townhouse": "Townhouse",
         "villa": "Villa",
         "apartment": "Apartment",
-        "shophouse": "Shophouse",
+        "commercial": "Commercial",
         "land": "Land"
       }
     },

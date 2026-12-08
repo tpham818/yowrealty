@@ -2,7 +2,6 @@ import type { ReactNode, Ref, UIEventHandler } from "react";
 import { SearchXIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { MapSkeleton } from "@/components/map/map-skeleton";
 import { ListingCard } from "@/components/listings/listing-card";
 import type { Locale } from "@/i18n/routing";
 import type { Listing, ListingKind } from "@/types/listing";
@@ -17,14 +16,12 @@ export interface ResultsViewProps {
   total?: number;
   /** Previous/next page links; omitted on the first/only page. */
   pagination?: ReactNode;
-  /** Map node supplied by the client explorer; a skeleton in the fallback. */
-  map?: ReactNode;
   /** Sort control supplied by the client explorer; omitted in the fallback. */
   sort?: ReactNode;
   /** Clear-filters action supplied by the client explorer. */
   emptyAction?: ReactNode;
-  /** Mobile map trigger/sheet; omitted in the fallback. */
-  mobileMap?: ReactNode;
+  /** Map trigger/sheet; omitted in the fallback. */
+  mapSheet?: ReactNode;
   selectedListingId?: string | null;
   hoveredListingId?: string | null;
   onListingHover?: (id: string | null) => void;
@@ -35,9 +32,10 @@ export interface ResultsViewProps {
 }
 
 /**
- * Presentational 60/40 map + results layout. The server fallback and the
- * hydrated client explorer share it so the prerendered HTML and the filtered
- * view keep the same structure.
+ * Presentational results layout. The map is hidden by default and only shown
+ * on demand through the map sheet, so the list gets the full width. The server
+ * fallback and the hydrated client explorer share it so the prerendered HTML
+ * and the filtered view keep the same structure.
  */
 export function ResultsView({
   locale,
@@ -46,10 +44,9 @@ export function ResultsView({
   now,
   total = results.length,
   pagination,
-  map,
   sort,
   emptyAction,
-  mobileMap,
+  mapSheet,
   selectedListingId,
   hoveredListingId,
   onListingHover,
@@ -64,14 +61,10 @@ export function ResultsView({
   });
 
   return (
-    <div className="flex flex-col lg:h-[calc(100dvh-var(--header-h)-var(--filterbar-h))] lg:flex-row lg:overflow-hidden">
-      <div className="hidden lg:block lg:h-full lg:w-1/2 lg:border-r lg:border-border">
-        {map ?? <MapSkeleton />}
-      </div>
-
+    <div className="flex flex-col lg:h-[calc(100dvh-var(--header-h)-var(--filterbar-h))] lg:overflow-hidden">
       <section
         aria-labelledby="results-heading"
-        className="flex min-w-0 flex-col bg-background lg:h-full lg:w-1/2 lg:overflow-hidden"
+        className="flex min-w-0 flex-col bg-background lg:h-full lg:overflow-hidden"
       >
         <header className="border-b border-border bg-card px-4 py-3 sm:px-6">
           <h1
@@ -95,11 +88,11 @@ export function ResultsView({
         <div
           ref={listRef}
           onScroll={onListScroll}
-          className="flex-1 pb-24 lg:overflow-y-auto lg:pb-0"
+          className="flex-1 pb-24 lg:overflow-y-auto"
         >
           {results.length > 0 ? (
             <>
-              <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-1 xl:grid-cols-2">
+              <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3 2xl:grid-cols-4">
                 {results.map((listing, index) => (
                   <li
                     key={listing.id}
@@ -172,7 +165,7 @@ export function ResultsView({
         </div>
       </section>
 
-      {mobileMap ? <div className="lg:hidden">{mobileMap}</div> : null}
+      {mapSheet}
     </div>
   );
 }

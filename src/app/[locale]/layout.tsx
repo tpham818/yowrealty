@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { NextIntlClientProvider } from "next-intl";
@@ -20,13 +20,6 @@ import { metadataBase, SITE_NAME } from "@/lib/seo/metadata";
 // Đà Nẵng — căn hộ view biển, giá 4,2 tỷ
 // A future brand face can replace these with next/font/local once its woff2
 // files are verified against the same string.
-const display = Playfair_Display({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-playfair",
-  display: "swap",
-  fallback: ["Georgia", "Times New Roman", "serif"],
-});
-
 const body = Inter({
   subsets: ["latin", "vietnamese"],
   variable: "--font-inter",
@@ -80,10 +73,7 @@ export default async function LocaleLayout({
   const t = await getTranslations({ locale, namespace: "nav" });
 
   return (
-    <html
-      lang={locale}
-      className={`${display.variable} ${body.variable} h-full`}
-    >
+    <html lang={locale} className={`${body.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <NextIntlClientProvider>
           <SearchParamsProvider>

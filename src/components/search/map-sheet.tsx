@@ -18,7 +18,7 @@ import {
 import type { Locale } from "@/i18n/routing";
 import type { MapListing } from "@/types/listing";
 
-export interface MobileMapSheetProps {
+export interface MapSheetProps {
   listings: readonly MapListing[];
   locale: Locale;
   /** Current date from `getListingsNow()`, forwarded to the map popup. */
@@ -33,10 +33,11 @@ export interface MobileMapSheetProps {
 }
 
 /**
- * Mobile map trigger and sheet. The MapLibre chunk is only requested when the
- * sheet opens; closing unmounts the map and its WebGL canvas.
+ * Map trigger and sheet shared by every breakpoint. The map is hidden by
+ * default; the MapLibre chunk is only requested when the sheet opens, and
+ * closing unmounts the map and its WebGL canvas.
  */
-export function MobileMapSheet({
+export function MapSheet({
   listings,
   locale,
   now,
@@ -47,7 +48,7 @@ export function MobileMapSheet({
   onHoverChange,
   onSelect,
   persistKey,
-}: MobileMapSheetProps) {
+}: MapSheetProps) {
   const t = useTranslations("filters.map");
   const [open, setOpen] = useState(false);
 
@@ -58,9 +59,9 @@ export function MobileMapSheet({
         size="lg"
         onClick={() => setOpen(true)}
         aria-label={t("open")}
-        className="fixed bottom-5 left-1/2 z-30 -translate-x-1/2 rounded-full shadow-card lg:hidden"
+        className="fixed bottom-5 left-1/2 z-30 h-[3.75rem] -translate-x-1/2 gap-2.5 rounded-full px-9 text-lg shadow-card has-[>svg]:px-10"
       >
-        <MapIcon aria-hidden="true" />
+        <MapIcon aria-hidden="true" className="size-6" />
         {t("label")}
       </Button>
 

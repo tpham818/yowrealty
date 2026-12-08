@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter } from "next/font/google";
 
 import "../globals.css";
 
@@ -21,13 +21,6 @@ export const metadata: Metadata = {
   },
   robots: { index: false, follow: false, noarchive: true, nosnippet: true },
 };
-
-const display = Playfair_Display({
-  subsets: ["latin", "vietnamese"],
-  variable: "--font-playfair",
-  display: "swap",
-  fallback: ["Georgia", "Times New Roman", "serif"],
-});
 
 const body = Inter({
   subsets: ["latin", "vietnamese"],
@@ -51,10 +44,7 @@ export default async function AdminRootLayout({
   const locale = await getAdminLocale();
 
   return (
-    <html
-      lang={locale}
-      className={`${display.variable} ${body.variable} h-full`}
-    >
+    <html lang={locale} className={`${body.variable} h-full`}>
       <body className="min-h-full bg-background text-foreground">
         <a
           href="#main-content"

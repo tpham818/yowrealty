@@ -48,16 +48,16 @@ describe("getListingPriceLabel", () => {
     ).toBe("Từ 6 triệu – 16 triệu/tháng");
   });
 
-  it("uses compact approximate USD prices in English", () => {
+  it("uses full approximate USD prices in English", () => {
     expect(
       getListingPriceLabel(findBySlug("son-tra-villa-my-khe-01"), "en", "From"),
-    ).toBe("$712K");
+    ).toBe("$711,538");
     expect(
       getListingPriceLabel(
         findBySlug("son-tra-azura-da-nang-03"),
         "en",
         "From",
       ),
-    ).toBe("From $79K – $177K");
+    ).toBe("From $78,846 – $176,923");
   });
 });

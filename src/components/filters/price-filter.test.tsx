@@ -46,7 +46,7 @@ describe("PriceFilter", () => {
     renderPrice("en", 2_000_000_000, 5_000_000_000);
 
     expect(
-      screen.getByRole("button", { name: "Price: $77K – $192K" }),
+      screen.getByRole("button", { name: "Price: $76,923 – $192,308" }),
     ).toBeInTheDocument();
   });
 
@@ -66,7 +66,7 @@ describe("PriceFilter", () => {
     await user.click(screen.getByRole("button", { name: "Price" }));
 
     expect(screen.getByText("$0")).toBeInTheDocument();
-    expect(screen.getByText("$1M+")).toBeInTheDocument();
+    expect(screen.getByText("$1,000,000+")).toBeInTheDocument();
     expect(screen.getAllByRole("slider")).toHaveLength(2);
   });
 

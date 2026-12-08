@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatMarkerPrice,
   formatPrice,
   formatPriceRange,
   formatPriceRangeShort,
@@ -64,16 +65,31 @@ describe("formatPriceShort", () => {
     expect(formatPriceShort(999_000, "vi")).toBe(`999.000${NBSP}₫`);
   });
 
-  it("formats English prices in K and M", () => {
-    expect(formatPriceShort(950_000_000, "en")).toBe("$37K");
-    expect(formatPriceShort(1_000_000_000, "en")).toBe("$38K");
-    expect(formatPriceShort(4_200_000_000, "en")).toBe("$162K");
-    expect(formatPriceShort(12_500_000_000, "en")).toBe("$481K");
-    expect(formatPriceShort(31_200_000_000, "en")).toBe("$1.2M");
+  it("formats English prices in full dollars without K or M", () => {
+    expect(formatPriceShort(950_000_000, "en")).toBe("$36,538");
+    expect(formatPriceShort(1_000_000_000, "en")).toBe("$38,462");
+    expect(formatPriceShort(4_200_000_000, "en")).toBe("$161,538");
+    expect(formatPriceShort(12_500_000_000, "en")).toBe("$480,769");
+    expect(formatPriceShort(31_200_000_000, "en")).toBe("$1,200,000");
   });
 
   it("keeps English short prices whole-dollar below $1,000", () => {
     expect(formatPriceShort(13_000_000, "en")).toBe("$500");
+  });
+});
+
+describe("formatMarkerPrice", () => {
+  it("keeps Vietnamese prices in triệu and tỷ", () => {
+    expect(formatMarkerPrice(4_200_000_000, "vi")).toBe("4,2 tỷ");
+    expect(formatMarkerPrice(45_000_000, "vi")).toBe("45 triệu");
+  });
+
+  it("abbreviates English map bubbles in K and M", () => {
+    expect(formatMarkerPrice(950_000_000, "en")).toBe("$37K");
+    expect(formatMarkerPrice(1_000_000_000, "en")).toBe("$38K");
+    expect(formatMarkerPrice(4_200_000_000, "en")).toBe("$162K");
+    expect(formatMarkerPrice(12_500_000_000, "en")).toBe("$481K");
+    expect(formatMarkerPrice(31_200_000_000, "en")).toBe("$1.2M");
   });
 });
 
@@ -88,8 +104,8 @@ describe("formatRentShort", () => {
   it("formats compact rent with the locale-specific suffix", () => {
     expect(formatRentShort(25_000_000, "vi")).toBe("25 triệu/tháng");
     expect(formatRentShort(25_000_000, "en")).toBe("$962/mo");
-    expect(formatRentShort(30_000_000, "en")).toBe("$1.2K/mo");
-    expect(formatRentShort(45_000_000, "en")).toBe("$1.7K/mo");
+    expect(formatRentShort(30_000_000, "en")).toBe("$1,154/mo");
+    expect(formatRentShort(45_000_000, "en")).toBe("$1,731/mo");
   });
 });
 
@@ -119,7 +135,7 @@ describe("formatPriceRangeShort", () => {
       "2,1 tỷ – 4,6 tỷ",
     );
     expect(formatPriceRangeShort(2_100_000_000, 4_600_000_000, "en")).toBe(
-      "$81K – $177K",
+      "$80,769 – $176,923",
     );
   });
 });

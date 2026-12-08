@@ -22,10 +22,9 @@ export const KIND_LABELS: Record<ListingKind, LocalizedText> = {
 
 export const PROPERTY_TYPE_LABELS: Record<PropertyType, LocalizedText> = {
   house: { vi: "Nhà riêng", en: "House" },
-  townhouse: { vi: "Nhà phố", en: "Townhouse" },
   villa: { vi: "Biệt thự", en: "Villa" },
   apartment: { vi: "Căn hộ", en: "Apartment" },
-  shophouse: { vi: "Shophouse", en: "Shophouse" },
+  commercial: { vi: "Thương mại", en: "Commercial" },
   land: { vi: "Đất nền", en: "Land" },
 };
 

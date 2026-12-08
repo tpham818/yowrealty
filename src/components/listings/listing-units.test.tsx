@@ -115,7 +115,7 @@ describe("ListingUnits", () => {
     }
 
     expect(within(firstRow).getByText("484 sqft")).toBeInTheDocument();
-    expect(within(firstRow).getByText("$81K")).toBeInTheDocument();
+    expect(within(firstRow).getByText("$80,769")).toBeInTheDocument();
     expect(
       screen.getByText("Pricing and availability subject to change"),
     ).toBeInTheDocument();

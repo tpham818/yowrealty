@@ -23,7 +23,7 @@ describe("getMarkerPriceLabel", () => {
     ).toBe("18,5 tỷ");
   });
 
-  it("uses the approximate USD price in English", () => {
+  it("abbreviates the approximate USD price in English map bubbles", () => {
     expect(
       getMarkerPriceLabel(findBySlug("son-tra-villa-my-khe-01"), "en"),
     ).toBe("$712K");

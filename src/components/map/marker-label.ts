@@ -1,5 +1,5 @@
 import type { Locale } from "@/i18n/routing";
-import { formatPriceShort } from "@/lib/format/money";
+import { formatMarkerPrice } from "@/lib/format/money";
 import type { MapListing } from "@/types/listing";
 
 /**
@@ -11,7 +11,7 @@ export function getMarkerPriceLabel(
   locale: Locale,
   fromLabel?: string,
 ): string {
-  const price = formatPriceShort(listing.summary.minPriceVnd, locale);
+  const price = formatMarkerPrice(listing.summary.minPriceVnd, locale);
 
   return listing.listingType === "building" && fromLabel
     ? `${fromLabel} ${price}`

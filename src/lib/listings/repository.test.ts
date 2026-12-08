@@ -97,7 +97,7 @@ describe("getListings", () => {
   });
 
   it("ORs property types and ANDs amenities and views", async () => {
-    const villas = await repo.getListings({ types: ["villa", "shophouse"] });
+    const villas = await repo.getListings({ types: ["villa", "commercial"] });
     const poolAndGym = await repo.getListings({ amenities: ["pool", "gym"] });
     const seaAndMountain = await repo.getListings({
       views: ["sea", "mountain"],
@@ -108,7 +108,7 @@ describe("getListings", () => {
       villas.every(
         (listing) =>
           listing.propertyType === "villa" ||
-          listing.propertyType === "shophouse",
+          listing.propertyType === "commercial",
       ),
     ).toBe(true);
 

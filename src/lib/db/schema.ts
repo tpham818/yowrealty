@@ -101,7 +101,7 @@ export const listings = pgTable(
     ),
     check(
       "listings_property_type_check",
-      sql`${table.propertyType} in ('house', 'townhouse', 'villa', 'apartment', 'shophouse', 'land')`,
+      sql`${table.propertyType} in ('house', 'villa', 'apartment', 'commercial', 'land')`,
     ),
     check(
       "listings_status_check",

@@ -12,7 +12,7 @@ export async function HomeHero({ locale }: { locale: Locale }) {
   return (
     <section className="relative isolate flex min-h-[560px] items-center overflow-hidden bg-brand lg:min-h-[680px]">
       <RemoteImage
-        src={HOME_MEDIA.coast}
+        src={HOME_MEDIA.hero}
         alt={t("imageAlt")}
         fill
         priority

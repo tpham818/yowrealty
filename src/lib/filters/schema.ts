@@ -30,10 +30,9 @@ export const LISTING_SORTS = [
 
 export const PROPERTY_TYPES = [
   "house",
-  "townhouse",
   "villa",
   "apartment",
-  "shophouse",
+  "commercial",
   "land",
 ] as const satisfies readonly PropertyType[];
 

@@ -103,7 +103,7 @@ describe("filter parity", () => {
     { beds: 3 },
     { kind: "sale", baths: 3 },
     { kind: "sale", minArea: 200 },
-    { types: ["villa", "shophouse"] },
+    { types: ["villa", "commercial"] },
     { amenities: ["pool", "gym"] },
     { views: ["sea", "mountain"] },
     { district: "son-tra" },

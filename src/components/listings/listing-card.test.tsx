@@ -114,7 +114,7 @@ describe("ListingCard", () => {
     renderCard(findBySlug("son-tra-villa-my-khe-01"), "en");
 
     expect(screen.getByText("2,368 sqft")).toBeInTheDocument();
-    expect(screen.getByText("$712K")).toBeInTheDocument();
+    expect(screen.getByText("$711,538")).toBeInTheDocument();
   });
 
   it("uses the abbreviated price in the list variant", () => {

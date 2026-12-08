@@ -70,6 +70,14 @@ function formatVndShort(vnd: number): string {
   return formatPrice(vnd, "vi");
 }
 
+/**
+ * USD is shown in full rather than abbreviated (`$161,538`, never `$162K`).
+ * VND keeps its compact `tỷ`/`triệu` form because the full figure is unwieldy.
+ */
+function formatUsd(usd: number): string {
+  return `$${formatNumber(Math.round(usd), "en")}`;
+}
+
 function formatUsdShort(usd: number): string {
   if (usd >= MILLION) {
     return `$${formatDecimal(usd / MILLION, "en")}M`;
@@ -99,10 +107,18 @@ export function formatPrice(vnd: number, locale: Locale): string {
 }
 
 /**
- * Compact price for cards and map pills: `4,2 tỷ` / `850 triệu` (vi) or
- * `$165K` / `$1.2M` (en, approximate).
+ * Compact price for cards and map pills: `4,2 tỷ` / `850 triệu` (vi) or the
+ * full approximate amount `$161,538` (en).
  */
 export function formatPriceShort(vnd: number, locale: Locale): string {
+  return locale === "vi" ? formatVndShort(vnd) : formatUsd(toUsd(vnd));
+}
+
+/**
+ * Extra-compact price for map bubbles, where space is tight: `4,2 tỷ` (vi) or
+ * `$162K` / `$1.2M` (en, approximate).
+ */
+export function formatMarkerPrice(vnd: number, locale: Locale): string {
   return locale === "vi" ? formatVndShort(vnd) : formatUsdShort(toUsd(vnd));
 }
 

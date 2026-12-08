@@ -11,7 +11,7 @@ export type LocalizedText = { vi: string; en: string };
 export type ListingKind = "sale" | "rent";
 
 export type PropertyType =
-  "house" | "townhouse" | "villa" | "apartment" | "shophouse" | "land";
+  "house" | "villa" | "apartment" | "commercial" | "land";
 
 export type DistrictId =
   | "hai-chau"

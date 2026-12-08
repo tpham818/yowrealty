@@ -9,6 +9,6 @@
  * Sources and licence: see `public/media/home/README.md`.
  */
 export const HOME_MEDIA = {
-  coast: "/media/home/da-nang-coast.webp",
+  hero: "/media/home/da-nang-aerial.webp",
   villaPool: "/media/home/villa-pool.webp",
 } as const;

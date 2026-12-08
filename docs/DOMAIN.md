@@ -8,7 +8,8 @@ how these pieces are implemented, see [ARCHITECTURE.md](./ARCHITECTURE.md).
 A listing is either **for sale** or **for rent** (`ListingKind`). Rent prices
 are monthly. Every listing is one of two shapes:
 
-- **Single listing** — a house, villa, apartment, shophouse or land plot. It
+- **Single listing** — a house, villa, apartment, commercial unit or land
+  plot. It
   has its own price, area, beds and baths.
 - **Building** — an apartment building, tower or project. It has no single
   price/area; its page aggregates **units** (floor plans and individual
@@ -63,7 +64,7 @@ Property types, amenities and views are fixed vocabularies in
 in `src/lib/data/taxonomy.ts`. They stay in code rather than the database, so
 adding one is a code change plus translations.
 
-- **Property types:** house, townhouse, villa, apartment, shophouse, land.
+- **Property types:** house, villa, apartment, commercial, land.
 - **Amenities** cover wellness, outdoor/family, community/work, convenience,
   parking/transport, safety, in-unit features, services and policies.
 - **Views** cover sea, river, city, mountain, beachfront, riverfront, lake,

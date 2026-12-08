@@ -12,7 +12,6 @@ import { useQueryStates } from "nuqs";
 import { useTranslations } from "next-intl";
 
 import { FilterBar } from "@/components/filters/filter-bar";
-import { ListingMapLoader } from "@/components/map/listing-map-loader";
 import { Button } from "@/components/ui/button";
 import type { Locale } from "@/i18n/routing";
 import {
@@ -29,7 +28,7 @@ import {
 } from "@/lib/search/results-state";
 import type { Listing, ListingKind, MapListing } from "@/types/listing";
 
-import { MobileMapSheet } from "./mobile-map-sheet";
+import { MapSheet } from "./map-sheet";
 import { ResultsView } from "./results-view";
 import { SortSelect } from "./sort-select";
 
@@ -226,21 +225,6 @@ export function ResultsExplorer({
     void setState(null);
   }
 
-  const map = isDesktop ? (
-    <ListingMapLoader
-      listings={mapListings}
-      locale={locale}
-      now={now}
-      resultKey={resultKey}
-      resultCount={total}
-      selectedListingId={selectedMapListingId}
-      hoveredListingId={hoveredListingId}
-      onHoverChange={handleHover}
-      onSelect={handleMapSelect}
-      persistKey={mapStateKey}
-    />
-  ) : undefined;
-
   return (
     <>
       <FilterBar kind={kind} locale={locale} priceCeiling={priceCeiling} />
@@ -250,7 +234,6 @@ export function ResultsExplorer({
         results={results}
         now={now}
         total={total}
-        map={map}
         sort={
           <SortSelect
             value={filters.sort ?? "recommended"}
@@ -262,8 +245,8 @@ export function ResultsExplorer({
             {t("clear")}
           </Button>
         }
-        mobileMap={
-          <MobileMapSheet
+        mapSheet={
+          <MapSheet
             listings={mapListings}
             locale={locale}
             now={now}

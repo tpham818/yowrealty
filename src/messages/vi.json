@@ -24,15 +24,12 @@
       "imageAlt": "Toàn cảnh đường bờ biển Đà Nẵng nhìn từ trên cao"
     },
     "search": {
-      "modeLabel": "Chọn hình thức",
+      "kindLabel": "Mua hoặc thuê",
+      "typeLabel": "Loại BĐS",
+      "anyType": "Tất cả loại BĐS",
       "tabs": {
         "buy": "Mua",
         "rent": "Thuê"
-      },
-      "label": "Từ khóa tìm kiếm",
-      "placeholder": {
-        "buy": "Địa điểm, khu vực, từ khóa",
-        "rent": "Địa điểm, khu vực, từ khóa cho thuê"
       },
       "submit": "Tìm kiếm"
     },
@@ -110,10 +107,9 @@
       "clear": "Xóa loại BĐS",
       "options": {
         "house": "Nhà riêng",
-        "townhouse": "Nhà phố",
         "villa": "Biệt thự",
         "apartment": "Căn hộ",
-        "shophouse": "Shophouse",
+        "commercial": "Thương mại",
         "land": "Đất nền"
       }
     },

@@ -19,15 +19,13 @@ const PRICE_RANGES: Partial<
 > = {
   "sale:apartment": [1_800_000_000, 6_000_000_000],
   "sale:house": [5_000_000_000, 20_000_000_000],
-  "sale:townhouse": [5_000_000_000, 20_000_000_000],
   "sale:villa": [12_000_000_000, 40_000_000_000],
-  "sale:shophouse": [8_000_000_000, 25_000_000_000],
+  "sale:commercial": [8_000_000_000, 25_000_000_000],
   "sale:land": [2_000_000_000, 15_000_000_000],
   "rent:apartment": [6_000_000, 25_000_000],
   "rent:house": [12_000_000, 40_000_000],
-  "rent:townhouse": [12_000_000, 40_000_000],
   "rent:villa": [30_000_000, 100_000_000],
-  "rent:shophouse": [12_000_000, 40_000_000],
+  "rent:commercial": [12_000_000, 40_000_000],
 };
 
 function daysSinceListing(iso: string): number {

@@ -9,10 +9,10 @@ describe("formatPriceFilterValue", () => {
     ).toEqual({ mode: "range", text: "2 – 5 tỷ" });
   });
 
-  it("keeps English K labels on both sides", () => {
+  it("keeps full English dollar labels on both sides", () => {
     expect(
       formatPriceFilterValue("sale", 2_000_000_000, 5_000_000_000, "en"),
-    ).toEqual({ mode: "range", text: "$77K – $192K" });
+    ).toEqual({ mode: "range", text: "$76,923 – $192,308" });
   });
 
   it("compresses a shared monthly suffix for rent", () => {
@@ -22,7 +22,7 @@ describe("formatPriceFilterValue", () => {
 
     expect(
       formatPriceFilterValue("rent", 20_000_000, 30_000_000, "en"),
-    ).toEqual({ mode: "range", text: "$769 – $1.2K/mo" });
+    ).toEqual({ mode: "range", text: "$769 – $1,154/mo" });
   });
 
   it("does not compress different units", () => {

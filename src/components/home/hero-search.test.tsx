@@ -30,41 +30,7 @@ describe("HeroSearch", () => {
     push.mockClear();
   });
 
-  it("navigates to the buy route with the encoded query", async () => {
-    const user = userEvent.setup();
-    renderSearch();
-
-    await user.type(screen.getByRole("searchbox"), "Mỹ Khê");
-    await user.click(screen.getByRole("button", { name: "Tìm kiếm" }));
-
-    expect(push).toHaveBeenCalledWith("/buy?q=M%E1%BB%B9+Kh%C3%AA");
-  });
-
-  it("switches to rent: updates the placeholder and submit target", async () => {
-    const user = userEvent.setup();
-    renderSearch();
-
-    expect(screen.getByRole("searchbox")).toHaveAttribute(
-      "placeholder",
-      "Địa điểm, khu vực, từ khóa",
-    );
-
-    await user.click(screen.getByRole("button", { name: "Thuê" }));
-
-    const input = screen.getByRole("searchbox");
-
-    expect(input).toHaveAttribute(
-      "placeholder",
-      "Địa điểm, khu vực, từ khóa cho thuê",
-    );
-
-    await user.type(input, "biển");
-    await user.click(screen.getByRole("button", { name: "Tìm kiếm" }));
-
-    expect(push).toHaveBeenCalledWith("/rent?q=bi%E1%BB%83n");
-  });
-
-  it("navigates to the unfiltered route when the query is empty", async () => {
+  it("navigates to the buy route by default", async () => {
     const user = userEvent.setup();
     renderSearch();
 
@@ -73,19 +39,33 @@ describe("HeroSearch", () => {
     expect(push).toHaveBeenCalledWith("/buy");
   });
 
-  it("renders the English copy and placeholders", async () => {
+  it("navigates to rent with the selected property type", async () => {
     const user = userEvent.setup();
+    renderSearch();
+
+    await user.selectOptions(screen.getByLabelText("Mua hoặc thuê"), "rent");
+    await user.selectOptions(screen.getByLabelText("Loại BĐS"), "villa");
+    await user.click(screen.getByRole("button", { name: "Tìm kiếm" }));
+
+    expect(push).toHaveBeenCalledWith("/rent?types=villa");
+  });
+
+  it("omits the property type when any type is selected", async () => {
+    const user = userEvent.setup();
+    renderSearch();
+
+    await user.selectOptions(screen.getByLabelText("Loại BĐS"), "apartment");
+    await user.selectOptions(screen.getByLabelText("Loại BĐS"), "");
+    await user.click(screen.getByRole("button", { name: "Tìm kiếm" }));
+
+    expect(push).toHaveBeenCalledWith("/buy");
+  });
+
+  it("renders the English copy", () => {
     renderSearch("en");
 
-    const input = screen.getByRole("searchbox");
-
-    expect(input).toHaveAttribute("placeholder", "City, neighborhood, keyword");
-
-    await user.click(screen.getByRole("button", { name: "Rent" }));
-
-    expect(input).toHaveAttribute(
-      "placeholder",
-      "City, neighborhood, keyword to rent",
-    );
+    expect(screen.getByLabelText("Buy or rent")).toBeInTheDocument();
+    expect(screen.getByLabelText("Property type")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search" })).toBeInTheDocument();
   });
 });

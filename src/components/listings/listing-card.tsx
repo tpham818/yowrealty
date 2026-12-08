@@ -151,9 +151,7 @@ export function ListingCard({
             "font-medium text-ink",
             variant === "compact"
               ? "line-clamp-2 text-sm leading-snug"
-              : variant === "list"
-                ? "line-clamp-1 text-base leading-snug"
-                : "line-clamp-2 min-h-[2.75rem] text-base leading-snug",
+              : "line-clamp-2 min-h-[2.75rem] text-base leading-snug",
           )}
         >
           {listing.title[locale]}
