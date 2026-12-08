@@ -35,7 +35,7 @@ export default defineConfig({
   ],
   webServer: {
     command: `bash scripts/prepare-e2e-db.sh && npm run db:migrate && npm run db:seed && npm run build && npm run start -- --port ${PORT}`,
-    url: `http://127.0.0.1:${PORT}/vi`,
+    url: `http://127.0.0.1:${PORT}/en`,
     // Always start the disposable server: reusing an old process would skip the
     // database reset and could serve stale data.
     reuseExistingServer: false,

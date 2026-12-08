@@ -62,7 +62,7 @@ export function buildMetadata({
   const languages = {
     vi: localePath("vi", path),
     en: localePath("en", path),
-    "x-default": localePath("vi", path),
+    "x-default": localePath("en", path),
   };
   const socialImage: MetadataImage =
     image ??

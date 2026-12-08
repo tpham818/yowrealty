@@ -196,11 +196,11 @@ describe("submitContact", () => {
     );
   });
 
-  it("falls back to Vietnamese for an unsupported locale field", async () => {
+  it("falls back to the default locale for an unsupported locale field", async () => {
     await submitContact(null, contactFormData({ locale: "fr" }));
 
     expect(mocks.sendContactEmail).toHaveBeenCalledWith(
-      expect.objectContaining({ locale: "vi" }),
+      expect.objectContaining({ locale: "en" }),
     );
   });
 

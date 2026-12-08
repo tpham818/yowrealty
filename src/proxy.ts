@@ -12,7 +12,7 @@ const handleI18nRouting = createMiddleware(routing);
 
 // Treat two-letter (or language-region) first segments as locale attempts so
 // that unsupported locales like `/fr` render the localized 404 instead of
-// next-intl redirecting them to `/vi/fr`. The route table has no two-letter
+// next-intl redirecting them to `/en/fr`. The route table has no two-letter
 // pages, so this does not shadow real routes.
 const LOCALE_LIKE = /^[a-z]{2}(?:-[a-z]{2})?$/i;
 
@@ -109,7 +109,7 @@ async function handleAdmin(request: NextRequest): Promise<NextResponse> {
 
 export default async function proxy(request: NextRequest) {
   // `/admin` is not locale-prefixed, so it must bypass the next-intl routing
-  // middleware entirely; otherwise `/admin` would redirect to `/vi/admin`.
+  // middleware entirely; otherwise `/admin` would redirect to `/en/admin`.
   if (
     request.nextUrl.pathname === "/admin" ||
     request.nextUrl.pathname.startsWith("/admin/")

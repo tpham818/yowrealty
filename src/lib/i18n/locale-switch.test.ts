@@ -30,7 +30,7 @@ describe("getLocaleSwitchHref", () => {
   });
 
   it("prefixes paths that have no locale", () => {
-    expect(getLocaleSwitchHref("/buy", "?beds=2")).toBe("/vi/buy?beds=2");
+    expect(getLocaleSwitchHref("/buy", "?beds=2")).toBe("/en/buy?beds=2");
   });
 
   it("supports an explicit target locale", () => {

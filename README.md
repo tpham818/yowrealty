@@ -24,7 +24,7 @@ lives in [`docs/`](./docs):
 - React 19 + TypeScript (strict)
 - Tailwind CSS v4 (CSS-first config in `src/app/globals.css`)
 - [shadcn/ui](https://ui.shadcn.com) (new-york style, Radix primitives, neutral)
-- [next-intl](https://next-intl.dev) v4 (`/vi` default, `/en`, URL-prefixed)
+- [next-intl](https://next-intl.dev) v4 (`/en` default, `/vi`, URL-prefixed)
 - Neon Postgres + Drizzle ORM (`@neondatabase/serverless`, `drizzle-kit`)
 - Vitest + Testing Library (jsdom) + PGlite for SQL integration tests
 - Playwright for the production smoke + axe suite
@@ -47,8 +47,8 @@ npm run db:seed
 npm run dev
 ```
 
-Open <http://localhost:3000>. `/` redirects to `/vi`; English lives under
-`/en`. UI copy is in `src/messages/{vi,en}.json`.
+Open <http://localhost:3000>. `/` redirects to `/en`; Vietnamese lives under
+`/vi`. UI copy is in `src/messages/{vi,en}.json`.
 
 ## Commands
 
