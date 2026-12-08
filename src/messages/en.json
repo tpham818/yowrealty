@@ -2,6 +2,8 @@
   "nav": {
     "buy": "Buy",
     "rent": "Rent",
+    "blogInsights": "Blog & Insights",
+    "faq": "FAQ",
     "contact": "Contact",
     "skipToContent": "Skip to main content",
     "primary": "Primary navigation",
@@ -33,29 +35,17 @@
       },
       "submit": "Search"
     },
-    "stats": {
-      "label": "YOW Realty at a glance",
+    "trust": {
+      "label": "Why buyers and renters choose YOW Realty",
       "items": {
-        "sold": {
-          "value": "500+",
-          "label": "Homes sold"
-        },
-        "active": {
-          "value": "250+",
-          "label": "Active listings"
-        },
-        "days": {
-          "value": "32",
-          "label": "Avg. days on market"
-        },
-        "rating": {
-          "value": "4.9/5",
-          "label": "Client rating"
-        }
+        "invest": "Buy & Invest with Confidence",
+        "legal": "Legal Support for Foreigners",
+        "service": "Dedicated Service",
+        "insights": "Market Insights"
       }
     },
     "featured": {
-      "title": "Featured homes",
+      "title": "Featured properties",
       "viewAll": "View all"
     },
     "contactCta": {

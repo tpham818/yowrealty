@@ -6,7 +6,7 @@ import { HomeContactCta } from "@/components/home/contact-cta";
 import { HomeFeaturedListings } from "@/components/home/featured-listings";
 import { HomeFeaturedListingsSkeleton } from "@/components/home/featured-listings-skeleton";
 import { HomeHero } from "@/components/home/hero";
-import { HomeStats } from "@/components/home/stats";
+import { HomeTrustBar } from "@/components/home/trust-bar";
 import { resolveLocale } from "@/i18n/resolve-locale";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { buildOrganizationStructuredData } from "@/lib/seo/organization-json-ld";
@@ -52,7 +52,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       />
 
       <HomeHero locale={locale} />
-      <HomeStats locale={locale} />
+      <HomeTrustBar locale={locale} />
       <Suspense fallback={<HomeFeaturedListingsSkeleton />}>
         <HomeFeaturedListings locale={locale} />
       </Suspense>

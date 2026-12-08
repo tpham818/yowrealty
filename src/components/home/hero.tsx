@@ -10,7 +10,7 @@ export async function HomeHero({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "home.hero" });
 
   return (
-    <section className="relative isolate flex min-h-[560px] items-center overflow-hidden bg-brand lg:min-h-[680px]">
+    <section className="relative isolate flex min-h-[360px] items-center overflow-hidden bg-brand lg:min-h-[420px]">
       <RemoteImage
         src={HOME_MEDIA.hero}
         alt={t("imageAlt")}
@@ -29,7 +29,7 @@ export async function HomeHero({ locale }: { locale: Locale }) {
         className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/60 to-black/35 sm:bg-gradient-to-r sm:from-black/75 sm:via-black/45 sm:to-transparent"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-page px-4 py-16 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto w-full max-w-page px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
         <div className="max-w-2xl space-y-6 text-brand-foreground">
           <div className="space-y-3">
             <h1 className="font-display text-4xl font-semibold text-balance sm:text-display">

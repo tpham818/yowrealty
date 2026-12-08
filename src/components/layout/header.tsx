@@ -27,6 +27,8 @@ import { Logo } from "./logo";
 const PRIMARY_NAV = [
   { key: "buy", href: "/buy" },
   { key: "rent", href: "/rent" },
+  { key: "blogInsights", href: "/blog" },
+  { key: "faq", href: "/faq" },
 ] as const;
 
 const linkFocus =
@@ -46,15 +48,65 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 h-(--header-h) border-b border-border bg-card">
-      <div className="mx-auto grid h-full w-full max-w-page grid-cols-[1fr_auto_1fr] items-center px-4 sm:px-6 lg:px-8">
-        <div className="flex h-full items-center justify-start">
+      <div className="mx-auto grid h-full w-full max-w-page grid-cols-[1fr_auto_1fr] items-center gap-6 px-4 sm:px-6 lg:px-8">
+        <Link
+          href="/"
+          className={cn("shrink-0 justify-self-start rounded-sm", linkFocus)}
+        >
+          <Logo />
+        </Link>
+
+        <nav
+          aria-label={t("primary")}
+          className="hidden h-full items-center gap-5 justify-self-center lg:flex xl:gap-6"
+        >
+          {PRIMARY_NAV.map((item) => {
+            const active = isNavItemActive(pathname, item.href);
+
+            return (
+              <Link
+                key={item.key}
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "inline-flex h-full items-center border-b-2 text-sm whitespace-nowrap transition-colors",
+                  linkFocus,
+                  active
+                    ? "border-highlight font-semibold text-ink"
+                    : "border-transparent font-medium text-muted-foreground hover:text-ink",
+                )}
+              >
+                {t(item.key)}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-1 justify-self-end sm:gap-2">
+          <LanguageSwitcher />
+          <Link
+            href="/contact"
+            aria-current={
+              isNavItemActive(pathname, "/contact") ? "page" : undefined
+            }
+            className={cn(
+              "hidden rounded-sm text-sm font-semibold transition-colors lg:inline-flex",
+              linkFocus,
+              isNavItemActive(pathname, "/contact")
+                ? "text-ink underline decoration-highlight decoration-2 underline-offset-4"
+                : "text-ink hover:underline hover:decoration-highlight hover:decoration-2 hover:underline-offset-4",
+            )}
+          >
+            {t("contact")}
+          </Link>
+
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
               <Button
                 variant="ghost"
                 size="icon"
                 aria-label={t("openMenu")}
-                className="-ml-2 size-10 lg:hidden"
+                className="-mr-2 size-10 lg:hidden"
               >
                 <MenuIcon className="size-5" />
               </Button>
@@ -155,57 +207,6 @@ export function Header() {
               </div>
             </SheetContent>
           </Sheet>
-
-          <nav
-            aria-label={t("primary")}
-            className="hidden h-full items-center gap-6 lg:flex"
-          >
-            {PRIMARY_NAV.map((item) => {
-              const active = isNavItemActive(pathname, item.href);
-
-              return (
-                <Link
-                  key={item.key}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "inline-flex h-full items-center border-b-2 text-sm transition-colors",
-                    linkFocus,
-                    active
-                      ? "border-highlight font-semibold text-ink"
-                      : "border-transparent font-medium text-muted-foreground hover:text-ink",
-                  )}
-                >
-                  {t(item.key)}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
-
-        <div className="flex items-center justify-center">
-          <Link href="/" className={cn("rounded-sm", linkFocus)}>
-            <Logo />
-          </Link>
-        </div>
-
-        <div className="flex items-center justify-end gap-1 sm:gap-2">
-          <LanguageSwitcher />
-          <Link
-            href="/contact"
-            aria-current={
-              isNavItemActive(pathname, "/contact") ? "page" : undefined
-            }
-            className={cn(
-              "hidden rounded-sm text-sm font-semibold transition-colors lg:inline-flex",
-              linkFocus,
-              isNavItemActive(pathname, "/contact")
-                ? "text-ink underline decoration-highlight decoration-2 underline-offset-4"
-                : "text-ink hover:underline hover:decoration-highlight hover:decoration-2 hover:underline-offset-4",
-            )}
-          >
-            {t("contact")}
-          </Link>
         </div>
       </div>
     </header>

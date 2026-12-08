@@ -2,6 +2,8 @@
   "nav": {
     "buy": "Mua",
     "rent": "Thuê",
+    "blogInsights": "Blog & Góc nhìn",
+    "faq": "Câu hỏi thường gặp",
     "contact": "Liên hệ",
     "skipToContent": "Chuyển đến nội dung chính",
     "primary": "Điều hướng chính",
@@ -33,29 +35,17 @@
       },
       "submit": "Tìm kiếm"
     },
-    "stats": {
-      "label": "Thống kê YOW Realty",
+    "trust": {
+      "label": "Vì sao khách hàng chọn YOW Realty",
       "items": {
-        "sold": {
-          "value": "500+",
-          "label": "Nhà đã bán"
-        },
-        "active": {
-          "value": "250+",
-          "label": "Tin đang đăng"
-        },
-        "days": {
-          "value": "32",
-          "label": "Ngày trung bình trên thị trường"
-        },
-        "rating": {
-          "value": "4,9/5",
-          "label": "Đánh giá khách hàng"
-        }
+        "invest": "Mua & đầu tư an tâm",
+        "legal": "Hỗ trợ pháp lý cho khách nước ngoài",
+        "service": "Dịch vụ tận tâm",
+        "insights": "Thông tin thị trường"
       }
     },
     "featured": {
-      "title": "Nhà nổi bật",
+      "title": "Bất động sản nổi bật",
       "viewAll": "Xem tất cả"
     },
     "contactCta": {
