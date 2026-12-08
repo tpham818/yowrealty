@@ -47,3 +47,26 @@ export function resolveMediaUrl(
 
   return resolveStoredMediaUrl(image.storageKey, `image for "${slug}"`);
 }
+
+/**
+ * Resolve a free-form image field that may hold a local `/media/...` path, an
+ * absolute URL, or a storage key produced by the admin upload pipeline.
+ * Unresolvable keys return an empty string so a preview can fall back cleanly.
+ */
+export function resolveImageSource(value: string, label = "image"): string {
+  const trimmed = value.trim();
+
+  if (!trimmed) {
+    return "";
+  }
+
+  if (trimmed.startsWith("/") || /^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  try {
+    return resolveStoredMediaUrl(trimmed, label);
+  } catch {
+    return "";
+  }
+}

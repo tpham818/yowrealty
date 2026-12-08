@@ -309,6 +309,59 @@
       "reset": "Gửi tin nhắn khác"
     }
   },
+  "blog": {
+    "hero": {
+      "title": "Cẩm nang sống & bất động sản Đà Nẵng",
+      "subtitle": "Mẹo du lịch, cập nhật thị trường và góc nhìn chuyên gia cho cuộc sống và đầu tư tại Đà Nẵng.",
+      "imageAlt": "Toàn cảnh đường bờ biển Đà Nẵng nhìn từ trên cao"
+    },
+    "search": {
+      "label": "Tìm bài viết",
+      "placeholder": "Tìm bài viết...",
+      "clear": "Xóa tìm kiếm"
+    },
+    "categories": {
+      "all": "Tất cả",
+      "title": "Danh mục",
+      "travel": "Du lịch & Lối sống",
+      "market": "Thị trường bất động sản",
+      "urban": "Quy hoạch & Phát triển đô thị",
+      "living": "Sống tại Đà Nẵng",
+      "legal": "Hướng dẫn pháp lý"
+    },
+    "filters": {
+      "label": "Lọc bài viết theo danh mục"
+    },
+    "results": {
+      "count": "{count} bài viết",
+      "emptyTitle": "Không tìm thấy bài viết",
+      "emptyDescription": "Hãy thử từ khóa hoặc danh mục khác.",
+      "clear": "Xóa bộ lọc",
+      "readMore": "Đọc tiếp"
+    },
+    "subscribe": {
+      "title": "Nhận tin mới",
+      "description": "Cập nhật tin tức Đà Nẵng và góc nhìn bất động sản mới nhất.",
+      "emailLabel": "Địa chỉ email",
+      "placeholder": "Email của bạn",
+      "button": "Đăng ký",
+      "note": "Chúng tôi sẽ mở ứng dụng email để bạn xác nhận đăng ký.",
+      "invalid": "Vui lòng nhập địa chỉ email hợp lệ.",
+      "opened": "Ứng dụng email của bạn sẽ mở — hãy gửi tin nhắn để hoàn tất đăng ký.",
+      "subject": "Đăng ký nhận tin từ YOW Realty",
+      "body": "Vui lòng thêm {email} vào danh sách nhận Blog & Insights."
+    },
+    "article": {
+      "back": "Quay lại Blog & Insights",
+      "details": "Thông tin bài viết",
+      "category": "Danh mục",
+      "published": "Ngày đăng",
+      "more": "Bài viết khác",
+      "ctaTitle": "Bạn đang cân nhắc chuyển đến Đà Nẵng?",
+      "ctaDescription": "Đội ngũ YOW Realty có thể giúp bạn so sánh khu phố, giá cả và quy trình mua bán.",
+      "ctaButton": "Liên hệ tư vấn"
+    }
+  },
   "legal": {
     "label": "Pháp lý",
     "lastUpdated": "Cập nhật lần cuối: 03/12/2026",
@@ -414,6 +467,8 @@
     "buyDescription": "Khám phá nhà ở, căn hộ và biệt thự đang bán tại Đà Nẵng. Lọc theo giá, diện tích, số phòng và loại bất động sản.",
     "rentTitle": "Thuê nhà tại Đà Nẵng",
     "rentDescription": "Khám phá nhà ở, căn hộ và biệt thự cho thuê tại Đà Nẵng. Lọc theo giá, diện tích, số phòng và loại bất động sản.",
+    "blogTitle": "Cẩm nang sống & bất động sản Đà Nẵng",
+    "blogDescription": "Mẹo du lịch, cập nhật thị trường và góc nhìn chuyên gia khi sống và đầu tư tại Đà Nẵng.",
     "contactTitle": "Liên hệ",
     "contactDescription": "Liên hệ YOW Realty để mua hoặc thuê nhà tại Đà Nẵng. Gọi điện, gửi email hoặc để lại tin nhắn.",
     "privacyTitle": "Chính sách quyền riêng tư",

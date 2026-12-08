@@ -27,9 +27,7 @@ describe("photo processing", () => {
     expect(processed.width).toBe(640);
     expect(processed.height).toBe(480);
     expect(processed.blurDataUrl).toMatch(/^data:image\/webp;base64,/);
-    expect(processed.storageKey).toMatch(
-      /^listings\/[a-f0-9]{16}-1200\.avif$/,
-    );
+    expect(processed.storageKey).toMatch(/^listings\/[a-f0-9]{16}-1200\.avif$/);
     expect(processed.derivatives).toHaveLength(8);
     expect(processed.derivatives.map((derivative) => derivative.key)).toEqual(
       expect.arrayContaining([
@@ -42,6 +40,19 @@ describe("photo processing", () => {
       expect(derivative.body.byteLength).toBeGreaterThan(0);
       expect(["image/avif", "image/webp"]).toContain(derivative.contentType);
     }
+  }, 30_000);
+
+  it("writes blog covers under the separate blog prefix", async () => {
+    const processed = await processPhoto(await sourceImage(), {
+      prefix: "blog",
+    });
+
+    expect(processed.storageKey).toMatch(/^blog\/[a-f0-9]{16}-1200\.avif$/);
+    expect(
+      processed.derivatives.every((derivative) =>
+        derivative.key.startsWith("blog/"),
+      ),
+    ).toBe(true);
   }, 30_000);
 
   it("rejects empty or corrupt input", async () => {

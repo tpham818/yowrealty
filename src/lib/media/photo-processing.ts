@@ -29,7 +29,7 @@ export interface ProcessedPhoto {
   width: number;
   height: number;
   blurDataUrl: string;
-  /** `listings/<hash>-1200.avif`, the canonical stored key. */
+  /** `<prefix>/<hash>-1200.avif`, the canonical stored key. */
   storageKey: string;
   derivatives: ProcessedDerivative[];
 }
@@ -68,14 +68,16 @@ export function mediaContentHash(bytes: Uint8Array): string {
 
 /**
  * Content-addressed key. The listing slug is deliberately absent: slugs can be
- * edited, while the bytes (and therefore this key) never change.
+ * edited, while the bytes (and therefore this key) never change. Callers pass
+ * `blog` for editorial covers so they live in their own public folder.
  */
 export function buildStorageKey(
   hash: string,
   width: ImageWidth = 1200,
   format: ImageFormat = "avif",
+  prefix = "listings",
 ): string {
-  return `listings/${hash}-${width}.${format}`;
+  return `${prefix}/${hash}-${width}.${format}`;
 }
 
 /**
@@ -83,6 +85,7 @@ export function buildStorageKey(
  */
 export async function processPhoto(
   bytes: Uint8Array,
+  options: { prefix?: string } = {},
 ): Promise<ProcessedPhoto> {
   if (bytes.byteLength === 0 || bytes.byteLength > R2_MAX_ORIGINAL_BYTES) {
     throw new Error("The image is empty or larger than 15 MB.");
@@ -103,12 +106,13 @@ export async function processPhoto(
   }
 
   const hash = mediaContentHash(bytes);
+  const prefix = options.prefix ?? "listings";
   const derivatives: ProcessedDerivative[] = [];
 
   for (const targetWidth of IMAGE_WIDTHS) {
     for (const format of IMAGE_FORMATS) {
       derivatives.push({
-        key: buildStorageKey(hash, targetWidth, format),
+        key: buildStorageKey(hash, targetWidth, format, prefix),
         body: await encode(normalized.data, targetWidth, format),
         contentType: contentTypeFor(format),
       });
@@ -124,7 +128,7 @@ export async function processPhoto(
     width,
     height,
     blurDataUrl: `data:image/webp;base64,${blur.toString("base64")}`,
-    storageKey: buildStorageKey(hash),
+    storageKey: buildStorageKey(hash, 1200, "avif", prefix),
     derivatives,
   };
 }

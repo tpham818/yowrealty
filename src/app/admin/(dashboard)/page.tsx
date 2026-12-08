@@ -86,6 +86,9 @@ export default async function AdminDashboardPage() {
           <Button asChild variant="outline">
             <Link href="/admin/listings">{t.dashboard.manageListings}</Link>
           </Button>
+          <Button asChild variant="outline">
+            <Link href="/admin/blog">{t.blog.title}</Link>
+          </Button>
         </div>
       </div>
 

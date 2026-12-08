@@ -1,5 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 
+import { BLOG_FIXTURES } from "@/lib/data/blog-fixtures";
 import { DISTRICTS } from "@/lib/data/districts";
 import { IMAGE_MEDIA } from "@/lib/data/images";
 import { ALL_LISTINGS } from "@/lib/data/listings";
@@ -20,7 +21,7 @@ export { refreshListingSummary };
  * stay in code (they are UI vocabulary), so only their codes are stored.
  */
 
-const { districts, listings, units, listingImages } = schema;
+const { districts, listings, units, listingImages, blogPosts } = schema;
 
 export interface SeedOptions {
   /** Delete listings and districts before inserting. Local development only. */
@@ -83,13 +84,14 @@ function listingRow(listing: Listing) {
 export async function seedDatabase(
   db: Database,
   options: SeedOptions = {},
-): Promise<{ listings: number; districts: number }> {
+): Promise<{ listings: number; districts: number; blogPosts: number }> {
   assertResetAllowed(options.reset);
 
   if (options.reset) {
     // Children cascade from listings.
     await db.delete(listings);
     await db.delete(districts);
+    await db.delete(blogPosts);
   }
 
   await db
@@ -199,7 +201,36 @@ export async function seedDatabase(
     );
   }
 
+  // Blog fixtures seed a fresh database. `do nothing` keeps staff edits safe
+  // when the seed is re-run later.
+  for (const post of BLOG_FIXTURES) {
+    await db
+      .insert(blogPosts)
+      .values({
+        slug: post.slug,
+        category: post.category,
+        status: "published",
+        titleVi: post.title.vi,
+        titleEn: post.title.en,
+        excerptVi: post.excerpt.vi,
+        excerptEn: post.excerpt.en,
+        bodyVi: post.body.vi.join("\n\n"),
+        bodyEn: post.body.en.join("\n\n"),
+        coverImageUrl: post.image.src,
+        coverAltVi: post.image.alt.vi,
+        coverAltEn: post.image.alt.en,
+        publishedAt: new Date(`${post.date}T00:00:00.000Z`),
+        archivedAt: null,
+        version: 1,
+      })
+      .onConflictDoNothing({ target: blogPosts.slug });
+  }
+
   await refreshListingSummary(db);
 
-  return { listings: ALL_LISTINGS.length, districts: DISTRICTS.length };
+  return {
+    listings: ALL_LISTINGS.length,
+    districts: DISTRICTS.length,
+    blogPosts: BLOG_FIXTURES.length,
+  };
 }

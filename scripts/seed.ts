@@ -46,7 +46,7 @@ async function main(): Promise<void> {
     const result = await seedDatabase(db, { reset });
 
     console.log(
-      `Seeded ${result.listings} listings and ${result.districts} districts.`,
+      `Seeded ${result.listings} listings, ${result.districts} districts and ${result.blogPosts} blog posts.`,
     );
   } finally {
     await pool.end();

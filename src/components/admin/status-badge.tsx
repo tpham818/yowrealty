@@ -24,7 +24,7 @@ export function StatusBadge({
     <Badge
       variant={VARIANTS[status]}
       className={cn(
-        status === "published" && "bg-success text-white",
+        status === "published" && "bg-success text-brand",
         status === "draft" && "border-dashed",
         className,
       )}

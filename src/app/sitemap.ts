@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { routing } from "@/i18n/routing";
+import { getPublishedBlogSlugsCached } from "@/lib/blog/queries";
 import {
   getPublishedListingSlugsCached,
   getPublishedUnitPathsCached,
@@ -17,6 +18,7 @@ const STATIC_PATHS = [
   "",
   "/buy",
   "/rent",
+  "/blog",
   "/contact",
   "/privacy",
   "/terms",
@@ -38,6 +40,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const indexingAllowed = isIndexingAllowed();
   const slugs = indexingAllowed ? await getPublishedListingSlugsCached() : [];
   const unitPaths = indexingAllowed ? await getPublishedUnitPathsCached() : [];
+  const blogSlugs = indexingAllowed ? await getPublishedBlogSlugsCached() : [];
   const entries: MetadataRoute.Sitemap = [];
 
   for (const locale of routing.locales) {
@@ -46,6 +49,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: absoluteUrl(`/${locale}${path}`),
         changeFrequency: path === "" ? "daily" : "weekly",
         priority: path === "" ? 1 : 0.8,
+        alternates: alternates(path),
+      });
+    }
+
+    for (const slug of blogSlugs) {
+      const path = `/blog/${slug}`;
+
+      entries.push({
+        url: absoluteUrl(`/${locale}${path}`),
+        changeFrequency: "monthly",
+        priority: 0.6,
         alternates: alternates(path),
       });
     }

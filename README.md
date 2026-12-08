@@ -145,6 +145,29 @@ npm run --silent admin:hash -- "<password>" | sed 's/\$/\\$/g'
 The dashboard lives at `/admin`. Auth, editor behaviour, photo uploads and
 accepted risks are documented in [ADMIN.md](./docs/ADMIN.md).
 
+### Blog & Insights
+
+Published posts live in the `blog_posts` table and are edited at `/admin/blog`
+with a bilingual Markdown editor and live preview. The public index
+(`/[locale]/blog`) and article pages read only `published` rows. The six
+fixtures in `src/lib/data/blog-fixtures.ts` are seeded only when a slug is
+missing, so later dashboard edits are never overwritten by `db:seed`.
+
+Cover uploads go to the private `originals/blog/` prefix and their public
+derivatives to the separate `blog/` folder in the media bucket. The stored
+value is the derivative key, resolved through the media CDN at read time.
+Seed cover sources live under `scripts/fixtures/blog` and are imported once
+with:
+
+```bash
+BLOG_IMPORT_DIRECT_URL=postgres://yow:yow@127.0.0.1:5433/yowrealty \
+  npm run media:import-blog
+```
+
+The import script updates existing `blog_posts` rows, so run `db:seed` first in
+a fresh environment. Static site art (home hero, contact panel, logos) stays in
+`public/`; editorial blog images live in R2.
+
 ## Media
 
 ```bash

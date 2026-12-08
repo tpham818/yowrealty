@@ -65,7 +65,10 @@ function publicPath(key: string): string {
   return path.join(LOCAL_PUBLIC_ROOT, key);
 }
 
-async function writeLocalFile(filePath: string, bytes: Uint8Array): Promise<void> {
+async function writeLocalFile(
+  filePath: string,
+  bytes: Uint8Array,
+): Promise<void> {
   await mkdir(path.dirname(filePath), { recursive: true });
   await writeFile(filePath, bytes);
 }
@@ -140,7 +143,9 @@ export async function deleteImageObjects(image: {
 
     for (const width of [400, 800, 1200, 1600]) {
       for (const extension of ["avif", "webp"]) {
-        await unlink(publicPath(`${base}-${width}.${extension}`)).catch(() => {});
+        await unlink(publicPath(`${base}-${width}.${extension}`)).catch(
+          () => {},
+        );
       }
     }
   }
@@ -148,6 +153,29 @@ export async function deleteImageObjects(image: {
   if (image.originalKey) {
     await unlink(originalPath(image.originalKey)).catch(() => {});
   }
+}
+
+const BLOG_COVER_KEY = /^blog\/([a-f0-9]{16})-\d+\.(?:avif|webp)$/;
+
+/**
+ * Remove a blog cover's public derivatives and private original.
+ *
+ * The original is archived at `originals/blog/<hash>` (no extension), so it can
+ * be derived from the public `blog/<hash>-<width>.<format>` key. Local fixture
+ * paths and absolute URLs are left alone.
+ */
+export async function deleteBlogCoverObjects(coverKey: string): Promise<void> {
+  const key = coverKey.trim();
+  const match = key.match(BLOG_COVER_KEY);
+
+  if (!match) {
+    return;
+  }
+
+  await deleteImageObjects({
+    storageKey: key,
+    originalKey: `originals/blog/${match[1]}`,
+  });
 }
 
 export async function deleteVideoObjects(video: {

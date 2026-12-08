@@ -120,6 +120,13 @@
       "when": 1796653385985,
       "tag": "0018_orange_puppet_master",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796714526526,
+      "tag": "0019_blog_posts",
+      "breakpoints": true
     }
   ]
 }

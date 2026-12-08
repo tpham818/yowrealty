@@ -6,6 +6,7 @@ import { adminGuard, isAdminGuardFailure } from "@/lib/admin/server-helpers";
 import { getAdminRepository } from "@/lib/admin/repository";
 import type { AdminActionFailure } from "@/lib/admin/types";
 import {
+  ALLOWED_IMAGE_TYPES,
   buildOriginalKey,
   extensionForContentType,
   isMediaStorageConfigured as isR2Configured,
@@ -27,6 +28,13 @@ import {
 export interface UploadRequestSuccess {
   ok: true;
   jobId: string;
+  uploadUrl: string;
+  key: string;
+  expiresInSeconds: number;
+}
+
+export interface BlogCoverUploadRequest {
+  ok: true;
   uploadUrl: string;
   key: string;
   expiresInSeconds: number;
@@ -119,6 +127,71 @@ export async function requestUploadAction(
       ok: false,
       code: "config",
       message: guard.t.photos.uploadUnavailable,
+    };
+  }
+}
+
+/**
+ * Presign a blog cover upload.
+ *
+ * Unlike listing photos there is no media job: the cover is a single image and
+ * its final storage key is stored on the blog post. The processing route
+ * validates that the key lives under `originals/blog/`.
+ */
+export async function requestBlogCoverUploadAction(
+  contentType: string,
+): Promise<BlogCoverUploadRequest | AdminActionFailure> {
+  const guard = await adminGuard();
+
+  if (isAdminGuardFailure(guard)) {
+    return guard;
+  }
+
+  if (!isMediaUploadConfigured()) {
+    return {
+      ok: false,
+      code: "config",
+      message: guard.t.blog.editor.cover.uploadUnavailable,
+    };
+  }
+
+  const mediaType = extensionForContentType(contentType);
+
+  if (!mediaType) {
+    return {
+      ok: false,
+      code: "validation",
+      message: guard.t.blog.editor.cover.mimeRejected,
+    };
+  }
+
+  const key = `originals/blog/${crypto.randomUUID()}.${ALLOWED_IMAGE_TYPES[mediaType]}`;
+
+  try {
+    if (isR2Configured()) {
+      const presigned = await presignOriginalPut(key, mediaType);
+
+      return {
+        ok: true,
+        uploadUrl: presigned.url,
+        key: presigned.key,
+        expiresInSeconds: presigned.expiresInSeconds,
+      };
+    }
+
+    return {
+      ok: true,
+      uploadUrl: buildLocalUploadUrl(key),
+      key,
+      expiresInSeconds: 15 * 60,
+    };
+  } catch (error) {
+    console.error("[admin] blog cover presign failed", error);
+
+    return {
+      ok: false,
+      code: "config",
+      message: guard.t.blog.editor.cover.uploadUnavailable,
     };
   }
 }

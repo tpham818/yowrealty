@@ -309,6 +309,59 @@
       "reset": "Send another message"
     }
   },
+  "blog": {
+    "hero": {
+      "title": "Da Nang Living & Real Estate Guide",
+      "subtitle": "Travel tips, market updates and expert insights for your life and investment in Da Nang.",
+      "imageAlt": "Aerial view of the Da Nang coastline"
+    },
+    "search": {
+      "label": "Search articles",
+      "placeholder": "Search blog...",
+      "clear": "Clear search"
+    },
+    "categories": {
+      "all": "All",
+      "title": "Categories",
+      "travel": "Travel & Lifestyle",
+      "market": "Real Estate Market",
+      "urban": "Urban Planning & Development",
+      "living": "Living in Da Nang",
+      "legal": "Legal Guide"
+    },
+    "filters": {
+      "label": "Filter articles by category"
+    },
+    "results": {
+      "count": "{count, plural, one {# article} other {# articles}}",
+      "emptyTitle": "No articles found",
+      "emptyDescription": "Try a different keyword or category.",
+      "clear": "Clear filters",
+      "readMore": "Read more"
+    },
+    "subscribe": {
+      "title": "Stay Updated",
+      "description": "Get the latest Da Nang news and real estate insights.",
+      "emailLabel": "Email address",
+      "placeholder": "Your email address",
+      "button": "Subscribe",
+      "note": "We will open your email app so you can confirm your subscription.",
+      "invalid": "Enter a valid email address.",
+      "opened": "Your email app should now be open — send the message to finish subscribing.",
+      "subject": "Subscribe to YOW Realty insights",
+      "body": "Please add {email} to the Blog & Insights mailing list."
+    },
+    "article": {
+      "back": "Back to Blog & Insights",
+      "details": "Article details",
+      "category": "Category",
+      "published": "Published",
+      "more": "More insights",
+      "ctaTitle": "Thinking about a move?",
+      "ctaDescription": "Our Da Nang team can help you compare neighbourhoods, prices and the buying process.",
+      "ctaButton": "Talk to an agent"
+    }
+  },
   "legal": {
     "label": "Legal",
     "lastUpdated": "Last updated: 3 December 2026",
@@ -414,6 +467,8 @@
     "buyDescription": "Browse houses, apartments and villas for sale in Da Nang. Filter by price, area, bedrooms and property type.",
     "rentTitle": "Homes for rent in Da Nang",
     "rentDescription": "Browse houses, apartments and villas for rent in Da Nang. Filter by price, area, bedrooms and property type.",
+    "blogTitle": "Da Nang Living & Real Estate Insights",
+    "blogDescription": "Travel tips, market updates and expert insights for living and investing in Da Nang.",
     "contactTitle": "Contact us",
     "contactDescription": "Contact YOW Realty about buying or renting a home in Da Nang. Call, email, or send us a message.",
     "privacyTitle": "Privacy Policy",

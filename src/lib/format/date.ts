@@ -15,6 +15,29 @@ const dateFormatters: Record<Locale, Intl.DateTimeFormat> = {
   }),
 };
 
+const isoDateFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Asia/Ho_Chi_Minh",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+/**
+ * Convert a timestamp to the calendar date in Da Nang (UTC+7).
+ *
+ * Blog publish dates are displayed as date-only values. Using the local date
+ * avoids showing the previous day when a post is published just after
+ * midnight in Vietnam.
+ */
+export function toIsoDate(date: Date): string {
+  const parts = isoDateFormatter.formatToParts(date);
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
+
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
 /**
  * Format a fixture date (`YYYY-MM-DD`) for display. Dates are parsed at UTC
  * midnight and formatted in UTC so the server and any client render match.

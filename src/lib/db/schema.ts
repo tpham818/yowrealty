@@ -375,6 +375,70 @@ export const mediaJobs = pgTable(
 );
 
 /**
+ * Editorial Blog & Insights posts.
+ *
+ * Content is stored as Markdown in adjacent VI/EN columns. Public reads only
+ * see `published` rows; drafts and archived posts stay in the dashboard.
+ * `published_at` drives ordering and is stamped on the first publish.
+ */
+export const blogPosts = pgTable(
+  "blog_posts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull().unique(),
+    category: text("category").notNull(),
+    status: text("status").notNull().default("draft"),
+    titleVi: text("title_vi").notNull().default(""),
+    titleEn: text("title_en").notNull().default(""),
+    excerptVi: text("excerpt_vi").notNull().default(""),
+    excerptEn: text("excerpt_en").notNull().default(""),
+    /** Markdown, rendered by the public article page and admin preview. */
+    bodyVi: text("body_vi").notNull().default(""),
+    bodyEn: text("body_en").notNull().default(""),
+    /** Storage key (`blog/...`), `/media/...` path, or absolute URL. */
+    coverImageUrl: text("cover_image_url").notNull().default(""),
+    coverAltVi: text("cover_alt_vi").notNull().default(""),
+    coverAltEn: text("cover_alt_en").notNull().default(""),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    check(
+      "blog_posts_category_check",
+      sql`${table.category} in ('travel', 'market', 'urban', 'living', 'legal')`,
+    ),
+    check(
+      "blog_posts_status_check",
+      sql`${table.status} in ('draft', 'published', 'archived')`,
+    ),
+    check(
+      "blog_posts_slug_length_check",
+      sql`char_length(${table.slug}) <= 80`,
+    ),
+    check(
+      "blog_posts_slug_format_check",
+      sql`${table.slug} ~ '^[a-z0-9]+(?:-[a-z0-9]+)*$'`,
+    ),
+    check(
+      "blog_posts_published_has_date",
+      sql`${table.status} <> 'published' or ${table.publishedAt} is not null`,
+    ),
+    index("blog_posts_status_published_at_idx").on(
+      table.status,
+      table.publishedAt.desc(),
+    ),
+    index("blog_posts_category_idx").on(table.category),
+  ],
+);
+
+/**
  * Aggregate price/area/bed/bath ranges used by filters, sorting, cards and map
  * pills. Materialized so the price and status indexes are usable.
  */
