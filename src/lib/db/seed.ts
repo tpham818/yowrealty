@@ -204,22 +204,33 @@ export async function seedDatabase(
   // Blog fixtures seed a fresh database. `do nothing` keeps staff edits safe
   // when the seed is re-run later.
   for (const post of BLOG_FIXTURES) {
+    const status = post.status ?? "published";
+
+    if (status === "published" && !post.date) {
+      throw new Error(
+        `Published blog fixture "${post.slug}" is missing a publish date.`,
+      );
+    }
+
     await db
       .insert(blogPosts)
       .values({
         slug: post.slug,
         category: post.category,
-        status: "published",
+        status,
         titleVi: post.title.vi,
         titleEn: post.title.en,
         excerptVi: post.excerpt.vi,
         excerptEn: post.excerpt.en,
         bodyVi: post.body.vi.join("\n\n"),
         bodyEn: post.body.en.join("\n\n"),
-        coverImageUrl: post.image.src,
-        coverAltVi: post.image.alt.vi,
-        coverAltEn: post.image.alt.en,
-        publishedAt: new Date(`${post.date}T00:00:00.000Z`),
+        coverImageUrl: post.image?.src ?? "",
+        coverAltVi: post.image?.alt.vi ?? "",
+        coverAltEn: post.image?.alt.en ?? "",
+        publishedAt:
+          status === "published" && post.date
+            ? new Date(`${post.date}T00:00:00.000Z`)
+            : null,
         archivedAt: null,
         version: 1,
       })

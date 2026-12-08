@@ -327,7 +327,9 @@
       "market": "Thị trường bất động sản",
       "urban": "Quy hoạch & Phát triển đô thị",
       "living": "Sống tại Đà Nẵng",
-      "legal": "Hướng dẫn pháp lý"
+      "legal": "Hướng dẫn pháp lý",
+      "news": "Tin tức & Cập nhật",
+      "projects": "Đánh giá dự án"
     },
     "filters": {
       "label": "Lọc bài viết theo danh mục"

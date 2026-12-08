@@ -9,6 +9,8 @@ export const BLOG_CATEGORIES = [
   "urban",
   "living",
   "legal",
+  "news",
+  "projects",
 ] as const;
 
 export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
@@ -19,4 +21,6 @@ export const BLOG_CATEGORY_LABEL_KEYS = {
   urban: "categories.urban",
   living: "categories.living",
   legal: "categories.legal",
+  news: "categories.news",
+  projects: "categories.projects",
 } as const satisfies Record<BlogCategory, string>;

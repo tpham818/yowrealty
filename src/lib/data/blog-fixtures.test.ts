@@ -26,15 +26,29 @@ describe("blog fixtures", () => {
       expect(post.title.en.trim()).not.toBe("");
       expect(post.excerpt.vi.trim()).not.toBe("");
       expect(post.excerpt.en.trim()).not.toBe("");
-      expect(post.image.alt.vi.trim()).not.toBe("");
-      expect(post.image.alt.en.trim()).not.toBe("");
       expect(post.body.vi.length).toBeGreaterThan(0);
       expect(post.body.en.length).toBeGreaterThan(0);
+
+      if (post.image) {
+        expect(post.image.alt.vi.trim()).not.toBe("");
+        expect(post.image.alt.en.trim()).not.toBe("");
+      }
     }
   });
 
-  it("lists posts newest first", () => {
-    const dates = BLOG_FIXTURES.map((post) => post.date);
+  it("gives every published post a date and cover image", () => {
+    for (const post of BLOG_FIXTURES) {
+      if ((post.status ?? "published") !== "published") {
+        continue;
+      }
+
+      expect(post.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(post.image?.src.trim()).toBeTruthy();
+    }
+  });
+
+  it("lists dated posts newest first", () => {
+    const dates = BLOG_FIXTURES.flatMap((post) => (post.date ? [post.date] : []));
 
     expect(dates).toEqual([...dates].sort().reverse());
   });

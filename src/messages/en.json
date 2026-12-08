@@ -327,7 +327,9 @@
       "market": "Real Estate Market",
       "urban": "Urban Planning & Development",
       "living": "Living in Da Nang",
-      "legal": "Legal Guide"
+      "legal": "Legal Guide",
+      "news": "News & Updates",
+      "projects": "Project Reviews"
     },
     "filters": {
       "label": "Filter articles by category"

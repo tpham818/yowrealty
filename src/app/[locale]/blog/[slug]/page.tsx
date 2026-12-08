@@ -64,6 +64,8 @@ export default async function BlogPostPage({
     urban: t("categories.urban"),
     living: t("categories.living"),
     legal: t("categories.legal"),
+    news: t("categories.news"),
+    projects: t("categories.projects"),
   } satisfies Record<BlogCategory, string>;
 
   return (

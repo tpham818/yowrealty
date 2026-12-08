@@ -175,6 +175,8 @@ const vi = {
       urban: "Quy hoạch & Phát triển đô thị",
       living: "Sống tại Đà Nẵng",
       legal: "Hướng dẫn pháp lý",
+      news: "Tin tức & Cập nhật",
+      projects: "Đánh giá dự án",
     },
     showing: "Hiển thị {from}–{to} / {total}",
     editor: {
@@ -713,6 +715,8 @@ const en: AdminMessages = {
       urban: "Urban Planning & Development",
       living: "Living in Da Nang",
       legal: "Legal Guide",
+      news: "News & Updates",
+      projects: "Project Reviews",
     },
     showing: "Showing {from}–{to} of {total}",
     editor: {

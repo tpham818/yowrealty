@@ -60,7 +60,14 @@ async function main(): Promise<void> {
 
   try {
     for (const fixture of BLOG_FIXTURES) {
-      const sourcePath = path.resolve(fixture.image.source);
+      // Draft fixtures have no cover until the team generates one.
+      const image = fixture.image;
+
+      if (!image) {
+        continue;
+      }
+
+      const sourcePath = path.resolve(image.source);
       let bytes: Uint8Array;
 
       try {

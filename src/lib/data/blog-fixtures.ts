@@ -10,13 +10,19 @@ import type { BlogCategory } from "./blog-categories";
  * fresh database (`npm run db:seed`); after that, staff edit posts in
  * `/admin/blog`. Cover source images live under `scripts/fixtures/blog` and are
  * imported into the R2 `blog/` folder by `npm run media:import-blog`.
+ *
+ * Draft fixtures carry the planned content plan but no cover image or publish
+ * date yet. `tickets/blog-content-plan.md` contains the prompts used to write
+ * the full bilingual articles and generate their cover/interleaved images.
  */
 export interface BlogFixture {
   slug: string;
-  /** ISO date (`YYYY-MM-DD`), formatted for display with `formatDate`. */
-  date: string;
+  /** ISO date (`YYYY-MM-DD`), required for published fixtures. */
+  date?: string;
   category: BlogCategory;
-  image: {
+  /** Defaults to `published` when omitted. */
+  status?: "draft" | "published";
+  image?: {
     /** Public R2 key, e.g. `blog/<hash>-1200.avif`. */
     src: string;
     /** Local source imported by `scripts/import-blog-media.ts`. */
@@ -26,6 +32,30 @@ export interface BlogFixture {
   title: LocalizedText;
   excerpt: LocalizedText;
   body: Record<Locale, readonly string[]>;
+}
+
+/**
+ * Draft posts from the content plan. They deliberately have no cover image or
+ * date: staff finish the copy and generate the imagery before publishing.
+ */
+function draft(post: {
+  slug: string;
+  category: BlogCategory;
+  title: LocalizedText;
+  excerpt: LocalizedText;
+}): BlogFixture {
+  return {
+    ...post,
+    status: "draft",
+    body: {
+      vi: [
+        `Bài viết “${post.title.vi}” đang được hoàn thiện. Nội dung sẽ cung cấp thông tin thực tế, cập nhật cho người nước ngoài, cư dân và nhà đầu tư quan tâm đến Đà Nẵng.`,
+      ],
+      en: [
+        `The article “${post.title.en}” is in preparation. It will provide practical, up-to-date guidance for expats, foreign residents and investors interested in Da Nang.`,
+      ],
+    },
+  };
 }
 
 export const BLOG_FIXTURES: readonly BlogFixture[] = [
@@ -215,4 +245,774 @@ export const BLOG_FIXTURES: readonly BlogFixture[] = [
       ],
     },
   },
+
+  // 1. Travel & Lifestyle (remaining titles)
+  draft({
+    slug: "ba-na-hills-golden-bridge",
+    category: "travel",
+    title: {
+      vi: "Khám phá Bà Nà Hills và Cầu Vàng",
+      en: "Discover Ba Na Hills and the Golden Bridge",
+    },
+    excerpt: {
+      vi: "Lên kế hoạch một ngày tại Bà Nà Hills và Cầu Vàng với mẹo về thời điểm, vé và cách di chuyển từ Đà Nẵng.",
+      en: "Plan a day at Ba Na Hills and the Golden Bridge, with practical tips on timing, tickets and getting there from Da Nang.",
+    },
+  }),
+  draft({
+    slug: "da-nang-to-hoi-an-travel-guide",
+    category: "travel",
+    title: {
+      vi: "Từ Đà Nẵng đến Hội An: Cẩm nang di chuyển",
+      en: "Da Nang to Hoi An: Travel Guide",
+    },
+    excerpt: {
+      vi: "Cẩm nang di chuyển từ Đà Nẵng đến Hội An, gồm các lựa chọn phương tiện, thời gian và điểm dừng chân trên đường.",
+      en: "A practical guide to travelling from Da Nang to Hoi An, including transport options, journey times and what to see along the way.",
+    },
+  }),
+  draft({
+    slug: "best-restaurants-cafes-da-nang",
+    category: "travel",
+    title: {
+      vi: "Nhà hàng và quán cà phê đẹp nhất Đà Nẵng",
+      en: "Best Restaurants and Cafes in Da Nang",
+    },
+    excerpt: {
+      vi: "Ăn uống ở Đà Nẵng: từ quán ăn đường phố, nhà hàng gia đình đến quán cà phê có view đẹp.",
+      en: "Where to eat and drink in Da Nang, from local street food and family-run restaurants to cafes with a view.",
+    },
+  }),
+  draft({
+    slug: "son-tra-peninsula-guide",
+    category: "travel",
+    title: {
+      vi: "Khám phá bán đảo Sơn Trà",
+      en: "Exploring Son Tra Peninsula",
+    },
+    excerpt: {
+      vi: "Khám phá bán đảo Sơn Trà với biển, chùa và đường rừng, cùng lưu ý để ghé thăm một cách có trách nhiệm.",
+      en: "Explore Son Tra Peninsula, its beaches, pagodas and forest roads, and learn how to visit responsibly.",
+    },
+  }),
+  draft({
+    slug: "weekend-getaways-from-da-nang",
+    category: "travel",
+    title: {
+      vi: "Những chuyến đi cuối tuần lý tưởng từ Đà Nẵng",
+      en: "Best Weekend Getaways from Da Nang",
+    },
+    excerpt: {
+      vi: "Những gợi ý cho chuyến đi ngắn từ Đà Nẵng, từ Hội An, đèo Hải Vân đến vùng núi và các đảo gần đó.",
+      en: "Ideas for short trips from Da Nang, from Hoi An and the Hai Van Pass to the mountains and nearby islands.",
+    },
+  }),
+  draft({
+    slug: "da-nang-nightlife-guide",
+    category: "travel",
+    title: {
+      vi: "Về đêm ở Đà Nẵng: Đi đâu và làm gì",
+      en: "Da Nang Nightlife: Where to Go",
+    },
+    excerpt: {
+      vi: "Hướng dẫn khám phá Đà Nẵng về đêm, gồm quán bar ven sông, chợ đêm, nhạc sống và màn phun lửa Cầu Rồng.",
+      en: "A guide to Da Nang after dark, including riverside bars, night markets, live music and the Dragon Bridge show.",
+    },
+  }),
+  draft({
+    slug: "local-markets-shopping-da-nang",
+    category: "travel",
+    title: {
+      vi: "Chợ địa phương và mua sắm tại Đà Nẵng",
+      en: "Local Markets and Shopping in Da Nang",
+    },
+    excerpt: {
+      vi: "Hướng dẫn chợ địa phương và khu mua sắm tại Đà Nẵng, cùng mẹo mua đồ và trả giá một cách lịch sự.",
+      en: "A guide to Da Nang's local markets and shopping areas, with tips on what to buy and how to bargain respectfully.",
+    },
+  }),
+  draft({
+    slug: "festivals-cultural-events-central-vietnam",
+    category: "travel",
+    title: {
+      vi: "Lễ hội và sự kiện văn hóa ở miền Trung Việt Nam",
+      en: "Festivals and Cultural Events in Central Vietnam",
+    },
+    excerpt: {
+      vi: "Lịch lễ hội và sự kiện văn hóa tại Đà Nẵng và miền Trung, cùng cách sắp xếp chuyến đi phù hợp.",
+      en: "A calendar of festivals and cultural events across Da Nang and central Vietnam, and how to plan your visit around them.",
+    },
+  }),
+
+  // 2. Real Estate Market (remaining titles)
+  draft({
+    slug: "da-nang-real-estate-market-overview-2027",
+    category: "market",
+    title: {
+      vi: "Tổng quan thị trường bất động sản Đà Nẵng 2027",
+      en: "Da Nang Real Estate Market Overview 2027",
+    },
+    excerpt: {
+      vi: "Bức tranh thị trường bất động sản Đà Nẵng năm 2027: giá, nguồn cung, nhu cầu thuê và những yếu tố cần theo dõi.",
+      en: "The 2027 Da Nang property outlook: prices, supply, rental demand and the factors buyers should watch.",
+    },
+  }),
+  draft({
+    slug: "da-nang-property-prices-buying-rental-guide",
+    category: "market",
+    title: {
+      vi: "Giá bất động sản Đà Nẵng: Hướng dẫn mua và thuê",
+      en: "Da Nang Property Prices: Buying and Rental Guide",
+    },
+    excerpt: {
+      vi: "Hướng dẫn thực tế về mua và thuê bất động sản tại Đà Nẵng, gồm khoảng giá, chi phí và so sánh khu vực.",
+      en: "A practical guide to buying and renting property in Da Nang, with price ranges, costs and neighbourhood comparisons.",
+    },
+  }),
+  draft({
+    slug: "is-da-nang-good-real-estate-investment",
+    category: "market",
+    title: {
+      vi: "Đà Nẵng có phải là nơi tốt để đầu tư bất động sản?",
+      en: "Is Da Nang a Good Place to Invest in Real Estate?",
+    },
+    excerpt: {
+      vi: "Cân nhắc cơ hội và rủi ro khi đầu tư bất động sản Đà Nẵng, từ nhu cầu thuê đến hạ tầng và pháp lý.",
+      en: "Weigh the opportunities and risks of investing in Da Nang real estate, from rental demand to infrastructure and regulation.",
+    },
+  }),
+  draft({
+    slug: "apartment-investment-da-nang-opportunities-risks",
+    category: "market",
+    title: {
+      vi: "Đầu tư căn hộ tại Đà Nẵng: Cơ hội và rủi ro",
+      en: "Apartment Investment in Da Nang: Opportunities and Risks",
+    },
+    excerpt: {
+      vi: "Những điều nhà đầu tư trong và ngoài nước cần biết khi mua căn hộ tại Đà Nẵng, gồm lợi suất, chi phí và rủi ro thoái vốn.",
+      en: "What foreign and local investors should know about buying apartments in Da Nang, including yields, fees and exit risks.",
+    },
+  }),
+  draft({
+    slug: "rental-yield-da-nang-investors",
+    category: "market",
+    title: {
+      vi: "Lợi suất cho thuê tại Đà Nẵng: Nhà đầu tư cần biết",
+      en: "Rental Yield in Da Nang: What Investors Should Know",
+    },
+    excerpt: {
+      vi: "Lợi suất cho thuê tại Đà Nẵng được tính thế nào, mức sinh lời thực tế ra sao và chi phí nào làm giảm lợi nhuận.",
+      en: "How rental yields work in Da Nang, what realistic returns look like and which costs can erode them.",
+    },
+  }),
+  draft({
+    slug: "da-nang-vs-ho-chi-minh-property-investment",
+    category: "market",
+    title: {
+      vi: "Đà Nẵng và TP.HCM: So sánh đầu tư bất động sản",
+      en: "Da Nang vs Ho Chi Minh City: Property Investment Comparison",
+    },
+    excerpt: {
+      vi: "So sánh đầu tư bất động sản giữa Đà Nẵng và TP.HCM về giá, nhu cầu và thanh khoản.",
+      en: "A side-by-side comparison of property investment in Da Nang and Ho Chi Minh City, covering prices, demand and liquidity.",
+    },
+  }),
+  draft({
+    slug: "coastal-vs-city-apartments-da-nang",
+    category: "market",
+    title: {
+      vi: "Căn hộ ven biển và căn hộ trung tâm tại Đà Nẵng",
+      en: "Coastal Apartments vs City Apartments in Da Nang",
+    },
+    excerpt: {
+      vi: "So sánh căn hộ ven biển và trung tâm Đà Nẵng, từ lối sống, nhu cầu thuê đến chi phí bảo trì và bán lại.",
+      en: "Compare coastal and city-centre apartments in Da Nang, from lifestyle and rental demand to maintenance and resale.",
+    },
+  }),
+  draft({
+    slug: "understanding-da-nang-property-market",
+    category: "market",
+    title: {
+      vi: "Hiểu rõ thị trường bất động sản Đà Nẵng",
+      en: "Understanding the Da Nang Property Market",
+    },
+    excerpt: {
+      vi: "Giới thiệu rõ ràng về cách thị trường bất động sản Đà Nẵng vận hành, ai mua, yếu tố nào dẫn dắt giá và cần kiểm tra gì.",
+      en: "A clear introduction to how the Da Nang property market works, who buys, what drives prices and what to check.",
+    },
+  }),
+  draft({
+    slug: "best-areas-buy-property-da-nang",
+    category: "market",
+    title: {
+      vi: "Những khu vực tốt nhất để mua bất động sản tại Đà Nẵng",
+      en: "Best Areas to Buy Property in Da Nang",
+    },
+    excerpt: {
+      vi: "Đánh giá từng khu vực để tìm nơi mua bất động sản tốt nhất tại Đà Nẵng cho an cư hoặc đầu tư.",
+      en: "A neighbourhood-by-neighbourhood look at the best areas to buy property in Da Nang for living or investment.",
+    },
+  }),
+  draft({
+    slug: "real-estate-investment-trends-central-vietnam",
+    category: "market",
+    title: {
+      vi: "Xu hướng đầu tư bất động sản tại miền Trung",
+      en: "Real Estate Investment Trends in Central Vietnam",
+    },
+    excerpt: {
+      vi: "Những xu hướng đầu tư định hình miền Trung, từ phát triển ven biển, hạ tầng đến thay đổi nhu cầu người mua.",
+      en: "The investment trends shaping central Vietnam, from coastal development and infrastructure to changing buyer demand.",
+    },
+  }),
+
+  // 3. Urban Planning & Development (remaining titles)
+  draft({
+    slug: "da-nang-urban-planning-key-development-areas",
+    category: "urban",
+    title: {
+      vi: "Quy hoạch đô thị Đà Nẵng: Các khu vực phát triển chính",
+      en: "Da Nang Urban Planning: Key Development Areas",
+    },
+    excerpt: {
+      vi: "Tổng quan các khu vực phát triển chính của Đà Nẵng và ý nghĩa quy hoạch đô thị với cư dân, người mua nhà.",
+      en: "An overview of Da Nang's key development areas and what the city's urban plan means for residents and buyers.",
+    },
+  }),
+  draft({
+    slug: "major-infrastructure-projects-da-nang",
+    category: "urban",
+    title: {
+      vi: "Những dự án hạ tầng lớn đang định hình Đà Nẵng",
+      en: "Major Infrastructure Projects Shaping Da Nang",
+    },
+    excerpt: {
+      vi: "Điểm qua các dự án hạ tầng lớn đang thay đổi Đà Nẵng, từ đường, cầu đến cảng và không gian công cộng.",
+      en: "A look at the major infrastructure projects changing Da Nang, from roads and bridges to ports and public spaces.",
+    },
+  }),
+  draft({
+    slug: "future-da-nang-coastal-development",
+    category: "urban",
+    title: {
+      vi: "Tương lai phát triển ven biển của Đà Nẵng",
+      en: "The Future of Da Nang's Coastal Development",
+    },
+    excerpt: {
+      vi: "Đường bờ biển Đà Nẵng có thể phát triển thế nào trong thập kỷ tới và tác động đến bất động sản, đời sống.",
+      en: "How Da Nang's coastline may develop in the coming decade, and what that could mean for property and daily life.",
+    },
+  }),
+  draft({
+    slug: "da-nang-transportation-infrastructure",
+    category: "urban",
+    title: {
+      vi: "Giao thông và hạ tầng Đà Nẵng",
+      en: "Da Nang Transportation and Infrastructure Development",
+    },
+    excerpt: {
+      vi: "Hướng dẫn về mạng lưới giao thông và kế hoạch hạ tầng Đà Nẵng, gồm sân bay, cảng, đường và cầu.",
+      en: "A guide to Da Nang's transport network and infrastructure plans, including airports, ports, roads and bridges.",
+    },
+  }),
+  draft({
+    slug: "lien-chieu-port-impact-da-nang-real-estate",
+    category: "urban",
+    title: {
+      vi: "Cảng Liên Chiểu: Tác động đến bất động sản Đà Nẵng",
+      en: "Lien Chieu Port: Potential Impact on Da Nang Real Estate",
+    },
+    excerpt: {
+      vi: "Dự án cảng Liên Chiểu có thể tác động thế nào đến kinh tế, giao thông và thị trường bất động sản Đà Nẵng.",
+      en: "What the Lien Chieu Port project could mean for Da Nang's economy, traffic and property market.",
+    },
+  }),
+  draft({
+    slug: "da-nang-airport-expansion-urban-growth",
+    category: "urban",
+    title: {
+      vi: "Mở rộng sân bay Đà Nẵng và tăng trưởng đô thị",
+      en: "Da Nang International Airport Expansion and Urban Growth",
+    },
+    excerpt: {
+      vi: "Việc mở rộng sân bay quốc tế Đà Nẵng có thể định hình tăng trưởng đô thị, kết nối và nhu cầu bất động sản ra sao.",
+      en: "How the expansion of Da Nang International Airport may shape urban growth, connectivity and property demand.",
+    },
+  }),
+  draft({
+    slug: "new-urban-areas-residential-development-da-nang",
+    category: "urban",
+    title: {
+      vi: "Các khu đô thị mới và phát triển nhà ở tại Đà Nẵng",
+      en: "New Urban Areas and Residential Development in Da Nang",
+    },
+    excerpt: {
+      vi: "Hướng dẫn về các khu đô thị mới và dự án nhà ở tại Đà Nẵng, cùng những điều người mua cần kiểm tra.",
+      en: "A guide to Da Nang's new urban areas and residential developments, and what buyers should verify.",
+    },
+  }),
+  draft({
+    slug: "infrastructure-development-property-values",
+    category: "urban",
+    title: {
+      vi: "Hạ tầng tác động đến giá trị bất động sản như thế nào",
+      en: "How Infrastructure Development Influences Property Values",
+    },
+    excerpt: {
+      vi: "Đường sá, cầu, cảng và đầu tư công ảnh hưởng đến giá trị bất động sản tại Đà Nẵng như thế nào.",
+      en: "How roads, bridges, ports and public investment can influence property values in Da Nang.",
+    },
+  }),
+  draft({
+    slug: "da-nang-long-term-development-strategy",
+    category: "urban",
+    title: {
+      vi: "Chiến lược phát triển dài hạn của Đà Nẵng",
+      en: "Da Nang's Long-Term Development Strategy",
+    },
+    excerpt: {
+      vi: "Tổng quan chiến lược phát triển dài hạn của Đà Nẵng và những tín hiệu quan trọng với cư dân, nhà đầu tư.",
+      en: "An overview of Da Nang's long-term development strategy and the signals that matter for residents and investors.",
+    },
+  }),
+
+  // 4. Living in Da Nang (remaining titles)
+  draft({
+    slug: "cost-of-living-da-nang-2027",
+    category: "living",
+    title: {
+      vi: "Chi phí sinh hoạt tại Đà Nẵng năm 2027",
+      en: "Cost of Living in Da Nang in 2027",
+    },
+    excerpt: {
+      vi: "Phân tích thực tế chi phí sinh hoạt tại Đà Nẵng năm 2027, từ tiền thuê nhà, ăn uống đến đi lại và y tế.",
+      en: "A realistic breakdown of the cost of living in Da Nang in 2027, from rent and food to transport and healthcare.",
+    },
+  }),
+  draft({
+    slug: "best-neighborhoods-da-nang-foreign-residents",
+    category: "living",
+    title: {
+      vi: "Những khu phố tốt nhất cho người nước ngoài tại Đà Nẵng",
+      en: "Best Neighborhoods in Da Nang for Foreign Residents",
+    },
+    excerpt: {
+      vi: "Hướng dẫn những khu phố tốt nhất cho người nước ngoài tại Đà Nẵng, so sánh lối sống, giá thuê và tiện ích.",
+      en: "A guide to the best neighbourhoods in Da Nang for foreign residents, comparing lifestyle, rent and convenience.",
+    },
+  }),
+  draft({
+    slug: "renting-apartment-da-nang-what-to-expect",
+    category: "living",
+    title: {
+      vi: "Thuê căn hộ tại Đà Nẵng: Những điều cần biết",
+      en: "Renting an Apartment in Da Nang: What to Expect",
+    },
+    excerpt: {
+      vi: "Những điều cần biết khi thuê căn hộ tại Đà Nẵng, gồm hợp đồng, tiền cọc, tiện ích và bẫy thường gặp.",
+      en: "What to expect when renting an apartment in Da Nang, including contracts, deposits, utilities and common pitfalls.",
+    },
+  }),
+  draft({
+    slug: "long-term-living-da-nang-pros-cons",
+    category: "living",
+    title: {
+      vi: "Sống lâu dài tại Đà Nẵng: Ưu và nhược điểm",
+      en: "Long-Term Living in Da Nang: Pros and Cons",
+    },
+    excerpt: {
+      vi: "Ưu và nhược điểm khi sống lâu dài tại Đà Nẵng, từ lối sống, chi phí đến thủ tục hành chính và y tế.",
+      en: "The pros and cons of living in Da Nang long term, from lifestyle and cost to bureaucracy and healthcare.",
+    },
+  }),
+  draft({
+    slug: "healthcare-international-hospitals-da-nang",
+    category: "living",
+    title: {
+      vi: "Chăm sóc sức khỏe và bệnh viện quốc tế tại Đà Nẵng",
+      en: "Healthcare and International Hospitals in Da Nang",
+    },
+    excerpt: {
+      vi: "Hướng dẫn chăm sóc sức khỏe tại Đà Nẵng, gồm bệnh viện quốc tế, phòng khám, bảo hiểm và cấp cứu.",
+      en: "A guide to healthcare in Da Nang, including international hospitals, clinics, insurance and emergency care.",
+    },
+  }),
+  draft({
+    slug: "international-schools-da-nang-families",
+    category: "living",
+    title: {
+      vi: "Trường quốc tế tại Đà Nẵng: Hướng dẫn cho gia đình",
+      en: "International Schools in Da Nang: A Guide for Families",
+    },
+    excerpt: {
+      vi: "Những điều gia đình cần biết về trường quốc tế tại Đà Nẵng, gồm chương trình học, học phí và tuyển sinh.",
+      en: "What families should know about international schools in Da Nang, including curricula, fees and admissions.",
+    },
+  }),
+  draft({
+    slug: "working-remotely-from-da-nang",
+    category: "living",
+    title: {
+      vi: "Làm việc từ xa tại Đà Nẵng",
+      en: "Working Remotely from Da Nang",
+    },
+    excerpt: {
+      vi: "Hướng dẫn thực tế làm việc từ xa tại Đà Nẵng, gồm internet, coworking, visa và nhịp sống hằng ngày.",
+      en: "A practical guide to working remotely from Da Nang, covering internet, coworking, visas and daily routines.",
+    },
+  }),
+  draft({
+    slug: "residential-areas-near-my-khe-beach",
+    category: "living",
+    title: {
+      vi: "Những khu dân cư tốt nhất gần biển Mỹ Khê",
+      en: "Best Residential Areas Near My Khe Beach",
+    },
+    excerpt: {
+      vi: "Những khu dân cư tốt nhất gần biển Mỹ Khê cho lưu trú ngắn hạn, thuê dài hạn và cuộc sống gia đình.",
+      en: "A look at the best residential areas near My Khe Beach for short stays, long-term rentals and family life.",
+    },
+  }),
+  draft({
+    slug: "moving-to-da-nang-checklist-foreigners",
+    category: "living",
+    title: {
+      vi: "Chuyển đến Đà Nẵng: Danh sách cần chuẩn bị cho người nước ngoài",
+      en: "Moving to Da Nang: A Checklist for Foreigners",
+    },
+    excerpt: {
+      vi: "Danh sách thực tế cho người nước ngoài chuyển đến Đà Nẵng, từ visa, nhà ở đến ngân hàng và y tế.",
+      en: "A practical checklist for foreigners moving to Da Nang, from visas and housing to banking and healthcare.",
+    },
+  }),
+
+  // 5. Legal Guide (remaining titles)
+  draft({
+    slug: "buying-property-vietnam-foreigner-guide",
+    category: "legal",
+    title: {
+      vi: "Hướng dẫn đầy đủ về mua bất động sản tại Việt Nam cho người nước ngoài",
+      en: "A Complete Guide to Buying Property in Vietnam as a Foreigner",
+    },
+    excerpt: {
+      vi: "Hướng dẫn đầy đủ về mua bất động sản tại Việt Nam cho người nước ngoài, gồm điều kiện, hợp đồng, thuế và quyền sở hữu.",
+      en: "A complete guide to buying property in Vietnam as a foreigner, including eligibility, contracts, taxes and ownership.",
+    },
+  }),
+  draft({
+    slug: "vietnam-foreign-ownership-quota-30-percent",
+    category: "legal",
+    title: {
+      vi: "Hạn mức sở hữu 30% của người nước ngoài được giải thích",
+      en: "The 30% Foreign Ownership Quota Explained",
+    },
+    excerpt: {
+      vi: "Hạn mức sở hữu 30% dành cho người nước ngoài tại chung cư Việt Nam hoạt động thế nào và cần kiểm tra gì trước khi ký.",
+      en: "How Vietnam's 30% foreign ownership quota works in apartment buildings, and what buyers should check before signing.",
+    },
+  }),
+  draft({
+    slug: "freehold-vs-leasehold-vietnam",
+    category: "legal",
+    title: {
+      vi: "Sở hữu vĩnh viễn và sở hữu có thời hạn tại Việt Nam",
+      en: "Freehold vs Leasehold Property in Vietnam",
+    },
+    excerpt: {
+      vi: "Sự khác biệt giữa sở hữu vĩnh viễn và sở hữu có thời hạn tại Việt Nam, và tác động đến người mua nước ngoài.",
+      en: "The difference between freehold and leasehold property in Vietnam, and how each affects foreign buyers.",
+    },
+  }),
+  draft({
+    slug: "how-long-foreigners-own-property-vietnam",
+    category: "legal",
+    title: {
+      vi: "Người nước ngoài được sở hữu bất động sản tại Việt Nam bao lâu?",
+      en: "How Long Can Foreigners Own Property in Vietnam?",
+    },
+    excerpt: {
+      vi: "Người nước ngoài được sở hữu bất động sản tại Việt Nam bao lâu, điều gì xảy ra khi hết hạn và gia hạn thế nào.",
+      en: "How long foreigners can own property in Vietnam, what happens at the end of the term and how renewals work.",
+    },
+  }),
+  draft({
+    slug: "what-is-pink-book-vietnam",
+    category: "legal",
+    title: {
+      vi: "Sổ hồng là gì?",
+      en: "What Is a Pink Book in Vietnam?",
+    },
+    excerpt: {
+      vi: "Sổ hồng Việt Nam là gì, vì sao quan trọng và người mua nước ngoài xác minh quyền sở hữu thế nào.",
+      en: "What the Vietnamese pink book is, why it matters and how foreign buyers can verify property ownership.",
+    },
+  }),
+  draft({
+    slug: "can-foreigners-buy-land-vietnam",
+    category: "legal",
+    title: {
+      vi: "Người nước ngoài có được mua đất tại Việt Nam không?",
+      en: "Can Foreigners Buy Land in Vietnam?",
+    },
+    excerpt: {
+      vi: "Người nước ngoài có được mua đất tại Việt Nam không? Giải thích rõ về quyền sử dụng đất, căn hộ và sở hữu có thời hạn.",
+      en: "Can foreigners buy land in Vietnam? A clear explanation of land-use rights, apartments and leasehold ownership.",
+    },
+  }),
+  draft({
+    slug: "property-taxes-fees-vietnam",
+    category: "legal",
+    title: {
+      vi: "Thuế và phí bất động sản tại Việt Nam",
+      en: "Property Taxes and Fees in Vietnam",
+    },
+    excerpt: {
+      vi: "Hướng dẫn thuế và phí bất động sản tại Việt Nam, gồm thuế chuyển nhượng, đăng bộ, công chứng và phí bảo trì.",
+      en: "A guide to property taxes and fees in Vietnam, including transfer tax, registration, notary and maintenance costs.",
+    },
+  }),
+  draft({
+    slug: "transfer-property-ownership-vietnam",
+    category: "legal",
+    title: {
+      vi: "Cách chuyển nhượng quyền sở hữu bất động sản tại Việt Nam",
+      en: "How to Transfer Property Ownership in Vietnam",
+    },
+    excerpt: {
+      vi: "Các bước chuyển nhượng quyền sở hữu bất động sản tại Việt Nam, giấy tờ cần thiết và chậm trễ thường gặp.",
+      en: "The steps to transfer property ownership in Vietnam, the documents required and common delays to expect.",
+    },
+  }),
+  draft({
+    slug: "legal-documents-foreign-property-buyers",
+    category: "legal",
+    title: {
+      vi: "Giấy tờ pháp lý cần thiết cho người nước ngoài mua bất động sản",
+      en: "Legal Documents Required for Foreign Property Buyers",
+    },
+    excerpt: {
+      vi: "Danh sách giấy tờ pháp lý người nước ngoài cần khi mua bất động sản tại Việt Nam, từ hộ chiếu, visa đến hợp đồng và sổ hồng.",
+      en: "A checklist of legal documents foreign property buyers need in Vietnam, from passport and visa to contract and title.",
+    },
+  }),
+
+  // 6. News & Updates
+  draft({
+    slug: "da-nang-real-estate-news-december-2026",
+    category: "news",
+    title: {
+      vi: "Tin bất động sản Đà Nẵng – Tháng 12/2026",
+      en: "Da Nang Real Estate News – December 2026",
+    },
+    excerpt: {
+      vi: "Tổng hợp tin bất động sản Đà Nẵng tháng 12/2026, gồm dữ liệu thị trường, thay đổi chính sách và cập nhật dự án.",
+      en: "A monthly roundup of Da Nang real estate news for December 2026, with market data, policy changes and project updates.",
+    },
+  }),
+  draft({
+    slug: "latest-property-market-updates-da-nang",
+    category: "news",
+    title: {
+      vi: "Cập nhật mới nhất về thị trường bất động sản Đà Nẵng",
+      en: "Latest Property Market Updates in Da Nang",
+    },
+    excerpt: {
+      vi: "Cập nhật mới nhất về thị trường bất động sản Đà Nẵng, gồm giá, nhu cầu, dự án mới và tin hạ tầng.",
+      en: "The latest property market updates in Da Nang, including prices, demand, new launches and infrastructure news.",
+    },
+  }),
+  draft({
+    slug: "new-infrastructure-projects-da-nang",
+    category: "news",
+    title: {
+      vi: "Các dự án hạ tầng mới được công bố tại Đà Nẵng",
+      en: "New Infrastructure Projects Announced in Da Nang",
+    },
+    excerpt: {
+      vi: "Tổng hợp các dự án hạ tầng mới được công bố tại Đà Nẵng và tác động tiềm năng đến cư dân, bất động sản.",
+      en: "A roundup of newly announced infrastructure projects in Da Nang and what they could mean for residents and property.",
+    },
+  }),
+  draft({
+    slug: "vietnam-real-estate-policy-updates",
+    category: "news",
+    title: {
+      vi: "Cập nhật chính sách bất động sản Việt Nam",
+      en: "Vietnam Real Estate Policy Updates",
+    },
+    excerpt: {
+      vi: "Những thay đổi gần đây về chính sách bất động sản Việt Nam, gồm quy định sở hữu, thuế và quản lý thị trường.",
+      en: "Recent changes to Vietnam's real estate policies, including ownership rules, taxes and market regulations.",
+    },
+  }),
+  draft({
+    slug: "new-residential-projects-da-nang",
+    category: "news",
+    title: {
+      vi: "Các dự án nhà ở mới tại Đà Nẵng",
+      en: "New Residential Projects in Da Nang",
+    },
+    excerpt: {
+      vi: "Các dự án nhà ở mới tại Đà Nẵng, gồm vị trí, chủ đầu tư, loại căn hộ và thời điểm mở bán.",
+      en: "New residential projects in Da Nang, with details on locations, developers, unit types and launch timing.",
+    },
+  }),
+  draft({
+    slug: "da-nang-economic-tourism-development-updates",
+    category: "news",
+    title: {
+      vi: "Cập nhật phát triển kinh tế và du lịch Đà Nẵng",
+      en: "Da Nang Economic and Tourism Development Updates",
+    },
+    excerpt: {
+      vi: "Cập nhật kinh tế và du lịch Đà Nẵng, cùng tác động của lượng khách và đầu tư đến thị trường bất động sản.",
+      en: "Updates on Da Nang's economy and tourism, and how visitor numbers and investment affect the property market.",
+    },
+  }),
+  draft({
+    slug: "foreign-property-ownership-regulation-changes",
+    category: "news",
+    title: {
+      vi: "Những thay đổi quan trọng về quy định sở hữu bất động sản của người nước ngoài",
+      en: "Important Changes in Foreign Property Ownership Regulations",
+    },
+    excerpt: {
+      vi: "Những thay đổi quan trọng về quy định sở hữu bất động sản của người nước ngoài tại Việt Nam, dành cho người mua và nhà đầu tư.",
+      en: "Important changes to foreign property ownership regulations in Vietnam, explained for buyers and investors.",
+    },
+  }),
+  draft({
+    slug: "central-vietnam-investment-development-news",
+    category: "news",
+    title: {
+      vi: "Tin tức đầu tư và phát triển miền Trung Việt Nam",
+      en: "Central Vietnam Investment and Development News",
+    },
+    excerpt: {
+      vi: "Tin tức đầu tư và phát triển miền Trung Việt Nam, gồm Đà Nẵng, Hội An, Huế và Quảng Nam.",
+      en: "Investment and development news from central Vietnam, including Da Nang, Hoi An, Hue and Quang Nam.",
+    },
+  }),
+
+  // 7. Project Reviews
+  draft({
+    slug: "best-luxury-apartment-projects-da-nang",
+    category: "projects",
+    title: {
+      vi: "Những dự án căn hộ cao cấp tốt nhất tại Đà Nẵng",
+      en: "Best Luxury Apartment Projects in Da Nang",
+    },
+    excerpt: {
+      vi: "Đánh giá những dự án căn hộ cao cấp tốt nhất Đà Nẵng, so sánh vị trí, tiện ích, quản lý và tiềm năng đầu tư.",
+      en: "A review of the best luxury apartment projects in Da Nang, comparing location, amenities, management and investment potential.",
+    },
+  }),
+  draft({
+    slug: "sun-ponte-residence-project-overview",
+    category: "projects",
+    title: {
+      vi: "Sun Ponte Residence: Tổng quan dự án và góc nhìn đầu tư",
+      en: "Sun Ponte Residence: Project Overview and Investment Insights",
+    },
+    excerpt: {
+      vi: "Tổng quan Sun Ponte Residence, vị trí ven sông, cơ cấu căn hộ, tiện ích và yếu tố đầu tư.",
+      en: "An overview of Sun Ponte Residence, its riverside location, unit mix, amenities and investment considerations.",
+    },
+  }),
+  draft({
+    slug: "masteri-rivera-da-nang-overview",
+    category: "projects",
+    title: {
+      vi: "Masteri Rivera Đà Nẵng: Vị trí, tiện ích và tổng quan bất động sản",
+      en: "Masteri Rivera Da Nang: Location, Facilities and Property Overview",
+    },
+    excerpt: {
+      vi: "Tổng quan bất động sản Masteri Rivera Đà Nẵng, gồm vị trí, tiện ích, loại căn hộ và khu vực xung quanh.",
+      en: "A property overview of Masteri Rivera Da Nang, covering location, facilities, unit types and the surrounding area.",
+    },
+  }),
+  draft({
+    slug: "wyndham-soleil-da-nang-overview",
+    category: "projects",
+    title: {
+      vi: "Wyndham Soleil Đà Nẵng: Tổng quan dự án",
+      en: "Wyndham Soleil Da Nang: A Project Overview",
+    },
+    excerpt: {
+      vi: "Tổng quan dự án Wyndham Soleil Đà Nẵng, gồm vị trí ven biển, tiện ích và sản phẩm nhà ở.",
+      en: "A project overview of Wyndham Soleil Da Nang, including its beachfront position, facilities and residential offer.",
+    },
+  }),
+  draft({
+    slug: "altara-suites-da-nang-overview",
+    category: "projects",
+    title: {
+      vi: "Altara Suites Đà Nẵng: Tổng quan bất động sản nhà ở",
+      en: "Altara Suites Da Nang: Residential Property Overview",
+    },
+    excerpt: {
+      vi: "Tổng quan Altara Suites Đà Nẵng, vị trí, mô hình căn hộ dịch vụ và mức độ phù hợp với cư dân, nhà đầu tư.",
+      en: "An overview of Altara Suites Da Nang, its location, serviced-apartment model and suitability for residents and investors.",
+    },
+  }),
+  draft({
+    slug: "hiyori-garden-tower-city-center",
+    category: "projects",
+    title: {
+      vi: "Hiyori Garden Tower: Sống giữa trung tâm thành phố",
+      en: "Hiyori Garden Tower: Living in the City Center",
+    },
+    excerpt: {
+      vi: "Đánh giá Hiyori Garden Tower, vị trí trung tâm, tiện ích và cuộc sống hằng ngày tại đây.",
+      en: "A look at Hiyori Garden Tower, its city-centre location, amenities and what daily life is like there.",
+    },
+  }),
+  draft({
+    slug: "comparing-coastal-apartments-da-nang",
+    category: "projects",
+    title: {
+      vi: "So sánh các căn hộ ven biển tại Đà Nẵng",
+      en: "Comparing Coastal Apartments in Da Nang",
+    },
+    excerpt: {
+      vi: "So sánh các dự án căn hộ ven biển Đà Nẵng, từ tòa nhà sát biển đến khu vực yên tĩnh hơn.",
+      en: "A comparison of coastal apartment projects in Da Nang, from beachfront towers to quieter seaside neighbourhoods.",
+    },
+  }),
+  draft({
+    slug: "best-river-view-apartments-da-nang",
+    category: "projects",
+    title: {
+      vi: "Những căn hộ view sông đẹp nhất Đà Nẵng",
+      en: "Best River-View Apartments in Da Nang",
+    },
+    excerpt: {
+      vi: "Những căn hộ view sông đẹp nhất Đà Nẵng, so sánh tầm nhìn, vị trí, tiện ích và giá trị.",
+      en: "The best river-view apartments in Da Nang, comparing outlook, location, amenities and value.",
+    },
+  }),
+  draft({
+    slug: "new-residential-projects-to-watch-da-nang",
+    category: "projects",
+    title: {
+      vi: "Những dự án nhà ở mới đáng chú ý tại Đà Nẵng",
+      en: "New Residential Projects to Watch in Da Nang",
+    },
+    excerpt: {
+      vi: "Những dự án nhà ở mới đáng chú ý tại Đà Nẵng, gồm chủ đầu tư, vị trí và thời gian hoàn thành dự kiến.",
+      en: "New residential projects to watch in Da Nang, with details on developers, locations and expected completion.",
+    },
+  }),
+  draft({
+    slug: "choose-right-apartment-project-da-nang",
+    category: "projects",
+    title: {
+      vi: "Cách chọn dự án căn hộ phù hợp tại Đà Nẵng",
+      en: "How to Choose the Right Apartment Project in Da Nang",
+    },
+    excerpt: {
+      vi: "Khung tiêu chí thực tế để chọn dự án căn hộ phù hợp tại Đà Nẵng, từ vị trí, chủ đầu tư đến phí và khả năng bán lại.",
+      en: "A practical framework for choosing the right apartment project in Da Nang, from location and developer to fees and resale.",
+    },
+  }),
 ];

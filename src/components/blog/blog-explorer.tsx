@@ -3,11 +3,13 @@
 import { useMemo, useState, type FormEvent } from "react";
 import {
   Building2Icon,
+  BuildingIcon,
   ChevronRightIcon,
   CompassIcon,
   HomeIcon,
   LayoutGridIcon,
   MailIcon,
+  NewspaperIcon,
   ScaleIcon,
   SearchIcon,
   SearchXIcon,
@@ -35,6 +37,8 @@ const CATEGORY_ICONS = {
   urban: Building2Icon,
   living: HomeIcon,
   legal: ScaleIcon,
+  news: NewspaperIcon,
+  projects: BuildingIcon,
 } satisfies Record<BlogCategory, typeof CompassIcon>;
 
 type CategoryFilter = "all" | BlogCategory;
@@ -71,6 +75,8 @@ export function BlogExplorer({
       urban: 0,
       living: 0,
       legal: 0,
+      news: 0,
+      projects: 0,
     } satisfies Record<BlogCategory, number>;
 
     for (const post of posts) {

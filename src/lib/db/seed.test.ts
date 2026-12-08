@@ -69,15 +69,25 @@ describe("seed", () => {
     expect(seededUnits.length).toBeGreaterThan(0);
   });
 
-  it("seeds the published blog fixtures", async () => {
+  it("seeds the published and draft blog fixtures", async () => {
     const rows = await db.select().from(schema.blogPosts);
+    const publishedFixtures = BLOG_FIXTURES.filter(
+      (post) => (post.status ?? "published") === "published",
+    );
+    const draftFixtures = BLOG_FIXTURES.filter(
+      (post) => (post.status ?? "published") === "draft",
+    );
+    const publishedRows = rows.filter((row) => row.status === "published");
+    const draftRows = rows.filter((row) => row.status === "draft");
 
     expect(rows).toHaveLength(BLOG_FIXTURES.length);
     expect(new Set(rows.map((row) => row.slug)).size).toBe(
       BLOG_FIXTURES.length,
     );
-    expect(rows.every((row) => row.status === "published")).toBe(true);
-    expect(rows.every((row) => row.publishedAt !== null)).toBe(true);
+    expect(publishedRows).toHaveLength(publishedFixtures.length);
+    expect(draftRows).toHaveLength(draftFixtures.length);
+    expect(publishedRows.every((row) => row.publishedAt !== null)).toBe(true);
+    expect(draftRows.every((row) => row.publishedAt === null)).toBe(true);
     expect(rows.every((row) => row.bodyVi.trim().length > 0)).toBe(true);
     expect(rows.every((row) => row.bodyEn.trim().length > 0)).toBe(true);
   });

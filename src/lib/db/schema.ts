@@ -412,7 +412,7 @@ export const blogPosts = pgTable(
   (table) => [
     check(
       "blog_posts_category_check",
-      sql`${table.category} in ('travel', 'market', 'urban', 'living', 'legal')`,
+      sql`${table.category} in ('travel', 'market', 'urban', 'living', 'legal', 'news', 'projects')`,
     ),
     check(
       "blog_posts_status_check",

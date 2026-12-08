@@ -30,18 +30,23 @@ afterAll(async () => {
 describe("public blog repository", () => {
   it("lists published posts newest first", async () => {
     const posts = await repo.listPublished();
+    const publishedFixtures = BLOG_FIXTURES.filter(
+      (post) => (post.status ?? "published") === "published",
+    );
 
-    expect(posts).toHaveLength(BLOG_FIXTURES.length);
+    expect(posts).toHaveLength(publishedFixtures.length);
     expect(posts.map((post) => post.slug)).toEqual(
-      [...BLOG_FIXTURES]
-        .sort((a, b) => b.date.localeCompare(a.date))
+      [...publishedFixtures]
+        .sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""))
         .map((post) => post.slug),
     );
     expect(posts.every((post) => post.status === "published")).toBe(true);
   });
 
   it("finds a published post by slug", async () => {
-    const fixture = BLOG_FIXTURES[0]!;
+    const fixture = BLOG_FIXTURES.find(
+      (post) => (post.status ?? "published") === "published",
+    )!;
     const post = await repo.getPublishedBySlug(fixture.slug);
 
     expect(post).not.toBeNull();
