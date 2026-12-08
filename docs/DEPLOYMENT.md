@@ -175,7 +175,7 @@ Details: [CLOUDFLARE.md](./CLOUDFLARE.md).
 ## Verification
 
 ```bash
-curl -I https://<domain>/                         # 307 → /vi, HSTS present
+curl -I https://<domain>/                         # 307 → /en, HSTS present
 curl -sI https://<domain>/buy | grep -i cf-cache-status
 curl -sI https://<domain>/buy?beds=2 | grep -i cf-cache-status
 curl -sI https://cdn.<domain>/listings/example-1600.avif

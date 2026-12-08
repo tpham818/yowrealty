@@ -58,7 +58,7 @@ export async function generateMetadata({
       languages: {
         vi: "/vi",
         en: "/en",
-        "x-default": "/vi",
+        "x-default": "/en",
       },
     },
   };

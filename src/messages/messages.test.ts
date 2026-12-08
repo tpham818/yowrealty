@@ -10,6 +10,7 @@ const NAMESPACES = [
   "listing",
   "contact",
   "blog",
+  "faq",
   "legal",
   "footer",
   "validation",

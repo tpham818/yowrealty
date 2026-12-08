@@ -51,7 +51,7 @@ describe("buildListingMetadata", () => {
     expect(metadata.alternates?.languages).toEqual({
       vi: `/vi/homes/${listing.slug}`,
       en: `/en/homes/${listing.slug}`,
-      "x-default": `/vi/homes/${listing.slug}`,
+      "x-default": `/en/homes/${listing.slug}`,
     });
     expect(metadata.openGraph?.images).toEqual([
       { url: listing.images[0]?.url, alt: listing.images[0]?.alt.vi },

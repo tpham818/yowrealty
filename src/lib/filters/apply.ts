@@ -23,7 +23,7 @@ import {
  */
 
 export const DEFAULT_SORT: ListingSort = "recommended";
-export const DEFAULT_LOCALE: Locale = "vi";
+export const DEFAULT_LOCALE: Locale = "en";
 
 function compareBySlug(a: Listing, b: Listing): number {
   return compareSlugs(a.slug, b.slug);

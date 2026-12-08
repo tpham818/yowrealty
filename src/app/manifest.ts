@@ -6,11 +6,11 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "YOW Realty",
     description:
       "Buy and rent houses, apartments and villas in Da Nang, Vietnam.",
-    start_url: "/vi",
+    start_url: "/en",
     display: "standalone",
     background_color: "#F8F5EF",
     theme_color: "#10263C",
-    lang: "vi",
+    lang: "en",
     icons: [
       {
         src: "/icon.svg",

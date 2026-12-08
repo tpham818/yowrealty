@@ -10,7 +10,7 @@ How the site is put together. For product/domain rules see
   Cache Components / partial prerendering.
 - **Tailwind CSS v4** with CSS-first config in `src/app/globals.css`, plus
   shadcn/ui (new-york) on Radix primitives.
-- **next-intl v4**: `/vi` is the default and `/en` is the optional locale.
+- **next-intl v4**: `/en` is the default and `/vi` is the optional locale.
   Public routes live under `src/app/[locale]/`; `/admin` has its own root layout
   with no locale prefix.
 - **`src/proxy.ts`** runs the locale middleware, guards unauthenticated admin

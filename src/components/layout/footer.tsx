@@ -60,6 +60,11 @@ export async function Footer({ locale }: { locale: Locale }) {
                 </Link>
               </li>
               <li>
+                <Link href="/faq" className={footerLink}>
+                  {navT("faq")}
+                </Link>
+              </li>
+              <li>
                 <Link href="/contact" className={footerLink}>
                   {navT("contact")}
                 </Link>

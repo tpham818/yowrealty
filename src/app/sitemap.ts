@@ -19,6 +19,7 @@ const STATIC_PATHS = [
   "/buy",
   "/rent",
   "/blog",
+  "/faq",
   "/contact",
   "/privacy",
   "/terms",
@@ -31,7 +32,7 @@ function alternates(path: string) {
         locale,
         absoluteUrl(`/${locale}${path}`),
       ]),
-      ["x-default", absoluteUrl(`/vi${path}`)],
+      ["x-default", absoluteUrl(`/en${path}`)],
     ] as const),
   };
 }

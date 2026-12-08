@@ -362,6 +362,157 @@
       "ctaButton": "Liên hệ tư vấn"
     }
   },
+  "faq": {
+    "eyebrow": "Trung tâm hỗ trợ",
+    "title": "Câu hỏi thường gặp",
+    "subtitle": "Giải đáp rõ ràng về mua nhà, thuê nhà và sinh sống tại Đà Nẵng — từ buổi xem nhà đầu tiên đến khi nhận chìa khóa.",
+    "heroImageAlt": "Toàn cảnh đường bờ biển Đà Nẵng nhìn từ trên cao",
+    "searchLabel": "Tìm câu hỏi",
+    "searchPlaceholder": "Tìm câu hỏi…",
+    "clearSearch": "Xóa tìm kiếm",
+    "categoriesLabel": "Chọn chủ đề",
+    "matchCount": "{count} câu hỏi phù hợp với “{query}”",
+    "noResultsTitle": "Không có câu hỏi nào khớp với “{query}”",
+    "noResultsBody": "Hãy thử cụm từ khác, chọn chủ đề khác hoặc liên hệ để chúng tôi trả lời trực tiếp.",
+    "disclaimer": "Các câu trả lời chỉ mang tính thông tin chung về thị trường Đà Nẵng, không thay thế tư vấn pháp lý, thuế hoặc tài chính. Vui lòng xác nhận thông tin bất động sản với chuyên gia độc lập trước khi quyết định.",
+    "help": {
+      "title": "Bạn vẫn còn thắc mắc?",
+      "description": "Đội ngũ địa phương của chúng tôi sẵn sàng cùng bạn làm rõ từng chi tiết, từ kiểm tra quyền sở hữu đến chọn khu vực sinh sống phù hợp.",
+      "button": "Liên hệ YOW Realty"
+    },
+    "categories": {
+      "buying": {
+        "label": "Mua nhà",
+        "description": "Hướng dẫn từ tìm nhà, đàm phán đến hoàn tất giao dịch tại Đà Nẵng.",
+        "questions": {
+          "start": {
+            "question": "Tôi nên bắt đầu tìm nhà ở Đà Nẵng như thế nào?",
+            "answer": "Hãy cho chúng tôi biết ngân sách, khu vực bạn thích và thời điểm dọn vào. Chúng tôi sẽ chọn lọc những căn phù hợp, sắp xếp xem nhà trực tiếp hoặc qua video, và giúp bạn so sánh tổng chi phí của từng phương án trước khi đưa ra đề nghị."
+          },
+          "foreignBuyers": {
+            "question": "Người nước ngoài có thể mua bất động sản tại Đà Nẵng không?",
+            "answer": "Có. Người nước ngoài thường có thể mua căn hộ và một số loại nhà gắn liền với đất tại Việt Nam, tùy điều kiện và hạn mức sở hữu. Chúng tôi sẽ xác nhận những lựa chọn phù hợp với trường hợp của bạn trước khi sắp xếp xem nhà."
+          },
+          "costs": {
+            "question": "Ngoài giá bán, tôi cần chuẩn bị những khoản phí nào?",
+            "answer": "Bạn nên dự trù thuế chuyển nhượng, phí đăng bộ và công chứng, cùng phí môi giới nếu có thỏa thuận. Với nhà mới, có thể phát sinh phí bảo trì và chi phí bàn giao. Chúng tôi sẽ liệt kê các khoản dự kiến bằng văn bản trước khi bạn quyết định."
+          },
+          "timeline": {
+            "question": "Một giao dịch mua nhà thường mất bao lâu?",
+            "answer": "Với căn hộ đã qua sử dụng, giao dịch có thể hoàn tất trong bốn đến tám tuần sau khi thống nhất điều khoản. Nhà gắn liền với đất và nhà mới thường lâu hơn do phải kiểm tra giấy tờ và hồ sơ chủ đầu tư. Chúng tôi sẽ đưa ra tiến độ thực tế cho từng bất động sản."
+          },
+          "remote": {
+            "question": "Tôi có thể mua nhà mà không đến Việt Nam không?",
+            "answer": "Trong nhiều trường hợp, có. Bạn có thể ủy quyền cho người đại diện và hoàn tất một phần thủ tục từ xa. Yêu cầu cụ thể tùy thuộc bên bán, ngân hàng và văn phòng công chứng, nên chúng tôi sẽ xác nhận từng bước trước khi tiến hành."
+          }
+        }
+      },
+      "renting": {
+        "label": "Thuê nhà",
+        "description": "Những điều cần biết khi thuê nhà hoặc căn hộ tại Đà Nẵng.",
+        "questions": {
+          "requirements": {
+            "question": "Tôi cần gì để thuê nhà tại Đà Nẵng?",
+            "answer": "Hầu hết chủ nhà yêu cầu hộ chiếu hoặc giấy tờ tùy thân, giấy tờ thị thực hoặc cư trú nếu có, và tiền đặt cọc. Với hợp đồng dài hạn, họ có thể đề nghị chứng minh thu nhập hoặc người giới thiệu. Chúng tôi sẽ chuẩn bị danh sách giấy tờ cho căn nhà bạn chọn."
+          },
+          "deposit": {
+            "question": "Tiền đặt cọc thường là bao nhiêu?",
+            "answer": "Thông thường là một đến ba tháng tiền thuê, tùy thời hạn hợp đồng và mức độ nội thất. Tiền cọc thường được hoàn trả khi kết thúc thuê sau khi trừ hư hỏng hoặc hóa đơn chưa thanh toán. Các điều khoản này được ghi rõ trong hợp đồng."
+          },
+          "utilities": {
+            "question": "Tiền thuê đã bao gồm điện nước chưa?",
+            "answer": "Thường là chưa. Điện, nước, internet và phí quản lý tòa nhà thường được tính riêng. Một số căn hộ dịch vụ đã bao gồm các khoản này, nên trong tin đăng hoặc hợp đồng sẽ ghi rõ phạm vi và cách tính."
+          },
+          "leaseTerm": {
+            "question": "Tôi có thể thuê chỉ vài tháng không?",
+            "answer": "Có, đặc biệt là căn hộ dịch vụ. Thời gian thuê tối thiểu và giá có thể khác nhau theo tòa nhà và mùa. Hãy cho chúng tôi biết thời gian bạn cần, chúng tôi sẽ gợi ý các lựa chọn chấp nhận hợp đồng ngắn hạn."
+          },
+          "repairs": {
+            "question": "Ai chịu trách nhiệm sửa chữa và bảo trì?",
+            "answer": "Chủ nhà thường chịu các hạng mục kết cấu và thiết bị lớn, còn các vật dụng nhỏ hằng ngày thường do người thuê lo. Hợp đồng nên ghi rõ ai phụ trách việc gì và thời gian xử lý sửa chữa."
+          }
+        }
+      },
+      "legal": {
+        "label": "Pháp lý & quyền sở hữu",
+        "description": "Quy định sở hữu, giấy tờ và quy trình dành cho người nước ngoài.",
+        "questions": {
+          "land": {
+            "question": "Người nước ngoài có được sở hữu đất tại Việt Nam không?",
+            "answer": "Không. Đất đai thuộc sở hữu toàn dân do Nhà nước quản lý và cá nhân nước ngoài không thể mua đất. Người nước ngoài có thể sở hữu căn hộ hoặc nhà ở đủ điều kiện theo pháp luật về nhà ở, trong khi tòa nhà hoặc dự án vẫn phải tuân thủ quy định địa phương."
+          },
+          "quota": {
+            "question": "Hạn mức sở hữu của người nước ngoài là gì?",
+            "answer": "Pháp luật giới hạn số căn trong một tòa nhà hoặc số nhà trong một dự án được người nước ngoài sở hữu. Hạn mức còn lại khác nhau theo từng bất động sản và có thể thay đổi theo thời gian. Chúng tôi sẽ kiểm tra tình trạng hiện tại cho căn nhà bạn quan tâm."
+          },
+          "pinkBook": {
+            "question": "Sổ hồng là gì và tôi có cần không?",
+            "answer": "Sổ hồng là giấy chứng nhận quyền sử dụng đất và quyền sở hữu nhà ở, ghi nhận chủ sở hữu hợp pháp và thông tin tài sản. Một giấy chứng nhận rõ ràng rất quan trọng khi mua bán lại, nên chúng tôi luôn kiểm tra trong quá trình mua và giải thích các nội dung liên quan."
+          },
+          "duration": {
+            "question": "Người nước ngoài được sở hữu nhà trong bao lâu?",
+            "answer": "Thời hạn sở hữu của người nước ngoài thường là 50 năm và có thể gia hạn theo quy định hiện hành. Thời hạn và điều kiện gia hạn tùy loại bất động sản và giấy chứng nhận. Chúng tôi sẽ xác nhận trong quá trình thẩm tra pháp lý."
+          },
+          "bank": {
+            "question": "Tôi có cần mở tài khoản ngân hàng Việt Nam không?",
+            "answer": "Không phải lúc nào cũng bắt buộc, nhưng tài khoản tại Việt Nam giúp thanh toán và đăng ký điện nước thuận tiện hơn. Chuyển tiền quốc tế phải tuân thủ quy định ngân hàng và ngoại hối Việt Nam. Chúng tôi có thể hướng dẫn các giấy tờ ngân hàng sẽ yêu cầu."
+          }
+        }
+      },
+      "investment": {
+        "label": "Đầu tư",
+        "description": "Góc nhìn thực tế để đánh giá bất động sản như một kênh đầu tư.",
+        "questions": {
+          "market": {
+            "question": "Đà Nẵng có phải là nơi tốt để đầu tư bất động sản?",
+            "answer": "Đà Nẵng có nền kinh tế đa dạng, cộng đồng người nước ngoài đang phát triển và nhu cầu mạnh với nhà ven biển và trung tâm. Tuy vậy, lợi nhuận phụ thuộc vào từng tòa nhà, vị trí và giá mua. Chúng tôi giúp bạn so sánh các lựa chọn thay vì dựa vào số liệu trung bình."
+          },
+          "yields": {
+            "question": "Tôi có thể kỳ vọng mức lợi suất cho thuê bao nhiêu?",
+            "answer": "Lợi suất gộp khác nhau đáng kể theo khu vực và loại bất động sản; cho thuê ngắn hạn có chi phí vận hành cao hơn hợp đồng dài hạn. Chúng tôi sẽ tính toán thu nhập và chi phí cho một căn cụ thể để bạn thấy khoảng thực tế thay vì một con số chung."
+          },
+          "finance": {
+            "question": "Người nước ngoài có thể vay thế chấp mua nhà không?",
+            "answer": "Một số ngân hàng Việt Nam cho người nước ngoài vay, nhưng điều kiện, tỷ lệ vốn tự có và lãi suất khác nhau. Không phải hồ sơ nào cũng được duyệt và thời gian phê duyệt có thể ảnh hưởng giao dịch. Chúng tôi có thể kết nối bạn với ngân hàng để trao đổi sớm."
+          },
+          "risks": {
+            "question": "Tôi nên lưu ý những rủi ro nào?",
+            "answer": "Hãy kiểm tra giấy tờ sở hữu, hạn mức ngoại sở hữu, uy tín chủ đầu tư và chi phí sở hữu thực tế. Thanh khoản thị trường và nhu cầu thuê cũng có thể thay đổi. Nên tham khảo ý kiến pháp lý và thuế độc lập trước khi cam kết khoản đầu tư lớn."
+          },
+          "tax": {
+            "question": "Thu nhập cho thuê bị đánh thuế như thế nào tại Việt Nam?",
+            "answer": "Thu nhập cho thuê thường chịu thuế thu nhập cá nhân và thuế giá trị gia tăng, với quy định tùy hình thức cho thuê. Chủ sở hữu ở nước ngoài có thể có nghĩa vụ khai báo. Vui lòng xác nhận trường hợp của bạn với chuyên gia thuế Việt Nam."
+          }
+        }
+      },
+      "living": {
+        "label": "Sinh sống tại Đà Nẵng",
+        "description": "Cuộc sống thường ngày ở Đà Nẵng, từ khu vực sinh sống đến điện nước.",
+        "questions": {
+          "costOfLiving": {
+            "question": "Chi phí sinh hoạt ở Đà Nẵng như thế nào?",
+            "answer": "Đà Nẵng thường có chi phí sinh hoạt dễ chịu hơn Hà Nội và TP.HCM, nhưng tùy khu vực và lối sống. Nhà ở, thực phẩm nhập khẩu và trường quốc tế là những khoản biến động lớn nhất. Chúng tôi có thể chia sẻ mức chi tiêu tham khảo cho khu vực bạn thích."
+          },
+          "neighbourhoods": {
+            "question": "Khu vực nào phù hợp cho gia đình hoặc người nước ngoài?",
+            "answer": "Sơn Trà và Ngũ Hành Sơn được ưa chuộng nhờ gần biển và tiện ích quốc tế. Hải Châu là trung tâm thuận tiện đi bộ, còn Hòa Xuân và các quận phía tây phù hợp với nhà rộng và đường yên tĩnh hơn. Lựa chọn tốt nhất phụ thuộc trường học, nơi làm việc và ngân sách."
+          },
+          "language": {
+            "question": "Tôi có cần nói tiếng Việt không?",
+            "answer": "Không bắt buộc để bắt đầu, và nhiều chủ nhà, đơn vị dịch vụ làm việc bằng tiếng Anh. Biết một vài câu tiếng Việt sẽ thuận tiện hơn trong sinh hoạt hằng ngày. Đội ngũ của chúng tôi có thể đàm phán và xử lý giấy tờ bằng cả tiếng Việt và tiếng Anh."
+          },
+          "utilities": {
+            "question": "Làm thế nào để đăng ký điện nước và internet?",
+            "answer": "Chủ nhà hoặc ban quản lý tòa nhà thường hỗ trợ đăng ký điện, nước và internet. Bạn có thể cần hộ chiếu, hợp đồng thuê và số điện thoại Việt Nam. Nên dành vài ngày sau khi chuyển vào và xác nhận tên chủ tài khoản cùng chỉ số đồng hồ."
+          },
+          "schools": {
+            "question": "Đà Nẵng có trường quốc tế không?",
+            "answer": "Có, Đà Nẵng có nhiều trường quốc tế và song ngữ với chương trình và độ tuổi khác nhau. Chỗ học có thể kín, đặc biệt vào đầu năm học. Nên tham quan trường và kiểm tra danh sách chờ trước khi quyết định khu vực sinh sống."
+          }
+        }
+      }
+    }
+  },
   "legal": {
     "label": "Pháp lý",
     "lastUpdated": "Cập nhật lần cuối: 03/12/2026",
@@ -471,6 +622,8 @@
     "blogDescription": "Mẹo du lịch, cập nhật thị trường và góc nhìn chuyên gia khi sống và đầu tư tại Đà Nẵng.",
     "contactTitle": "Liên hệ",
     "contactDescription": "Liên hệ YOW Realty để mua hoặc thuê nhà tại Đà Nẵng. Gọi điện, gửi email hoặc để lại tin nhắn.",
+    "faqTitle": "Câu hỏi thường gặp",
+    "faqDescription": "Giải đáp về mua nhà, thuê nhà, quyền sở hữu và sinh sống tại Đà Nẵng cùng YOW Realty.",
     "privacyTitle": "Chính sách quyền riêng tư",
     "privacyDescription": "Cách YOW Realty thu thập, sử dụng và bảo vệ thông tin bạn chia sẻ.",
     "termsTitle": "Điều khoản sử dụng",

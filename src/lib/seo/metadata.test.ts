@@ -18,7 +18,7 @@ describe("buildMetadata", () => {
       languages: {
         vi: "/vi/buy",
         en: "/en/buy",
-        "x-default": "/vi/buy",
+        "x-default": "/en/buy",
       },
     });
     expect(metadata.openGraph?.images).toEqual([
