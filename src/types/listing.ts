@@ -198,6 +198,8 @@ export interface ListingTrust {
   fakeness: FakenessLevel;
   unavailableReports: number;
   unavailableWarning: UnavailableReportLevel;
+  /** Admin confirmed the listing is a real, active property. */
+  verified?: boolean;
 }
 
 interface ListingBase {
@@ -322,6 +324,8 @@ export interface ListingFilters {
   /** Public trust filters (YOW-0025). */
   hideFake?: boolean;
   hideStale?: boolean;
+  /** Hide listings that verified users have reported as unavailable. */
+  hideUnavailableReports?: boolean;
   sort?: ListingSort;
 }
 

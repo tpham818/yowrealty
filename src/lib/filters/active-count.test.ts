@@ -25,5 +25,6 @@ describe("countModalFilters", () => {
 
     expect(countModalFilters({ maxArea: 120 })).toBe(1);
     expect(countModalFilters({ keywords: "sun" })).toBe(1);
+    expect(countModalFilters({ hideUnavailableReports: true })).toBe(1);
   });
 });

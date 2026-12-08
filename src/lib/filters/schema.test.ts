@@ -152,6 +152,9 @@ describe("switchListingKind", () => {
         minArea: 80,
         maxArea: 200,
         keywords: "sun",
+        hideFake: true,
+        hideStale: true,
+        hideUnavailableReports: true,
         sort: "newest",
       },
       "en",
@@ -168,6 +171,9 @@ describe("switchListingKind", () => {
     expect(parsed.searchParams.get("keywords")).toBe("sun");
     expect(parsed.searchParams.get("minArea")).toBe("80");
     expect(parsed.searchParams.get("maxArea")).toBe("200");
+    expect(parsed.searchParams.get("hideFake")).toBe("1");
+    expect(parsed.searchParams.get("hideStale")).toBe("1");
+    expect(parsed.searchParams.get("hideUnavailableReports")).toBe("1");
     expect(parsed.searchParams.get("minPrice")).toBeNull();
     expect(parsed.searchParams.get("maxPrice")).toBeNull();
   });

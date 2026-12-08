@@ -1,3 +1,4 @@
+import { BadgeCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/navigation";
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 import type { Listing } from "@/types/listing";
 
 import { ListingImageCarousel } from "./listing-image-carousel";
+import { ListingTrustBadges } from "./listing-trust-badges";
 import { RangeSpecRow, SpecRow } from "./spec-row";
 
 export type ListingCardVariant = "grid" | "list" | "compact";
@@ -125,6 +127,13 @@ export function ListingCard({
             </span>
           ) : null}
 
+          {listing.trust?.verified ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-card/95 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 shadow-sm backdrop-blur-sm">
+              <BadgeCheckIcon aria-hidden="true" className="size-3" />
+              {t("trust.verified")}
+            </span>
+          ) : null}
+
           {summary.unitsAvailable !== undefined ? (
             <span className="rounded-full bg-card/95 px-2 py-0.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur-sm">
               {t("unitsAvailable", { count: summary.unitsAvailable })}
@@ -173,6 +182,10 @@ export function ListingCard({
             showBaths={!isLand}
           />
         )}
+
+        {variant !== "compact" ? (
+          <ListingTrustBadges listing={listing} className="mt-auto pt-1" />
+        ) : null}
       </div>
     </div>
   );

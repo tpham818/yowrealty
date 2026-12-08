@@ -113,6 +113,7 @@ describe("filter parity", () => {
     { q: "villa", kind: "sale" },
     { amenities: ["pool"], q: "ho boi" },
     { keywords: "sun symphony" },
+    { hideUnavailableReports: true },
   ];
 
   for (const filters of cases) {

@@ -58,6 +58,31 @@ describe("AllFiltersTrigger", () => {
       keywords: null,
       hideFake: false,
       hideStale: false,
+      hideUnavailableReports: false,
+    });
+  });
+
+  it("applies the availability report filter", async () => {
+    const user = userEvent.setup();
+    const { onApply } = renderFilters();
+    await openDialog(user);
+
+    await user.click(
+      screen.getByRole("checkbox", {
+        name: "Ẩn tin bị báo cáo không còn trống",
+      }),
+    );
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+
+    expect(onApply).toHaveBeenCalledWith({
+      amenities: null,
+      views: null,
+      minArea: null,
+      maxArea: null,
+      keywords: null,
+      hideFake: false,
+      hideStale: false,
+      hideUnavailableReports: true,
     });
   });
 
@@ -87,6 +112,7 @@ describe("AllFiltersTrigger", () => {
       keywords: null,
       hideFake: false,
       hideStale: false,
+      hideUnavailableReports: false,
     });
   });
 
@@ -117,6 +143,7 @@ describe("AllFiltersTrigger", () => {
       keywords: "sun symphony",
       hideFake: false,
       hideStale: false,
+      hideUnavailableReports: false,
     });
   });
 
@@ -137,6 +164,7 @@ describe("AllFiltersTrigger", () => {
       keywords: null,
       hideFake: false,
       hideStale: false,
+      hideUnavailableReports: false,
     });
     expect(screen.queryByText("Enter a valid area.")).not.toBeInTheDocument();
   });

@@ -1,26 +1,20 @@
 import Link from "next/link";
-import { AlertTriangleIcon, FlagIcon } from "lucide-react";
+import { FlagIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { Locale } from "@/i18n/routing";
-import type { UnavailableReportLevel } from "@/lib/trust/fakeness";
+import { formatDate } from "@/lib/format/date";
+import { postedAge, trustStatusItems } from "@/lib/trust/status";
 import type { Listing } from "@/types/listing";
-import { cn } from "@/lib/utils";
 
-const LEVEL_CLASS: Record<UnavailableReportLevel, string> = {
-  none: "",
-  yellow: "text-amber-600",
-  orange: "text-orange-600",
-  red: "text-red-600",
-};
+import { ListingStatusChip } from "./listing-status-chip";
 
-const FAKENESS_CLASS = {
-  green: "bg-emerald-500",
-  orange: "bg-amber-500",
-  dark_orange: "bg-orange-600",
-  red: "bg-red-600",
-} as const;
-
+/**
+ * Full listing status section for the detail page (YOW-0025).
+ *
+ * Words, not meters: the posted date, any warning chips and a short note on how
+ * reports are verified. The availability score itself never leaves the admin.
+ */
 export function ListingTrustPanel({
   listing,
   locale,
@@ -33,84 +27,56 @@ export function ListingTrustPanel({
 
   if (!trust) return null;
 
-  const showAvailability = trust.lastPostedAt !== null;
-  const showWarning = trust.unavailableReports > 0;
-  const scorePercent = Math.round(trust.availabilityScore * 100);
+  const age =
+    trust.daysSincePosted === null ? null : postedAge(trust.daysSincePosted);
+  const statuses = trustStatusItems(trust);
+  const postedOn = trust.lastPostedAt
+    ? formatDate(trust.lastPostedAt.slice(0, 10), locale)
+    : null;
 
   return (
     <section
-      aria-label={t("availability")}
+      aria-label={t("statusHeading")}
       className="rounded-xl border border-border bg-card p-4 shadow-card sm:p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1 space-y-4">
-          {showAvailability ? (
-            <div>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-sm font-semibold text-ink">
-                  {t("availability")}
-                </h2>
-                <p className="text-xs text-muted-foreground">
-                  {trust.daysSincePosted === 0
-                    ? t("repostedToday")
-                    : t("reposted", { days: trust.daysSincePosted ?? 0 })}
-                </p>
-              </div>
-              <div
-                role="meter"
-                aria-valuemin={5}
-                aria-valuemax={100}
-                aria-valuenow={scorePercent}
-                aria-label={t("availability")}
-                className="mt-2 h-2 overflow-hidden rounded-full bg-muted"
-              >
-                <div
-                  className={cn(
-                    "h-full rounded-full transition-[width]",
-                    trust.availabilityScore > 0.6
-                      ? "bg-emerald-500"
-                      : trust.availabilityScore > 0.3
-                        ? "bg-amber-500"
-                        : "bg-red-500",
-                  )}
-                  style={{ width: `${scorePercent}%` }}
-                />
-              </div>
-            </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm font-semibold text-ink">
+            {t("statusHeading")}
+          </h2>
+
+          {age ? (
+            <p className="mt-1 text-sm text-muted-foreground">
+              <span>
+                {age.unit === "today" || age.unit === "yesterday"
+                  ? t(`posted.${age.unit}`)
+                  : t(`posted.${age.unit}`, { count: age.count })}
+              </span>
+              {trust.lastPostedAt && postedOn ? (
+                <>
+                  {" · "}
+                  <time dateTime={trust.lastPostedAt}>{postedOn}</time>
+                </>
+              ) : null}
+            </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <p className="flex items-center gap-1.5 text-sm text-ink">
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "size-2.5 shrink-0 rounded-full",
-                  FAKENESS_CLASS[trust.fakeness],
-                )}
-              />
-              <span className="font-medium">{t("fakeness")}:</span>
-              <span className="text-muted-foreground">
-                {t(`fakenessLevels.${trust.fakeness}`)}
-              </span>
-            </p>
+          {statuses.length > 0 ? (
+            <ul className="mt-3 flex flex-wrap gap-1.5">
+              {statuses.map((status) => (
+                <li key={status.kind}>
+                  <ListingStatusChip
+                    status={status}
+                    className="px-2.5 py-1 text-xs"
+                  />
+                </li>
+              ))}
+            </ul>
+          ) : null}
 
-            {showWarning ? (
-              <p
-                className={cn(
-                  "flex items-center gap-1.5 text-sm",
-                  LEVEL_CLASS[trust.unavailableWarning],
-                )}
-              >
-                <AlertTriangleIcon
-                  aria-hidden="true"
-                  className="size-4 shrink-0"
-                />
-                {t("unavailableWarning", {
-                  count: trust.unavailableReports,
-                })}
-              </p>
-            ) : null}
-          </div>
+          <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
+            {t("methodology")}
+          </p>
         </div>
 
         <div className="flex shrink-0 flex-col items-end gap-1">
@@ -118,11 +84,7 @@ export function ListingTrustPanel({
             href={`/${locale}/report?listing=${encodeURIComponent(listing.slug)}`}
             className="inline-flex items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none"
           >
-            {trust.unavailableWarning === "red" ? (
-              <AlertTriangleIcon aria-hidden="true" className="size-4" />
-            ) : (
-              <FlagIcon aria-hidden="true" className="size-4" />
-            )}
+            <FlagIcon aria-hidden="true" className="size-4" />
             {t("report")}
           </Link>
           <p className="max-w-40 text-right text-[11px] text-muted-foreground">

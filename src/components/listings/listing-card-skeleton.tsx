@@ -79,6 +79,10 @@ export function ListingCardSkeleton({
         ) : null}
 
         <Skeleton className="h-5 w-2/3 motion-reduce:animate-none" />
+
+        {variant !== "compact" ? (
+          <Skeleton className="h-3 w-3/4 motion-reduce:animate-none" />
+        ) : null}
       </div>
     </div>
   );

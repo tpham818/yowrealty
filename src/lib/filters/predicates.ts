@@ -92,6 +92,15 @@ export function matchesFeatured(listing: Listing, featured?: boolean): boolean {
   return featured === undefined || Boolean(listing.featured) === featured;
 }
 
+export function matchesUnavailableReports(
+  listing: Listing,
+  hideUnavailableReports?: boolean,
+): boolean {
+  return (
+    !hideUnavailableReports || (listing.trust?.unavailableReports ?? 0) === 0
+  );
+}
+
 /**
  * Case- and diacritic-insensitive search across title, description, address,
  * district, property type and the localized amenity/view vocabulary.

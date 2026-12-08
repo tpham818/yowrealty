@@ -14,6 +14,7 @@ import {
   matchesPrice,
   matchesQuery,
   matchesTypes,
+  matchesUnavailableReports,
   matchesViews,
 } from "./predicates";
 
@@ -76,7 +77,8 @@ export function matchesFilters(
     matchesAmenities(listing, filters.amenities) &&
     matchesViews(listing, filters.views) &&
     matchesDistrict(listing, filters.district) &&
-    matchesFeatured(listing, filters.featured)
+    matchesFeatured(listing, filters.featured) &&
+    matchesUnavailableReports(listing, filters.hideUnavailableReports)
   );
 }
 

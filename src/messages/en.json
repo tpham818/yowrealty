@@ -148,9 +148,11 @@
       "sizeError": "Enter a valid area.",
       "keywords": "Keywords",
       "keywordsPlaceholder": "e.g. My Khe, pool, near the beach",
-      "trust": "Listing quality",
-      "hideFake": "Hide listings with fake reports",
+      "trustReports": "Trust reports",
+      "availability": "Availability",
+      "hideFake": "Hide listings reported as fake",
       "hideStale": "Hide listings that may no longer be available",
+      "hideUnavailableReports": "Hide listings reported as no longer available",
       "clearAll": "Clear all",
       "apply": "Apply",
       "close": "Close"
@@ -290,17 +292,22 @@
     "showVideo": "Show video: {title}",
     "videoCountLabel": "Video {current} of {total}",
     "trust": {
-      "availability": "Availability",
-      "repostedToday": "Reposted today",
-      "reposted": "{days, plural, one {Reposted # day ago} other {Reposted # days ago}}",
-      "fakeness": "Listing quality",
-      "fakenessLevels": {
-        "green": "No fake reports",
-        "orange": "A few fake reports",
-        "dark_orange": "Several fake reports",
-        "red": "Likely fake"
+      "statusHeading": "Listing status",
+      "posted": {
+        "today": "Posted today",
+        "yesterday": "Posted yesterday",
+        "days": "Posted {count, plural, one {# day ago} other {# days ago}}",
+        "weeks": "Posted {count, plural, one {# week ago} other {# weeks ago}}",
+        "months": "Posted {count, plural, one {# month ago} other {# months ago}}"
       },
-      "unavailableWarning": "{count, plural, one {# person reports it is no longer available} other {# people report it is no longer available}}",
+      "status": {
+        "likelyFake": "Likely fake",
+        "reportedFake": "Reported as fake",
+        "mayBeGone": "May be gone",
+        "unavailableReports": "{count, plural, one {# report unavailable} other {# reports unavailable}}"
+      },
+      "verified": "Verified",
+      "methodology": "We monitor the Facebook groups these listings come from and verify every report before showing it here.",
       "report": "Report this listing",
       "reportHint": "Reports require a verified email address."
     },

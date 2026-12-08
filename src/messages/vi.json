@@ -148,9 +148,11 @@
       "sizeError": "Vui lòng nhập diện tích hợp lệ.",
       "keywords": "Từ khóa",
       "keywordsPlaceholder": "Ví dụ: Mỹ Khê, hồ bơi, gần biển",
-      "trust": "Độ tin cậy",
-      "hideFake": "Ẩn tin có báo cáo giả",
+      "trustReports": "Báo cáo tin đăng",
+      "availability": "Tình trạng còn trống",
+      "hideFake": "Ẩn tin bị báo cáo giả",
       "hideStale": "Ẩn tin có thể không còn trống",
+      "hideUnavailableReports": "Ẩn tin bị báo cáo không còn trống",
       "clearAll": "Xóa tất cả",
       "apply": "Áp dụng",
       "close": "Đóng"
@@ -290,17 +292,22 @@
     "showVideo": "Xem video: {title}",
     "videoCountLabel": "Video {current} trên {total}",
     "trust": {
-      "availability": "Tình trạng còn trống",
-      "repostedToday": "Đăng lại hôm nay",
-      "reposted": "{days, plural, other {Đăng lại # ngày trước}}",
-      "fakeness": "Độ tin cậy",
-      "fakenessLevels": {
-        "green": "Không có báo cáo giả",
-        "orange": "Có vài báo cáo giả",
-        "dark_orange": "Có nhiều báo cáo giả",
-        "red": "Có dấu hiệu tin giả"
+      "statusHeading": "Tình trạng tin đăng",
+      "posted": {
+        "today": "Đăng hôm nay",
+        "yesterday": "Đăng hôm qua",
+        "days": "Đăng {count} ngày trước",
+        "weeks": "Đăng {count} tuần trước",
+        "months": "Đăng {count} tháng trước"
       },
-      "unavailableWarning": "{count, plural, other {# người báo không còn trống}}",
+      "status": {
+        "likelyFake": "Nhiều khả năng là tin giả",
+        "reportedFake": "Bị báo cáo là tin giả",
+        "mayBeGone": "Có thể đã không còn",
+        "unavailableReports": "{count} báo cáo không còn trống"
+      },
+      "verified": "Đã xác minh",
+      "methodology": "Chúng tôi theo dõi các nhóm Facebook có tin đăng này và xác minh mọi báo cáo trước khi hiển thị tại đây.",
       "report": "Báo cáo tin này",
       "reportHint": "Cần xác minh email để gửi báo cáo."
     },

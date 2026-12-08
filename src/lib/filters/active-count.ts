@@ -15,6 +15,7 @@ export function countModalFilters(filters: ListingFilters): number {
   if (filters.keywords) count += 1;
   if (filters.hideFake) count += 1;
   if (filters.hideStale) count += 1;
+  if (filters.hideUnavailableReports) count += 1;
 
   return count;
 }

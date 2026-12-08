@@ -86,6 +86,97 @@ describe("ListingCard", () => {
     expect(screen.getByText("Từ 2,1 tỷ")).toBeInTheDocument();
   });
 
+  it("shows the posted age and hides healthy trust warnings", () => {
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderCard(
+      {
+        ...listing,
+        trust: {
+          availabilityScore: 0.8,
+          daysSincePosted: 3,
+          lastPostedAt: "2026-11-27T00:00:00.000Z",
+          fakeness: "green",
+          unavailableReports: 0,
+          unavailableWarning: "none",
+        },
+      },
+      "vi",
+    );
+
+    expect(screen.getByText("Đăng 3 ngày trước")).toBeInTheDocument();
+    expect(screen.queryByRole("meter")).not.toBeInTheDocument();
+    expect(screen.queryByText("Bị báo cáo là tin giả")).not.toBeInTheDocument();
+    expect(screen.queryByText("Có thể đã không còn")).not.toBeInTheDocument();
+  });
+
+  it("shows warning chips for fake and unavailable reports", () => {
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderCard(
+      {
+        ...listing,
+        trust: {
+          availabilityScore: 0.45,
+          daysSincePosted: 9,
+          lastPostedAt: "2026-11-21T00:00:00.000Z",
+          fakeness: "orange",
+          unavailableReports: 2,
+          unavailableWarning: "orange",
+        },
+      },
+      "vi",
+    );
+
+    expect(screen.getByText("Đăng 9 ngày trước")).toBeInTheDocument();
+    expect(screen.getByText("Bị báo cáo là tin giả")).toBeInTheDocument();
+    expect(screen.getByText("2 báo cáo không còn trống")).toBeInTheDocument();
+  });
+
+  it("shows the may-be-gone chip for a stale listing with no reports", () => {
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderCard(
+      {
+        ...listing,
+        trust: {
+          availabilityScore: 0.2,
+          daysSincePosted: 45,
+          lastPostedAt: "2026-10-16T00:00:00.000Z",
+          fakeness: "green",
+          unavailableReports: 0,
+          unavailableWarning: "none",
+        },
+      },
+      "vi",
+    );
+
+    expect(screen.getByText("Có thể đã không còn")).toBeInTheDocument();
+    expect(screen.getByText("Đăng 6 tuần trước")).toBeInTheDocument();
+  });
+
+  it("shows the verified badge for admin-verified listings", () => {
+    const listing = findBySlug("son-tra-villa-my-khe-01");
+
+    renderCard(
+      {
+        ...listing,
+        trust: {
+          availabilityScore: 0.9,
+          daysSincePosted: 3,
+          lastPostedAt: "2026-11-27T00:00:00.000Z",
+          fakeness: "green",
+          unavailableReports: 0,
+          unavailableWarning: "none",
+          verified: true,
+        },
+      },
+      "vi",
+    );
+
+    expect(screen.getByText("Đã xác minh")).toBeInTheDocument();
+  });
+
   it("does not show the sale/rent mode badge", () => {
     renderCard(findBySlug("son-tra-villa-my-khe-01"), "vi");
 

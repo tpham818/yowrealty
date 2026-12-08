@@ -180,6 +180,10 @@ function buildConditions(
     conditions.push(gt(LISTINGS.availabilityScore, 0.05));
   }
 
+  if (filters.hideUnavailableReports) {
+    conditions.push(eq(LISTINGS.validUnavailableReports, 0));
+  }
+
   return conditions;
 }
 
@@ -383,6 +387,7 @@ function toListing(
       unavailableWarning: unavailableReportLevel(
         unavailableReports,
       ) as UnavailableReportLevel,
+      verified: row.reviewStatus === "verified_real",
     },
   };
 

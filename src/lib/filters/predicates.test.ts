@@ -15,6 +15,7 @@ import {
   matchesPrice,
   matchesQuery,
   matchesTypes,
+  matchesUnavailableReports,
   matchesViews,
   normalizeSearchText,
 } from "./predicates";
@@ -137,6 +138,32 @@ describe("matchesAmenities and matchesViews", () => {
     expect(matchesViews(villa, ["sea"])).toBe(true);
     expect(matchesViews(villa, ["sea", "mountain"])).toBe(false);
     expect(matchesViews(villa, [])).toBe(true);
+  });
+});
+
+describe("matchesUnavailableReports", () => {
+  function withReports(count: number): Listing {
+    return {
+      ...villa,
+      trust: {
+        availabilityScore: 0.8,
+        daysSincePosted: 3,
+        lastPostedAt: "2026-11-27T00:00:00.000Z",
+        fakeness: "green",
+        unavailableReports: count,
+        unavailableWarning: count > 0 ? "yellow" : "none",
+      },
+    };
+  }
+
+  it("hides listings with verified unavailable reports", () => {
+    expect(matchesUnavailableReports(withReports(0), true)).toBe(true);
+    expect(matchesUnavailableReports(withReports(2), true)).toBe(false);
+  });
+
+  it("ignores the constraint when the filter is off", () => {
+    expect(matchesUnavailableReports(withReports(2), false)).toBe(true);
+    expect(matchesUnavailableReports(villa)).toBe(true);
   });
 });
 

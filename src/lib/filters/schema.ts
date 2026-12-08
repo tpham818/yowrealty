@@ -152,6 +152,7 @@ export const filterParamsSchema = z.object({
   keywords: qSchema.optional(),
   hideFake: z.string().optional(),
   hideStale: z.string().optional(),
+  hideUnavailableReports: z.string().optional(),
   sort: z.enum(LISTING_SORTS).default("recommended"),
 });
 
@@ -169,6 +170,7 @@ const FILTER_KEYS = [
   "keywords",
   "hideFake",
   "hideStale",
+  "hideUnavailableReports",
   "sort",
 ] as const;
 
@@ -291,6 +293,13 @@ export function parseFilters(input: RawFilterInput): ListingFilters {
     filters.hideStale = true;
   }
 
+  if (
+    values.hideUnavailableReports === "1" ||
+    values.hideUnavailableReports === "true"
+  ) {
+    filters.hideUnavailableReports = true;
+  }
+
   swapInvertedRange(filters, "minPrice", "maxPrice");
   swapInvertedRange(filters, "minArea", "maxArea");
 
@@ -327,6 +336,9 @@ export function filtersToSearchParams(
   if (filters.keywords) params.set("keywords", filters.keywords);
   if (filters.hideFake) params.set("hideFake", "1");
   if (filters.hideStale) params.set("hideStale", "1");
+  if (filters.hideUnavailableReports) {
+    params.set("hideUnavailableReports", "1");
+  }
   if (filters.sort && filters.sort !== "recommended") {
     params.set("sort", filters.sort);
   }
@@ -363,6 +375,9 @@ export function switchListingKind(
     views: filters.views,
     keywords: filters.keywords,
     district: filters.district,
+    hideFake: filters.hideFake,
+    hideStale: filters.hideStale,
+    hideUnavailableReports: filters.hideUnavailableReports,
     sort: filters.sort,
   });
 

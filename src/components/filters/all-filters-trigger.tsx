@@ -44,6 +44,7 @@ export interface AllFiltersValues {
   keywords: string | null;
   hideFake: boolean;
   hideStale: boolean;
+  hideUnavailableReports: boolean;
 }
 
 export interface AllFiltersTriggerProps {
@@ -168,6 +169,9 @@ function AllFiltersBody({
   const [keywords, setKeywords] = useState(filters.keywords ?? "");
   const [hideFake, setHideFake] = useState(filters.hideFake ?? false);
   const [hideStale, setHideStale] = useState(filters.hideStale ?? false);
+  const [hideUnavailableReports, setHideUnavailableReports] = useState(
+    filters.hideUnavailableReports ?? false,
+  );
   const [sizeError, setSizeError] = useState(false);
 
   function clearAll() {
@@ -178,6 +182,7 @@ function AllFiltersBody({
     setKeywords("");
     setHideFake(false);
     setHideStale(false);
+    setHideUnavailableReports(false);
     setSizeError(false);
   }
 
@@ -214,6 +219,7 @@ function AllFiltersBody({
       keywords: keywords.trim() || null,
       hideFake,
       hideStale,
+      hideUnavailableReports,
     });
   }
 
@@ -388,7 +394,7 @@ function AllFiltersBody({
         </fieldset>
 
         <fieldset className="min-w-0">
-          <legend className={SECTION_LEGEND}>{t("trust")}</legend>
+          <legend className={SECTION_LEGEND}>{t("trustReports")}</legend>
           <div className="mt-2 space-y-0.5">
             <label className={CHECK_ROW}>
               <Checkbox
@@ -398,6 +404,12 @@ function AllFiltersBody({
               />
               <span>{t("hideFake")}</span>
             </label>
+          </div>
+        </fieldset>
+
+        <fieldset className="min-w-0">
+          <legend className={SECTION_LEGEND}>{t("availability")}</legend>
+          <div className="mt-2 space-y-0.5">
             <label className={CHECK_ROW}>
               <Checkbox
                 aria-label={t("hideStale")}
@@ -405,6 +417,16 @@ function AllFiltersBody({
                 onCheckedChange={(checked) => setHideStale(checked === true)}
               />
               <span>{t("hideStale")}</span>
+            </label>
+            <label className={CHECK_ROW}>
+              <Checkbox
+                aria-label={t("hideUnavailableReports")}
+                checked={hideUnavailableReports}
+                onCheckedChange={(checked) =>
+                  setHideUnavailableReports(checked === true)
+                }
+              />
+              <span>{t("hideUnavailableReports")}</span>
             </label>
           </div>
         </fieldset>
