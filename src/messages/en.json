@@ -309,6 +309,157 @@
       "reset": "Send another message"
     }
   },
+  "faq": {
+    "eyebrow": "Help centre",
+    "title": "Frequently asked questions",
+    "subtitle": "Clear answers about buying, renting, and living in Da Nang — from the first viewing to the keys in your hand.",
+    "heroImageAlt": "Aerial view of the Da Nang coastline",
+    "searchLabel": "Search questions",
+    "searchPlaceholder": "Search questions…",
+    "clearSearch": "Clear search",
+    "categoriesLabel": "Browse by topic",
+    "matchCount": "{count, plural, =0 {No matching questions} one {# matching question for “{query}”} other {# matching questions for “{query}”}}",
+    "noResultsTitle": "No questions match “{query}”",
+    "noResultsBody": "Try a different phrase, browse another topic, or contact us and we will answer directly.",
+    "disclaimer": "These answers are general information about the Da Nang market, not legal, tax, or financial advice. Confirm the details of any property with an independent professional before you commit.",
+    "help": {
+      "title": "Still have questions?",
+      "description": "Our local team is happy to walk you through the details, from ownership checks to finding the right neighbourhood.",
+      "button": "Contact YOW Realty"
+    },
+    "categories": {
+      "buying": {
+        "label": "Buying a home",
+        "description": "Guidance for finding, offering on, and completing a purchase in Da Nang.",
+        "questions": {
+          "start": {
+            "question": "How do I start looking for a home in Da Nang?",
+            "answer": "Tell us your budget, preferred neighbourhoods, and move-in timing. We shortlist matching homes, arrange viewings in person or by video, and help you compare the total cost of each option before you make an offer."
+          },
+          "foreignBuyers": {
+            "question": "Can foreign buyers purchase property in Da Nang?",
+            "answer": "Yes. Foreign buyers can generally purchase apartments and certain landed homes in Vietnam, subject to eligibility and ownership limits. We confirm what is available for your situation before arranging a viewing."
+          },
+          "costs": {
+            "question": "What costs come on top of the asking price?",
+            "answer": "Budget for transfer tax, registration and notary fees, and any agreed agency fee. New-build purchases may also include maintenance and handover charges. We set out the expected costs in writing before you commit."
+          },
+          "timeline": {
+            "question": "How long does a purchase usually take?",
+            "answer": "A resale apartment can complete in four to eight weeks once terms are agreed. Landed homes and new-build handovers often take longer because of title checks and developer paperwork. We give you a realistic timeline for the specific property."
+          },
+          "remote": {
+            "question": "Can I buy a home without travelling to Vietnam?",
+            "answer": "Often, yes. You may be able to appoint a representative under a power of attorney and complete parts of the process remotely. Requirements vary by seller, bank, and notary, so we confirm the exact steps before you proceed."
+          }
+        }
+      },
+      "renting": {
+        "label": "Renting a home",
+        "description": "What to expect when renting a house or apartment here.",
+        "questions": {
+          "requirements": {
+            "question": "What do I need to rent a home in Da Nang?",
+            "answer": "Most landlords ask for a passport or ID, a visa or residency document where applicable, and a deposit. For longer leases they may also request proof of income or a reference. We prepare the checklist for the home you choose."
+          },
+          "deposit": {
+            "question": "How much deposit is typical?",
+            "answer": "One to three months' rent is common, depending on the lease length and furnishing. The deposit is usually returned at the end of the tenancy after deductions for damage or unpaid bills. The terms are written into the contract."
+          },
+          "utilities": {
+            "question": "Are utilities included in the rent?",
+            "answer": "Usually not. Electricity, water, internet, and building management fees are typically billed separately. Some serviced apartments include them, so the listing or contract will state what is covered and how usage is metered."
+          },
+          "leaseTerm": {
+            "question": "Can I rent for just a few months?",
+            "answer": "Yes, short-term rentals are available, especially in serviced apartments. Minimum stays and pricing vary by building and season. Tell us your dates and we will show options that accept a shorter lease."
+          },
+          "repairs": {
+            "question": "Who is responsible for repairs and maintenance?",
+            "answer": "The landlord normally covers structural repairs and major appliances, while small day-to-day items are often the tenant's responsibility. The contract should list who handles what and how quickly repairs are arranged."
+          }
+        }
+      },
+      "legal": {
+        "label": "Legal & ownership",
+        "description": "Ownership rules, paperwork, and the process for foreign buyers.",
+        "questions": {
+          "land": {
+            "question": "Can foreigners own land in Vietnam?",
+            "answer": "No. Land is owned by the state and cannot be bought outright by foreign individuals. Foreign buyers can own qualifying apartments or landed homes under Vietnamese housing law, with the building or project still subject to local rules."
+          },
+          "quota": {
+            "question": "What is the foreign ownership quota?",
+            "answer": "The law limits how many units in a building or homes in a project can be foreign-owned. The available quota differs by property and can change over time. We check the current position for any home you are considering."
+          },
+          "pinkBook": {
+            "question": "What is the pink book, and do I need one?",
+            "answer": "The pink book is the certificate of land use and home ownership. It records the legal owner and the property details. A clear certificate is essential for resale, so we review it as part of every purchase and explain what it covers."
+          },
+          "duration": {
+            "question": "How long can a foreign owner keep a property?",
+            "answer": "Foreign ownership is typically granted for 50 years and can be renewed under current rules. The exact term and renewal conditions depend on the property type and the certificate. We confirm this during due diligence."
+          },
+          "bank": {
+            "question": "Do I need a Vietnamese bank account?",
+            "answer": "It is not always required, but a local account makes payments and utility set-up easier. International transfers must follow Vietnamese banking and currency rules. We can point you to the checks your bank will ask for."
+          }
+        }
+      },
+      "investment": {
+        "label": "Investment",
+        "description": "Practical context for evaluating a property as an investment.",
+        "questions": {
+          "market": {
+            "question": "Is Da Nang a good place to invest in property?",
+            "answer": "Da Nang has a diverse economy, a growing expat community, and strong demand for coastal and city-centre homes. That said, returns depend on the specific building, location, and purchase price. We help you compare options rather than rely on averages."
+          },
+          "yields": {
+            "question": "What rental yield can I expect?",
+            "answer": "Gross yields vary widely by area and property type, and short-term lets carry higher running costs than long leases. We will model income and expenses for a specific home so you can see a realistic range instead of a single headline number."
+          },
+          "finance": {
+            "question": "Can I get a mortgage as a foreign buyer?",
+            "answer": "Some Vietnamese banks lend to foreign buyers, but eligibility, deposit requirements, and rates differ. Approval is not guaranteed and timing can affect the purchase. We can connect you with lenders to discuss options early."
+          },
+          "risks": {
+            "question": "What risks should I watch for?",
+            "answer": "Check the title, the foreign ownership quota, the developer's track record, and the true cost of ownership. Market liquidity and rental demand can also change. Independent legal and tax advice is worth taking before a large commitment."
+          },
+          "tax": {
+            "question": "How is rental income taxed in Vietnam?",
+            "answer": "Rental income is generally subject to personal income tax and value-added tax, with rules depending on the arrangement. Reporting obligations can apply to owners abroad. Please confirm your position with a Vietnamese tax adviser."
+          }
+        }
+      },
+      "living": {
+        "label": "Living in Da Nang",
+        "description": "Everyday life in Da Nang, from neighbourhoods to utilities.",
+        "questions": {
+          "costOfLiving": {
+            "question": "What is the cost of living in Da Nang?",
+            "answer": "Da Nang is generally more affordable than Hanoi or Ho Chi Minh City, but costs vary by neighbourhood and lifestyle. Housing, imported groceries, and international schools are the largest variables. We can share typical budgets for the areas you like."
+          },
+          "neighbourhoods": {
+            "question": "Which neighbourhoods are best for families or expats?",
+            "answer": "Son Tra and Ngu Hanh Son are popular for beach access and international amenities. Hai Chau offers a central, walkable base, while Hoa Xuan and the western districts suit larger homes and quieter streets. The best fit depends on schools, commute, and budget."
+          },
+          "language": {
+            "question": "Do I need to speak Vietnamese?",
+            "answer": "Not to get started, and many landlords and service providers work in English. Learning a few phrases helps with everyday errands and builds goodwill. Our team can handle negotiations and paperwork in Vietnamese and English."
+          },
+          "utilities": {
+            "question": "How do I set up utilities and internet?",
+            "answer": "Your landlord or building manager usually helps with electricity, water, and internet. You may need your passport, lease, and a local phone number. Allow a few days after moving in, and confirm the account names and meter readings."
+          },
+          "schools": {
+            "question": "Are there international schools in Da Nang?",
+            "answer": "Yes, Da Nang has several international and bilingual schools serving different curricula and age groups. Places can fill up, especially at the start of the school year. Visit campuses and check waiting lists before you commit to a neighbourhood."
+          }
+        }
+      }
+    }
+  },
   "legal": {
     "label": "Legal",
     "lastUpdated": "Last updated: 3 December 2026",
@@ -416,6 +567,8 @@
     "rentDescription": "Browse houses, apartments and villas for rent in Da Nang. Filter by price, area, bedrooms and property type.",
     "contactTitle": "Contact us",
     "contactDescription": "Contact YOW Realty about buying or renting a home in Da Nang. Call, email, or send us a message.",
+    "faqTitle": "Frequently asked questions",
+    "faqDescription": "Answers about buying, renting, ownership and living in Da Nang with YOW Realty.",
     "privacyTitle": "Privacy Policy",
     "privacyDescription": "How YOW Realty collects, uses and protects the information you share with us.",
     "termsTitle": "Terms of Use",

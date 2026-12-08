@@ -116,6 +116,29 @@ test.describe("public smoke", () => {
     );
   });
 
+  test("faq topics, accordion and search work", async ({ page }) => {
+    await page.goto("/vi/faq");
+
+    await expect(
+      page.getByRole("heading", { name: "Câu hỏi thường gặp" }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Pháp lý & quyền sở hữu" }).click();
+    await page
+      .getByRole("button", {
+        name: "Người nước ngoài có được sở hữu đất tại Việt Nam không?",
+      })
+      .click();
+    await expect(
+      page.getByText("Đất đai thuộc sở hữu toàn dân", { exact: false }),
+    ).toBeVisible();
+
+    await page.getByRole("textbox", { name: "Tìm câu hỏi" }).fill("nuoc ngoai");
+    await expect(
+      page.getByText("câu hỏi phù hợp", { exact: false }),
+    ).toBeVisible();
+  });
+
   test("unknown listing slug shows the localized 404", async ({ page }) => {
     // YOW-0016 accepts the client-hydrated localized 404; the assertion is on
     // the branded UI rather than the streamed status code.

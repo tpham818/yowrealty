@@ -10,6 +10,8 @@ const PAGES = [
   { name: "detail en", path: "/en/homes/son-tra-villa-my-khe-01" },
   { name: "contact vi", path: "/vi/contact" },
   { name: "contact en", path: "/en/contact" },
+  { name: "faq vi", path: "/vi/faq" },
+  { name: "faq en", path: "/en/faq" },
 ] as const;
 
 for (const target of PAGES) {
