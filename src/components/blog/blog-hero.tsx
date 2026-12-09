@@ -2,15 +2,15 @@ import { getTranslations } from "next-intl/server";
 
 import { RemoteImage } from "@/components/media/remote-image";
 import type { Locale } from "@/i18n/routing";
-import { HOME_MEDIA } from "@/lib/data/home-media";
+import { PAGE_HERO_MEDIA } from "@/lib/data/page-hero-media";
 
 export async function BlogHero({ locale }: { locale: Locale }) {
   const t = await getTranslations({ locale, namespace: "blog.hero" });
 
   return (
-    <section className="relative isolate flex min-h-[320px] items-end overflow-hidden bg-brand sm:min-h-[380px] lg:min-h-[420px]">
+    <section className="relative isolate flex min-h-[240px] items-center overflow-hidden bg-brand lg:min-h-[280px]">
       <RemoteImage
-        src={HOME_MEDIA.hero}
+        src={PAGE_HERO_MEDIA.blog}
         alt={t("imageAlt")}
         fill
         priority

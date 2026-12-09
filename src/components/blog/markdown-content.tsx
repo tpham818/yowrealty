@@ -4,6 +4,42 @@ import remarkGfm from "remark-gfm";
 import { RemoteImage } from "@/components/media/remote-image";
 import { cn } from "@/lib/utils";
 
+/**
+ * Google Maps links open in a new tab so readers do not lose the article while
+ * checking a location. Everything else stays in the same tab.
+ */
+export function isGoogleMapsLink(href: string | undefined): boolean {
+  if (!href) {
+    return false;
+  }
+
+  let url: URL;
+
+  try {
+    url = new URL(href);
+  } catch {
+    return false;
+  }
+
+  if (url.protocol !== "https:" && url.protocol !== "http:") {
+    return false;
+  }
+
+  const host = url.hostname.toLowerCase();
+
+  if (host === "maps.google.com" || host === "maps.app.goo.gl") {
+    return true;
+  }
+
+  if (host === "goo.gl") {
+    return url.pathname.startsWith("/maps");
+  }
+
+  return (
+    /(^|\.)google\.[a-z.]+$/.test(host) && url.pathname.startsWith("/maps")
+  );
+}
+
 const components: Components = {
   // Article pages already render the post title as the page `h1`.
   h1: ({ children }) => (
@@ -19,15 +55,20 @@ const components: Components = {
     <h4 className="font-display text-lg font-semibold text-ink">{children}</h4>
   ),
   p: ({ children }) => <p className="leading-relaxed">{children}</p>,
-  a: ({ href, children }) => (
-    <a
-      href={href}
-      rel="noreferrer"
-      className="font-medium text-ink underline decoration-highlight decoration-2 underline-offset-4 transition-colors hover:text-highlight"
-    >
-      {children}
-    </a>
-  ),
+  a: ({ href, children }) => {
+    const isMap = isGoogleMapsLink(href);
+
+    return (
+      <a
+        href={href}
+        rel={isMap ? "noopener noreferrer" : "noreferrer"}
+        target={isMap ? "_blank" : undefined}
+        className="font-medium text-ink underline decoration-highlight decoration-2 underline-offset-4 transition-colors hover:text-highlight"
+      >
+        {children}
+      </a>
+    );
+  },
   ul: ({ children }) => (
     <ul className="list-disc space-y-2 pl-5">{children}</ul>
   ),

@@ -4,7 +4,7 @@ import { getMessages, getTranslations } from "next-intl/server";
 import { FaqExplorer } from "@/components/faq/faq-explorer";
 import { RemoteImage } from "@/components/media/remote-image";
 import { resolveLocale } from "@/i18n/resolve-locale";
-import { HOME_MEDIA } from "@/lib/data/home-media";
+import { PAGE_HERO_MEDIA } from "@/lib/data/page-hero-media";
 import { buildFaqTopics } from "@/lib/faq/topics";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { serializeJsonLd } from "@/lib/seo/listing-json-ld";
@@ -53,9 +53,9 @@ export default async function FaqPage({ params }: PageProps<"/[locale]/faq">) {
         dangerouslySetInnerHTML={{ __html: serializeJsonLd(faqStructuredData) }}
       />
 
-      <section className="relative isolate flex min-h-[320px] items-center overflow-hidden bg-brand lg:min-h-[360px]">
+      <section className="relative isolate flex min-h-[240px] items-center overflow-hidden bg-brand lg:min-h-[280px]">
         <RemoteImage
-          src={HOME_MEDIA.hero}
+          src={PAGE_HERO_MEDIA.faq}
           alt={faq.heroImageAlt}
           fill
           priority
