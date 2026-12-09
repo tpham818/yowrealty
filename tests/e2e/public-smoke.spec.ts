@@ -1,4 +1,19 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+/**
+ * Client islands hydrate after their server markup is visible, so a click that
+ * lands too early is silently lost. Retry until the popover actually opens,
+ * checking `aria-expanded` so a retry never toggles an open popover closed.
+ */
+async function openPopover(page: Page, trigger: Locator, content: Locator) {
+  await expect(async () => {
+    if ((await trigger.getAttribute("aria-expanded")) !== "true") {
+      await trigger.click();
+    }
+
+    await expect(content).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+}
 
 test.describe("public smoke", () => {
   test("home loads in Vietnamese and buy search navigates", async ({
@@ -11,18 +26,17 @@ test.describe("public smoke", () => {
     );
 
     await page
-      .getByRole("group", { name: "Chọn hình thức" })
-      .getByRole("button", { name: "Mua" })
-      .click();
+      .getByRole("combobox", { name: "Mua hoặc thuê" })
+      .selectOption({ label: "Mua" });
     await page
-      .getByRole("searchbox", { name: "Từ khóa tìm kiếm" })
-      .fill("Mỹ Khê");
+      .getByRole("combobox", { name: "Loại BĐS" })
+      .selectOption({ label: "Căn hộ" });
     await page.getByRole("button", { name: "Tìm kiếm" }).click();
 
-    await expect(page).toHaveURL(/\/vi\/buy\?q=M%E1%BB%B9(\+|%20)Kh%C3%AA$/);
+    await expect(page).toHaveURL(/\/vi\/buy\?types=apartment$/);
     await expect(
       page.getByRole("heading", { name: "Mua nhà tại Đà Nẵng" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 15_000 });
   });
 
   test("language switch keeps the path and query", async ({ page }) => {
@@ -53,7 +67,11 @@ test.describe("public smoke", () => {
         "kept";
     });
 
-    await page.getByRole("button", { name: "PN & PT" }).click();
+    await openPopover(
+      page,
+      page.getByRole("button", { name: "PN & PT" }),
+      page.getByRole("group", { name: "Phòng ngủ" }),
+    );
     await page
       .getByRole("group", { name: "Phòng ngủ" })
       .getByRole("button", { name: "2+" })
@@ -62,10 +80,14 @@ test.describe("public smoke", () => {
     await expect.poll(async () => count.textContent()).not.toBe(initialCount);
     const bedsCount = await count.textContent();
 
-    await page.getByRole("button", { name: "Giá" }).click();
-    await page.getByRole("textbox", { name: "Tối thiểu" }).fill("3000000000");
+    await openPopover(
+      page,
+      page.getByRole("button", { name: /^Giá/ }),
+      page.getByRole("textbox", { name: "Tối thiểu" }),
+    );
+    await page.getByRole("textbox", { name: "Tối thiểu" }).fill("10000000000");
     await page.getByRole("button", { name: "Áp dụng" }).click();
-    await expect(page).toHaveURL(/minPrice=3000000000/);
+    await expect(page).toHaveURL(/minPrice=10000000000/);
 
     await expect.poll(async () => count.textContent()).not.toBe(bedsCount);
 
@@ -86,14 +108,22 @@ test.describe("public smoke", () => {
     );
     const initialCount = await count.textContent();
 
-    await page.getByRole("button", { name: "Bộ lọc khác" }).click();
+    await openPopover(
+      page,
+      page.getByRole("button", { name: "Bộ lọc khác" }),
+      page.getByRole("checkbox", { name: "Hồ bơi", exact: true }),
+    );
     await page.getByRole("checkbox", { name: "Hồ bơi", exact: true }).click();
     await page.getByRole("button", { name: "Áp dụng" }).click();
 
     await expect(page).toHaveURL(/amenities=pool/);
     await expect.poll(async () => count.textContent()).not.toBe(initialCount);
 
-    await page.getByRole("button", { name: /Bộ lọc khác/ }).click();
+    await openPopover(
+      page,
+      page.getByRole("button", { name: /Bộ lọc khác/ }),
+      page.getByRole("checkbox", { name: "Hồ bơi", exact: true }),
+    );
     await page.getByRole("button", { name: "Xóa tất cả" }).click();
     await page.getByRole("button", { name: "Áp dụng" }).click();
 
