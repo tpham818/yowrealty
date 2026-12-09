@@ -243,17 +243,21 @@ target_preflight() {
   [[ "$category_check" == *"'projects'"* ]] ||
     die "target blog_posts is missing migration 0020 (news/projects categories). Run 'migrate' first."
 
-  local local_columns target_columns
-  local_columns="$(psql_local -Atc "
-    select string_agg(column_name, ',' order by ordinal_position)
-    from information_schema.columns
-    where table_schema = 'public' and table_name = 'blog_posts';")"
-  target_columns="$(target_psql "$url" -Atc "
-    select string_agg(column_name, ',' order by ordinal_position)
-    from information_schema.columns
-    where table_schema = 'public' and table_name = 'blog_posts';")"
-  [[ "$local_columns" == "$target_columns" ]] ||
-    die "blog_posts columns differ between local and target; run migrations first"
+  if [[ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null || true)" == "true" ]]; then
+    local local_columns target_columns
+    local_columns="$(psql_local -Atc "
+      select string_agg(column_name, ',' order by ordinal_position)
+      from information_schema.columns
+      where table_schema = 'public' and table_name = 'blog_posts';")"
+    target_columns="$(target_psql "$url" -Atc "
+      select string_agg(column_name, ',' order by ordinal_position)
+      from information_schema.columns
+      where table_schema = 'public' and table_name = 'blog_posts';")"
+    [[ "$local_columns" == "$target_columns" ]] ||
+      die "blog_posts columns differ between local and target; run migrations first"
+  else
+    log "warning: local Postgres container '$CONTAINER' is not running; skipping column comparison"
+  fi
 }
 
 backup_target() {
