@@ -23,6 +23,9 @@ export interface TurnstileRenderOptions {
   theme?: "auto" | "light" | "dark";
   language?: string;
   action?: string;
+  size?: "normal" | "compact" | "flexible";
+  /** `interaction-only` hides the widget unless a challenge needs input. */
+  appearance?: "always" | "execute" | "interaction-only";
   callback?: (token: string) => void;
   "expired-callback"?: () => void;
   "error-callback"?: (errorCode: string) => boolean | void;
@@ -150,6 +153,8 @@ export interface TurnstileWidgetProps extends Omit<
   siteKey: string;
   language?: string;
   action?: string;
+  size?: TurnstileRenderOptions["size"];
+  appearance?: TurnstileRenderOptions["appearance"];
   onSuccess: (token: string) => void;
   onExpire?: () => void;
   onError?: (errorCode: string) => void;
@@ -163,6 +168,8 @@ export const TurnstileWidget = forwardRef<
     siteKey,
     language,
     action,
+    size,
+    appearance,
     onSuccess,
     onExpire,
     onError,
@@ -216,6 +223,8 @@ export const TurnstileWidget = forwardRef<
             theme: "light",
             language,
             action,
+            size,
+            appearance,
             callback: (token) => {
               if (!cancelled) {
                 callbacksRef.current.onSuccess(token);
@@ -269,7 +278,7 @@ export const TurnstileWidget = forwardRef<
         }
       }
     };
-  }, [siteKey, language, action]);
+  }, [siteKey, language, action, size, appearance]);
 
   return <div ref={containerRef} className={className} {...rest} />;
 });

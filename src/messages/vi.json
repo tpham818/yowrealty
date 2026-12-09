@@ -341,17 +341,28 @@
       "clear": "Xóa bộ lọc",
       "readMore": "Đọc tiếp"
     },
+    "pagination": {
+      "label": "Các trang bài viết",
+      "previous": "Trước",
+      "next": "Tiếp",
+      "page": "Trang {page}",
+      "pageOf": "Trang {page}/{totalPages}"
+    },
     "subscribe": {
       "title": "Nhận tin mới",
       "description": "Cập nhật tin tức Đà Nẵng và góc nhìn bất động sản mới nhất.",
       "emailLabel": "Địa chỉ email",
       "placeholder": "Email của bạn",
       "button": "Đăng ký",
-      "note": "Chúng tôi sẽ mở ứng dụng email để bạn xác nhận đăng ký.",
+      "submitting": "Đang đăng ký…",
+      "note": "Không spam — chúng tôi chỉ gửi khi có nội dung đáng đọc.",
       "invalid": "Vui lòng nhập địa chỉ email hợp lệ.",
-      "opened": "Ứng dụng email của bạn sẽ mở — hãy gửi tin nhắn để hoàn tất đăng ký.",
-      "subject": "Đăng ký nhận tin từ YOW Realty",
-      "body": "Vui lòng thêm {email} vào danh sách nhận Blog & Insights."
+      "rate": "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau vài phút.",
+      "captcha": "Không thể xác minh bạn là người. Vui lòng thử lại.",
+      "error": "Không thể lưu đăng ký của bạn. Vui lòng thử lại.",
+      "unavailable": "Tạm thời chưa thể đăng ký.",
+      "success": "Đăng ký thành công. Chào mừng bạn!",
+      "already": "Email này đã được đăng ký."
     },
     "article": {
       "back": "Quay lại Blog & Insights",

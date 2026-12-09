@@ -439,6 +439,44 @@ export const blogPosts = pgTable(
 );
 
 /**
+ * Blog newsletter subscribers.
+ *
+ * Single opt-in: a valid address is stored as soon as the visitor submits the
+ * sidebar form. Emails are normalized to lowercase by the server action, and
+ * the unique index plus `email = lower(email)` check keep duplicates out even
+ * if another writer is added later. `locale` is captured at subscribe time
+ * because it cannot be reconstructed afterwards and drives future emails.
+ */
+export const blogSubscribers = pgTable(
+  "blog_subscribers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    email: text("email").notNull(),
+    /** Locale active when the visitor subscribed. */
+    locale: text("locale").notNull().default("en"),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("blog_subscribers_email_idx").on(table.email),
+    check(
+      "blog_subscribers_email_lowercase_check",
+      sql`${table.email} = lower(${table.email})`,
+    ),
+    check(
+      "blog_subscribers_email_length_check",
+      sql`char_length(${table.email}) between 3 and 254`,
+    ),
+    check(
+      "blog_subscribers_locale_check",
+      sql`${table.locale} in ('en', 'vi')`,
+    ),
+    index("blog_subscribers_created_at_idx").on(table.createdAt.desc()),
+  ],
+);
+
+/**
  * Aggregate price/area/bed/bath ranges used by filters, sorting, cards and map
  * pills. Materialized so the price and status indexes are usable.
  */

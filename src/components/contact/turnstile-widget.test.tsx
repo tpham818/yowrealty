@@ -21,6 +21,8 @@ const props = {
   siteKey: "test-site-key",
   language: "vi",
   action: "contact",
+  size: "flexible" as const,
+  appearance: "interaction-only" as const,
   onSuccess: vi.fn(),
 };
 
@@ -50,6 +52,8 @@ describe("TurnstileWidget", () => {
       theme: "light",
       language: "vi",
       action: "contact",
+      size: "flexible",
+      appearance: "interaction-only",
     });
 
     options.callback?.("token-1");

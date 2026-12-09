@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useActionState, useMemo, useRef, useState } from "react";
 import {
   Building2Icon,
   BuildingIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
   CompassIcon,
   HomeIcon,
   LayoutGridIcon,
@@ -17,9 +19,23 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { subscribeToBlog } from "@/app/[locale]/blog/actions";
+import {
+  TurnstileWidget,
+  type TurnstileWidgetHandle,
+} from "@/components/contact/turnstile-widget";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Locale } from "@/i18n/routing";
+import { isValidSubscriberEmail } from "@/lib/blog/email";
+import type {
+  SubscribeActionState,
+  SubscribeFailureCode,
+} from "@/lib/blog/subscribe-types";
+import {
+  TURNSTILE_BLOG_SUBSCRIBE_ACTION,
+  getTurnstileSiteKey,
+} from "@/lib/contact/config";
 import {
   BLOG_CATEGORIES,
   BLOG_CATEGORY_LABEL_KEYS,
@@ -41,31 +57,81 @@ const CATEGORY_ICONS = {
 } satisfies Record<BlogCategory, typeof CompassIcon>;
 
 type CategoryFilter = "all" | BlogCategory;
-type SubscribeStatus = "idle" | "invalid" | "opened";
+type PageItem = number | "ellipsis-start" | "ellipsis-end";
+
+/**
+ * Twelve cards fill four full rows on the widest grid and keep the page short
+ * enough that pagination stays within easy reach.
+ */
+const POSTS_PER_PAGE = 12;
+
+const PAGE_BUTTON_CLASSES =
+  "inline-flex h-9 min-w-9 items-center justify-center rounded-full border px-3 text-sm font-medium tabular-nums transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-40";
+
+/** Numbered pages with a compact ellipsis window around the current page. */
+function getPageItems(current: number, total: number): PageItem[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, index) => index + 1);
+  }
+
+  const start = Math.max(2, Math.min(current - 1, total - 3));
+  const end = Math.min(total - 1, Math.max(current + 1, 4));
+  const items: PageItem[] = [1];
+
+  if (start > 2) {
+    items.push("ellipsis-start");
+  }
+
+  for (let page = start; page <= end; page += 1) {
+    items.push(page);
+  }
+
+  if (end < total - 1) {
+    items.push("ellipsis-end");
+  }
+
+  items.push(total);
+
+  return items;
+}
 
 export interface BlogExplorerProps {
   posts: readonly BlogPostPreview[];
   locale: Locale;
-  /** Inbox used by the mailto-based subscribe form. */
-  subscribeEmail: string;
 }
 
 /**
- * Client-side blog index. Posts are static, so search and category filtering
- * happen instantly in the browser; the server still renders the complete list
- * for crawlers and no-JavaScript visitors.
+ * Client-side blog index. Posts are static, so search, category filtering and
+ * pagination happen instantly in the browser.
  */
-export function BlogExplorer({
-  posts,
-  locale,
-  subscribeEmail,
-}: BlogExplorerProps) {
+export function BlogExplorer({ posts, locale }: BlogExplorerProps) {
   const t = useTranslations("blog");
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState<CategoryFilter>("all");
+  const [page, setPage] = useState(1);
   const [subscriberEmail, setSubscriberEmail] = useState("");
-  const [subscribeStatus, setSubscribeStatus] =
-    useState<SubscribeStatus>("idle");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [subscribeState, subscribeAction, subscribePending] = useActionState<
+    SubscribeActionState,
+    FormData
+  >(async (previousState, formData) => {
+    const result = await subscribeToBlog(previousState, formData);
+
+    // Tokens are single use: refresh the widget after every attempt and
+    // clear the field once the address has been stored.
+    turnstileRef.current?.reset();
+    setTurnstileToken("");
+
+    if (result.ok) {
+      setSubscriberEmail("");
+    }
+
+    return result;
+  }, null);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
+  const siteKey = getTurnstileSiteKey();
+  const captchaAvailable = siteKey.length > 0;
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -92,27 +158,54 @@ export function BlogExplorer({
     [activeCategory, locale, normalizedQuery, posts, t],
   );
 
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredPosts.length / POSTS_PER_PAGE),
+  );
+  const currentPage = Math.min(page, totalPages);
+  const visiblePosts = filteredPosts.slice(
+    (currentPage - 1) * POSTS_PER_PAGE,
+    currentPage * POSTS_PER_PAGE,
+  );
+  const pageItems = getPageItems(currentPage, totalPages);
+
+  function goToPage(nextPage: number) {
+    setPage(nextPage);
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    resultsRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
   function resetFilters() {
     setQuery("");
     setActiveCategory("all");
+    setPage(1);
   }
 
-  function handleSubscribe(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const email = subscriberEmail.trim();
-
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setSubscribeStatus("invalid");
-      return;
-    }
-
-    const subject = encodeURIComponent(t("subscribe.subject"));
-    const body = encodeURIComponent(t("subscribe.body", { email }));
-
-    window.location.href = `mailto:${subscribeEmail}?subject=${subject}&body=${body}`;
-    setSubscribeStatus("opened");
-  }
+  const emailLooksInvalid =
+    subscriberEmail.trim().length > 0 &&
+    !isValidSubscriberEmail(subscriberEmail);
+  const subscribeFailureMessages: Record<SubscribeFailureCode, string> = {
+    invalid: t("subscribe.invalid"),
+    rate: t("subscribe.rate"),
+    captcha: t("subscribe.captcha"),
+    error: t("subscribe.error"),
+  };
+  const subscribeMessage = subscribeState
+    ? subscribeState.ok
+      ? t(
+          subscribeState.code === "already"
+            ? "subscribe.already"
+            : "subscribe.success",
+        )
+      : subscribeFailureMessages[subscribeState.code]
+    : t("subscribe.note");
 
   const filters: {
     key: CategoryFilter;
@@ -132,7 +225,7 @@ export function BlogExplorer({
   ];
 
   return (
-    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
+    <div className="grid gap-x-8 gap-y-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         <div
           role="group"
@@ -147,7 +240,10 @@ export function BlogExplorer({
                 key={key}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setActiveCategory(key)}
+                onClick={() => {
+                  setActiveCategory(key);
+                  setPage(1);
+                }}
                 className={cn(
                   "inline-flex h-9 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none",
                   active
@@ -176,7 +272,10 @@ export function BlogExplorer({
             id="blog-search"
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setPage(1);
+            }}
             placeholder={t("search.placeholder")}
             autoComplete="off"
             className="h-11 rounded-full border-input bg-card pr-10 pl-9 [&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden"
@@ -184,7 +283,10 @@ export function BlogExplorer({
           {query ? (
             <button
               type="button"
-              onClick={() => setQuery("")}
+              onClick={() => {
+                setQuery("");
+                setPage(1);
+              }}
               aria-label={t("search.clear")}
               className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-ink focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
@@ -194,7 +296,10 @@ export function BlogExplorer({
         </div>
       </div>
 
-      <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+      <div
+        ref={resultsRef}
+        className="min-w-0 scroll-mt-[calc(var(--header-h)+1.5rem)] lg:col-start-1 lg:row-start-2"
+      >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p
             aria-live="polite"
@@ -214,9 +319,9 @@ export function BlogExplorer({
           ) : null}
         </div>
 
-        {filteredPosts.length > 0 ? (
+        {visiblePosts.length > 0 ? (
           <ul className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-            {filteredPosts.map((post) => (
+            {visiblePosts.map((post) => (
               <li key={post.slug} className="min-w-0">
                 <BlogCard post={post} locale={locale} />
               </li>
@@ -238,10 +343,80 @@ export function BlogExplorer({
             </Button>
           </div>
         )}
+
+        {totalPages > 1 ? (
+          <nav
+            aria-label={t("pagination.label")}
+            className="mt-8 flex flex-wrap items-center justify-center gap-2 border-t border-border pt-6 sm:justify-between"
+          >
+            <button
+              type="button"
+              onClick={() => goToPage(currentPage - 1)}
+              disabled={currentPage === 1}
+              className={cn(
+                PAGE_BUTTON_CLASSES,
+                "gap-1 border-border bg-card text-ink hover:bg-muted",
+              )}
+            >
+              <ChevronLeftIcon aria-hidden="true" className="size-4" />
+              {t("pagination.previous")}
+            </button>
+
+            <div className="flex flex-wrap items-center justify-center gap-1">
+              {pageItems.map((item) =>
+                typeof item === "number" ? (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => goToPage(item)}
+                    aria-current={item === currentPage ? "page" : undefined}
+                    aria-label={t("pagination.page", { page: item })}
+                    className={cn(
+                      PAGE_BUTTON_CLASSES,
+                      item === currentPage
+                        ? "border-brand bg-brand text-brand-foreground"
+                        : "border-border bg-card text-ink hover:bg-muted",
+                    )}
+                  >
+                    {item}
+                  </button>
+                ) : (
+                  <span
+                    key={item}
+                    aria-hidden="true"
+                    className="px-1 text-sm text-muted-foreground"
+                  >
+                    …
+                  </span>
+                ),
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => goToPage(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className={cn(
+                PAGE_BUTTON_CLASSES,
+                "gap-1 border-border bg-card text-ink hover:bg-muted",
+              )}
+            >
+              {t("pagination.next")}
+              <ChevronRightIcon aria-hidden="true" className="size-4" />
+            </button>
+
+            <p className="sr-only" aria-live="polite">
+              {t("pagination.pageOf", {
+                page: currentPage,
+                totalPages,
+              })}
+            </p>
+          </nav>
+        ) : null}
       </div>
 
       <aside className="space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:col-start-2 lg:row-start-2 lg:self-start">
-        <section className="rounded-xl bg-brand p-5 text-brand-foreground sm:p-6">
+        <section className="rounded-xl bg-brand p-4 text-brand-foreground sm:p-5">
           <span
             aria-hidden="true"
             className="flex size-10 items-center justify-center rounded-full bg-brand-foreground/10"
@@ -256,61 +431,80 @@ export function BlogExplorer({
             {t("subscribe.description")}
           </p>
 
-          <form
-            onSubmit={handleSubscribe}
-            noValidate
-            className="mt-4 space-y-2"
-          >
+          <form action={subscribeAction} noValidate className="mt-4 space-y-2">
             <label htmlFor="blog-subscribe-email" className="sr-only">
               {t("subscribe.emailLabel")}
             </label>
             <Input
               id="blog-subscribe-email"
+              name="email"
               type="email"
               inputMode="email"
               autoComplete="email"
               value={subscriberEmail}
-              onChange={(event) => {
-                setSubscriberEmail(event.target.value);
-
-                if (subscribeStatus !== "idle") {
-                  setSubscribeStatus("idle");
-                }
-              }}
+              onChange={(event) => setSubscriberEmail(event.target.value)}
               placeholder={t("subscribe.placeholder")}
-              aria-invalid={subscribeStatus === "invalid"}
+              aria-invalid={emailLooksInvalid}
               aria-describedby="blog-subscribe-message"
               className="h-10 border-transparent bg-card text-ink placeholder:text-muted-foreground"
             />
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="turnstileToken" value={turnstileToken} />
+            <div className="sr-only" aria-hidden="true">
+              <label htmlFor="blog-subscribe-website">Website</label>
+              <input
+                id="blog-subscribe-website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+            {captchaAvailable ? (
+              <TurnstileWidget
+                ref={turnstileRef}
+                siteKey={siteKey}
+                language={locale}
+                action={TURNSTILE_BLOG_SUBSCRIBE_ACTION}
+                size="flexible"
+                appearance="interaction-only"
+                onSuccess={setTurnstileToken}
+                onExpire={() => setTurnstileToken("")}
+                onError={() => setTurnstileToken("")}
+              />
+            ) : (
+              <p role="alert" className="text-xs text-brand-foreground">
+                {t("subscribe.unavailable")}
+              </p>
+            )}
             <Button
               type="submit"
+              disabled={subscribePending || !captchaAvailable}
               className="h-10 w-full bg-brand-foreground font-semibold text-brand hover:bg-brand-foreground/90"
             >
-              {t("subscribe.button")}
+              {subscribePending
+                ? t("subscribe.submitting")
+                : t("subscribe.button")}
             </Button>
           </form>
 
           <p
             id="blog-subscribe-message"
             role={
-              subscribeStatus === "invalid"
+              subscribeState?.ok === false
                 ? "alert"
-                : subscribeStatus === "opened"
+                : subscribeState?.ok
                   ? "status"
                   : undefined
             }
             className={cn(
               "mt-2 text-xs",
-              subscribeStatus === "invalid"
+              subscribeState
                 ? "font-medium text-brand-foreground"
                 : "text-brand-foreground/70",
             )}
           >
-            {subscribeStatus === "invalid"
-              ? t("subscribe.invalid")
-              : subscribeStatus === "opened"
-                ? t("subscribe.opened")
-                : t("subscribe.note")}
+            {subscribeMessage}
           </p>
         </section>
       </aside>

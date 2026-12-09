@@ -341,17 +341,28 @@
       "clear": "Clear filters",
       "readMore": "Read more"
     },
+    "pagination": {
+      "label": "Blog pages",
+      "previous": "Previous",
+      "next": "Next",
+      "page": "Page {page}",
+      "pageOf": "Page {page} of {totalPages}"
+    },
     "subscribe": {
       "title": "Stay Updated",
       "description": "Get the latest Da Nang news and real estate insights.",
       "emailLabel": "Email address",
       "placeholder": "Your email address",
       "button": "Subscribe",
-      "note": "We will open your email app so you can confirm your subscription.",
+      "submitting": "Subscribing…",
+      "note": "No spam — we only email when there is something worth sharing.",
       "invalid": "Enter a valid email address.",
-      "opened": "Your email app should now be open — send the message to finish subscribing.",
-      "subject": "Subscribe to YOW Realty insights",
-      "body": "Please add {email} to the Blog & Insights mailing list."
+      "rate": "Too many attempts. Please try again in a few minutes.",
+      "captcha": "We could not verify that you are human. Please try again.",
+      "error": "We could not save your subscription. Please try again.",
+      "unavailable": "Subscription is temporarily unavailable.",
+      "success": "You're subscribed. Welcome aboard!",
+      "already": "This email is already subscribed."
     },
     "article": {
       "back": "Back to Blog & Insights",

@@ -3,20 +3,35 @@ import { parseEnv } from "node:util";
 
 import { defineConfig } from "drizzle-kit";
 
-// Drizzle Kit loads `.env` itself, but the project keeps the local connection
-// strings in `.env.local`. Load that first and fill only missing/empty values,
-// so `db:migrate` cannot silently fall back to a remote `DATABASE_URL`.
-for (const file of [".env.local", ".env"]) {
+// Drizzle Kit loads `.env` itself before this config is evaluated, so filling
+// only missing values is not enough: on a developer machine the checked-out
+// `.env` would win over `.env.local`. Apply `.env.local` last instead, while
+// still respecting values injected explicitly by the caller (the compose
+// migrate service and `DIRECT_URL=<target> npm run db:migrate` both rely on
+// that). `docs/DEPLOYMENT.md` covers deliberate remote migrations.
+function readEnvFile(file: string): Record<string, string | undefined> {
   try {
-    const parsed = parseEnv(readFileSync(file, "utf8"));
-
-    for (const [key, value] of Object.entries(parsed)) {
-      if (value && !process.env[key]) {
-        process.env[key] = value;
-      }
-    }
+    return parseEnv(readFileSync(file, "utf8"));
   } catch {
-    // Optional; CI/deployed environments inject variables directly.
+    return {};
+  }
+}
+
+const dotEnv = readEnvFile(".env");
+const dotEnvLocal = readEnvFile(".env.local");
+
+for (const key of new Set([
+  ...Object.keys(dotEnv),
+  ...Object.keys(dotEnvLocal),
+])) {
+  const current = process.env[key];
+  const base = dotEnv[key];
+  const local = dotEnvLocal[key];
+
+  if (local && (!current || current === base)) {
+    process.env[key] = local;
+  } else if (base && !current) {
+    process.env[key] = base;
   }
 }
 

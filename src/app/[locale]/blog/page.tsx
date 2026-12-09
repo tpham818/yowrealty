@@ -33,10 +33,7 @@ export default async function BlogPage({
 }: PageProps<"/[locale]/blog">) {
   const { locale: rawLocale } = await params;
   const locale = resolveLocale(rawLocale);
-  const [footer, posts] = await Promise.all([
-    getTranslations({ locale, namespace: "footer" }),
-    getPublishedBlogPostsCached(),
-  ]);
+  const posts = await getPublishedBlogPostsCached();
   const previews = posts.map(toBlogPostPreview);
 
   return (
@@ -45,11 +42,7 @@ export default async function BlogPage({
 
       <section className="bg-background">
         <div className="mx-auto w-full max-w-page px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-          <BlogExplorer
-            posts={previews}
-            locale={locale}
-            subscribeEmail={footer("email")}
-          />
+          <BlogExplorer posts={previews} locale={locale} />
         </div>
       </section>
     </>
