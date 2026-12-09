@@ -27,7 +27,7 @@ export async function HomeTrustBar({ locale }: { locale: Locale }) {
 
   return (
     <section aria-label={t("label")} className="border-y border-border bg-card">
-      <ul className="mx-auto grid w-full max-w-page grid-cols-1 gap-6 px-4 py-8 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-0 lg:px-8 lg:py-10">
+      <ul className="mx-auto grid w-full max-w-page grid-cols-1 gap-4 px-4 py-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:gap-0 lg:px-8 lg:py-6">
         {items.map(({ key, Icon }, index) => (
           <li
             key={key}

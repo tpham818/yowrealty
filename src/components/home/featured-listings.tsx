@@ -24,7 +24,7 @@ export async function HomeFeaturedListings({ locale }: { locale: Locale }) {
 
   return (
     <section aria-labelledby="featured-heading" className="bg-background">
-      <div className="mx-auto w-full max-w-page px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <div className="mx-auto w-full max-w-page px-4 pt-8 pb-12 sm:px-6 lg:px-8 lg:pt-10 lg:pb-16">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2
             id="featured-heading"
@@ -42,7 +42,7 @@ export async function HomeFeaturedListings({ locale }: { locale: Locale }) {
           </Link>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
           {listings.map((listing) => (
             <ListingCard
               key={listing.id}

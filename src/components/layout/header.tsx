@@ -58,7 +58,7 @@ export function Header() {
 
         <nav
           aria-label={t("primary")}
-          className="hidden h-full items-center gap-5 justify-self-center lg:flex xl:gap-6"
+          className="hidden h-full items-center gap-5 justify-self-center lg:col-start-2 lg:flex xl:gap-6"
         >
           {PRIMARY_NAV.map((item) => {
             const active = isNavItemActive(pathname, item.href);
@@ -82,7 +82,7 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-1 justify-self-end sm:gap-2">
+        <div className="col-start-3 flex items-center gap-1 justify-self-end sm:gap-2">
           <LanguageSwitcher />
           <Link
             href="/contact"

@@ -33,7 +33,7 @@ test.describe("public smoke", () => {
 
     await expect(page).toHaveURL(/\/en\/buy\?beds=2$/);
     await expect(
-      page.getByRole("heading", { name: "Homes for sale in Da Nang" }),
+      page.getByRole("heading", { name: "Properties for sale in Da Nang" }),
     ).toBeVisible();
   });
 

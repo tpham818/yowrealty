@@ -140,12 +140,12 @@
     },
     "results": {
       "title": {
-        "sale": "Homes for sale in Da Nang",
-        "rent": "Homes for rent in Da Nang"
+        "sale": "Properties for sale in Da Nang",
+        "rent": "Properties for rent in Da Nang"
       },
       "count": {
-        "sale": "{count, plural, one {# home for sale in Da Nang} other {# homes for sale in Da Nang}}",
-        "rent": "{count, plural, one {# home for rent in Da Nang} other {# homes for rent in Da Nang}}"
+        "sale": "{count, plural, one {# property for sale in Da Nang} other {# properties for sale in Da Nang}}",
+        "rent": "{count, plural, one {# property for rent in Da Nang} other {# properties for rent in Da Nang}}"
       },
       "sortLabel": "Sort",
       "sort": {
@@ -154,7 +154,7 @@
         "priceDesc": "Price: high to low",
         "newest": "Newest"
       },
-      "emptyTitle": "No matching homes",
+      "emptyTitle": "No matching properties",
       "emptyDescription": "Try removing a filter or two to see more results.",
       "clear": "Clear filters"
     },
@@ -171,13 +171,13 @@
       "title": "Listings map",
       "description": "See where the listings are on the map.",
       "loading": "Loading map…",
-      "emptyTitle": "No homes on the map",
+      "emptyTitle": "No properties on the map",
       "emptyDescription": "Adjust your filters to see listing locations.",
       "fallbackTitle": "Map unavailable",
       "fallbackDescription": "Map tiles could not be loaded. The list still works normally.",
       "previewFallbackTitle": "Map unavailable",
       "previewFallbackDescription": "The map location is unavailable right now. The listing details are still shown.",
-      "fallbackCount": "{count, plural, one {# home} other {# homes}}",
+      "fallbackCount": "{count, plural, one {# property} other {# properties}}",
       "retry": "Retry",
       "markerLabel": "{title} — {price} ({mode})"
     }
@@ -201,8 +201,8 @@
     "showPhoto": "Show photo {number}",
     "breadcrumbLabel": "Breadcrumb",
     "breadcrumb": {
-      "sale": "Homes for sale",
-      "rent": "Homes for rent"
+      "sale": "Properties for sale",
+      "rent": "Properties for rent"
     },
     "detail": {
       "galleryLabel": "Property photos",
@@ -211,7 +211,7 @@
       "backToListing": "Back to listing",
       "closeGallery": "Close photo viewer",
       "listedOn": "Listed {date}",
-      "about": "About this home",
+      "about": "About this property",
       "unitFeatures": "Unit features",
       "amenities": "Amenities",
       "views": "Location & views",
@@ -256,7 +256,7 @@
         "off_market": "Off market"
       },
       "unitNote": "Pricing and availability subject to change",
-      "similar": "Similar homes",
+      "similar": "Similar properties",
       "contact": {
         "title": "Talk to an agent",
         "agentName": "The YOW Realty team",
@@ -266,7 +266,7 @@
         "button": "Contact",
         "close": "Close contact form"
       },
-      "mobileCtaLabel": "Contact us about this home",
+      "mobileCtaLabel": "Contact us about this property",
       "videos": "Videos"
     },
     "playVideo": "Play video: {title}",
@@ -616,9 +616,9 @@
     "siteName": "YOW Realty",
     "title": "YOW Realty — Da Nang real estate",
     "description": "Buy and rent houses, apartments and villas in Da Nang.",
-    "buyTitle": "Homes for sale in Da Nang",
+    "buyTitle": "Properties for sale in Da Nang",
     "buyDescription": "Browse houses, apartments and villas for sale in Da Nang. Filter by price, area, bedrooms and property type.",
-    "rentTitle": "Homes for rent in Da Nang",
+    "rentTitle": "Properties for rent in Da Nang",
     "rentDescription": "Browse houses, apartments and villas for rent in Da Nang. Filter by price, area, bedrooms and property type.",
     "blogTitle": "Da Nang Living & Real Estate Insights",
     "blogDescription": "Travel tips, market updates and expert insights for living and investing in Da Nang.",
@@ -633,8 +633,8 @@
     "notFoundTitle": "Page not found",
     "notFoundDescription": "The page you are looking for does not exist or has moved.",
     "notFoundBackHome": "Back to home",
-    "notFoundBrowseBuy": "Browse homes for sale",
-    "notFoundBrowseRent": "Browse homes for rent",
+    "notFoundBrowseBuy": "Browse properties for sale",
+    "notFoundBrowseRent": "Browse properties for rent",
     "errorTitle": "Something went wrong",
     "errorDescription": "We could not load this page. Try again, or head back to the homepage.",
     "errorRetry": "Try again"

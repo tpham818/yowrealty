@@ -4,7 +4,6 @@ import { useMemo, useState, type FormEvent } from "react";
 import {
   Building2Icon,
   BuildingIcon,
-  ChevronRightIcon,
   CompassIcon,
   HomeIcon,
   LayoutGridIcon,
@@ -67,24 +66,6 @@ export function BlogExplorer({
   const [subscriberEmail, setSubscriberEmail] = useState("");
   const [subscribeStatus, setSubscribeStatus] =
     useState<SubscribeStatus>("idle");
-
-  const counts = useMemo(() => {
-    const result = {
-      travel: 0,
-      market: 0,
-      urban: 0,
-      living: 0,
-      legal: 0,
-      news: 0,
-      projects: 0,
-    } satisfies Record<BlogCategory, number>;
-
-    for (const post of posts) {
-      result[post.category] += 1;
-    }
-
-    return result;
-  }, [posts]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -260,75 +241,6 @@ export function BlogExplorer({
       </div>
 
       <aside className="space-y-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:col-start-2 lg:row-start-2 lg:self-start">
-        <section
-          aria-labelledby="blog-categories-heading"
-          className="overflow-hidden rounded-xl border border-border bg-card"
-        >
-          <div className="border-b border-border bg-muted/60 px-4 py-3">
-            <h2
-              id="blog-categories-heading"
-              className="font-display text-base font-semibold text-ink"
-            >
-              {t("categories.title")}
-            </h2>
-          </div>
-
-          <ul className="divide-y divide-border">
-            <li>
-              <button
-                type="button"
-                aria-pressed={activeCategory === "all"}
-                onClick={() => setActiveCategory("all")}
-                className={cn(
-                  "flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
-                  activeCategory === "all"
-                    ? "bg-accent font-semibold text-accent-foreground"
-                    : "text-ink hover:bg-muted",
-                )}
-              >
-                <span>{t("categories.all")}</span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-                  {posts.length}
-                  <ChevronRightIcon aria-hidden="true" className="size-4" />
-                </span>
-              </button>
-            </li>
-
-            {BLOG_CATEGORIES.map((category) => {
-              const active = activeCategory === category;
-              const Icon = CATEGORY_ICONS[category];
-
-              return (
-                <li key={category}>
-                  <button
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setActiveCategory(category)}
-                    className={cn(
-                      "flex w-full items-center justify-between gap-3 px-4 py-3 text-left text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
-                      active
-                        ? "bg-accent font-semibold text-accent-foreground"
-                        : "text-ink hover:bg-muted",
-                    )}
-                  >
-                    <span className="flex min-w-0 items-center gap-2">
-                      <Icon
-                        aria-hidden="true"
-                        className="size-4 shrink-0 text-muted-foreground"
-                      />
-                      <span>{t(BLOG_CATEGORY_LABEL_KEYS[category])}</span>
-                    </span>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground tabular-nums">
-                      {counts[category]}
-                      <ChevronRightIcon aria-hidden="true" className="size-4" />
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
         <section className="rounded-xl bg-brand p-5 text-brand-foreground sm:p-6">
           <span
             aria-hidden="true"

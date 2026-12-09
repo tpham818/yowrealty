@@ -66,21 +66,22 @@ export function ResultsView({
         aria-labelledby="results-heading"
         className="flex min-w-0 flex-col bg-background lg:h-full lg:overflow-hidden"
       >
-        <header className="border-b border-border bg-card px-4 py-3 sm:px-6">
-          <h1
-            id="results-heading"
-            className="font-display text-title leading-tight font-semibold text-ink"
-          >
-            {title}
-          </h1>
-
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <p
-              aria-live="polite"
-              className="text-sm text-muted-foreground tabular-nums"
-            >
-              {count}
-            </p>
+        <header className="border-b border-border bg-card px-4 py-2 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h1
+                id="results-heading"
+                className="font-display text-lg leading-tight font-semibold text-ink sm:text-xl"
+              >
+                {title}
+              </h1>
+              <p
+                aria-live="polite"
+                className="mt-0.5 text-xs text-muted-foreground tabular-nums"
+              >
+                {count}
+              </p>
+            </div>
             {sort}
           </div>
         </header>

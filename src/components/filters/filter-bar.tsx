@@ -49,34 +49,40 @@ export function FilterBar({ kind, locale, priceCeiling }: FilterBarProps) {
   );
 
   return (
-    <div className="sticky top-(--header-h) z-30 h-(--filterbar-h) border-b border-border bg-card">
-      <div className="mx-auto flex h-full w-full max-w-page [scrollbar-width:none] items-center gap-2 overflow-x-auto overscroll-x-contain px-4 sm:px-6 lg:px-8 [&::-webkit-scrollbar]:hidden">
-        <SearchInput value={filters.q} onChange={(q) => update({ q })} />
-        <ListingKindSelect kind={kind} filters={filters} locale={locale} />
-        <PriceFilter
-          kind={kind}
-          locale={locale}
-          minPrice={filters.minPrice}
-          maxPrice={filters.maxPrice}
-          priceCeiling={priceCeiling}
-          onChange={update}
+    <div className="sticky top-(--header-h) z-30 border-b border-border bg-card lg:h-(--filterbar-h)">
+      <div className="mx-auto flex w-full max-w-page flex-col gap-2 px-4 py-3 sm:px-6 lg:h-full lg:flex-row lg:items-center lg:gap-2 lg:px-8 lg:py-0">
+        <SearchInput
+          value={filters.q}
+          onChange={(q) => update({ q })}
+          className="w-full shrink-0 sm:w-full lg:w-[340px]"
         />
-        <BedsBathsFilter
-          locale={locale}
-          beds={filters.beds}
-          baths={filters.baths}
-          onChange={update}
-        />
-        <PropertyTypeFilter
-          types={filters.types}
-          onChange={(types) => update({ types })}
-        />
-        <AllFiltersTrigger
-          count={countModalFilters(filters)}
-          locale={locale}
-          filters={filters}
-          onApply={update}
-        />
+        <div className="flex min-w-0 [scrollbar-width:none] flex-wrap items-center gap-2 lg:flex-1 lg:flex-nowrap lg:overflow-x-auto lg:overscroll-x-contain [&::-webkit-scrollbar]:hidden">
+          <ListingKindSelect kind={kind} filters={filters} locale={locale} />
+          <PriceFilter
+            kind={kind}
+            locale={locale}
+            minPrice={filters.minPrice}
+            maxPrice={filters.maxPrice}
+            priceCeiling={priceCeiling}
+            onChange={update}
+          />
+          <BedsBathsFilter
+            locale={locale}
+            beds={filters.beds}
+            baths={filters.baths}
+            onChange={update}
+          />
+          <PropertyTypeFilter
+            types={filters.types}
+            onChange={(types) => update({ types })}
+          />
+          <AllFiltersTrigger
+            count={countModalFilters(filters)}
+            locale={locale}
+            filters={filters}
+            onApply={update}
+          />
+        </div>
       </div>
     </div>
   );

@@ -86,8 +86,20 @@ describe("ListingCard", () => {
     expect(screen.getByText("Từ 2,1 tỷ")).toBeInTheDocument();
   });
 
-  it("does not show the sale/rent mode badge", () => {
+  it("shows the sale mode badge on the photo", () => {
     renderCard(findBySlug("son-tra-villa-my-khe-01"), "vi");
+
+    expect(screen.getByText("Đang bán")).toBeInTheDocument();
+  });
+
+  it("shows the rent mode badge on the photo", () => {
+    renderCard(findBySlug("rent-son-tra-muong-thanh-ocean-view-01"), "vi");
+
+    expect(screen.getByText("Cho thuê")).toBeInTheDocument();
+  });
+
+  it("hides the mode badge on compact cards", () => {
+    renderCard(findBySlug("son-tra-villa-my-khe-01"), "vi", "compact");
 
     expect(screen.queryByText("Đang bán")).not.toBeInTheDocument();
   });

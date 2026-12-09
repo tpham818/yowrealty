@@ -8,15 +8,17 @@ export function FilterBarFallback() {
   return (
     <div
       aria-hidden="true"
-      className="sticky top-(--header-h) z-30 h-(--filterbar-h) border-b border-border bg-card"
+      className="sticky top-(--header-h) z-30 border-b border-border bg-card lg:h-(--filterbar-h)"
     >
-      <div className="mx-auto flex h-full w-full max-w-page items-center gap-2 overflow-hidden px-4 sm:px-6 lg:px-8">
-        <Skeleton className="h-10 w-[220px] shrink-0 rounded-full sm:w-[280px] lg:w-[340px]" />
-        <Skeleton className="h-10 w-24 shrink-0 rounded-full" />
-        <Skeleton className="h-10 w-24 shrink-0 rounded-full" />
-        <Skeleton className="h-10 w-28 shrink-0 rounded-full" />
-        <Skeleton className="h-10 w-28 shrink-0 rounded-full" />
-        <Skeleton className="h-10 w-32 shrink-0 rounded-full" />
+      <div className="mx-auto flex w-full max-w-page flex-col gap-2 px-4 py-3 sm:px-6 lg:h-full lg:flex-row lg:items-center lg:gap-2 lg:px-8 lg:py-0">
+        <Skeleton className="h-10 w-full shrink-0 rounded-full sm:w-full lg:w-[340px]" />
+        <div className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-1 lg:flex-nowrap lg:overflow-hidden">
+          <Skeleton className="h-10 w-24 shrink-0 rounded-full" />
+          <Skeleton className="h-10 w-24 shrink-0 rounded-full" />
+          <Skeleton className="h-10 w-28 shrink-0 rounded-full" />
+          <Skeleton className="h-10 w-28 shrink-0 rounded-full" />
+          <Skeleton className="h-10 w-32 shrink-0 rounded-full" />
+        </div>
       </div>
     </div>
   );

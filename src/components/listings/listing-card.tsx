@@ -118,6 +118,12 @@ export function ListingCard({
         className={IMAGE_CLASSES[variant]}
         imageClassName="transition-transform duration-300 group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       >
+        {variant !== "compact" ? (
+          <span className="absolute top-2 right-2 z-10 rounded-full bg-brand/90 px-2 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-sm backdrop-blur-sm">
+            {isRent ? t("mode.rent") : t("mode.sale")}
+          </span>
+        ) : null}
+
         <div className="absolute top-2 left-2 flex flex-wrap items-start gap-1">
           {isNew ? (
             <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-foreground shadow-sm">
