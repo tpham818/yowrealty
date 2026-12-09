@@ -106,6 +106,37 @@ Do this into a migrated, empty database. If you ran `npm run db:seed` first,
 the fixture rows are already there; truncate/recreate instead of importing on
 top of them. Never run `db:seed` against production after staff edits.
 
+### Blog content
+
+Blog posts are a single table (`public.blog_posts`); there is no blog media
+table. Covers are stored as R2 object keys and inline images are absolute URLs
+under `NEXT_PUBLIC_MEDIA_BASE_URL`. Local and production read the same R2
+bucket, so moving the rows is enough for the images to resolve.
+
+Production was still missing migrations 0018-0020 when this was written, so
+apply migrations first. The helper refuses to import until `blog_posts` and the
+`news`/`projects` category check exist.
+
+```bash
+# Apply pending migrations to the production DIRECT_URL.
+CONFIRM=yes bash scripts/copy-blog-data.sh migrate "$DIRECT_URL"
+
+# Dump local blog_posts and merge it into production (keeps prod-only rows).
+CONFIRM=yes bash scripts/copy-blog-data.sh apply "$DIRECT_URL"
+
+# Or make production an exact mirror of local (truncates blog_posts).
+CONFIRM=yes bash scripts/copy-blog-data.sh apply "$DIRECT_URL" --replace
+
+# Check row counts and, optionally, that every referenced R2 object exists.
+bash scripts/copy-blog-data.sh verify "$DIRECT_URL" --check-r2
+```
+
+`apply` backs up the target first and runs in a single transaction. It replaces
+target rows with the same id or slug and keeps rows that exist only in
+production. `--replace` is the destructive exact-copy mode. Dumps and backups
+land in `.data/` (git-ignored). Set `ALLOW_NON_NEON=yes` and `SKIP_BACKUP=yes`
+only for a local rehearsal.
+
 Then deploy manually with `vercel deploy --prod`; pushing to `main` does not
 deploy. Pull requests still get preview URLs that are `noindex`. See
 [Deploying](#deploying).

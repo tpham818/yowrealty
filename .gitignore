@@ -35,8 +35,9 @@
 # production
 /build
 
-# internal planning tickets (kept locally, not published)
+# internal planning tickets and generated article drafts (kept locally, not published)
 /docs/tickets/
+/tickets/output/
 
 # misc
 .DS_Store
