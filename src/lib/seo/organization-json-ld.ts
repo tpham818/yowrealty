@@ -8,7 +8,6 @@ export interface OrganizationStructuredDataOptions {
   description: string;
   phone: string;
   email: string;
-  address: string;
 }
 
 /**
@@ -23,7 +22,6 @@ export function buildOrganizationStructuredData(
     description,
     phone,
     email,
-    address,
   }: OrganizationStructuredDataOptions,
 ): Record<string, unknown> {
   return {
@@ -41,13 +39,6 @@ export function buildOrganizationStructuredData(
     areaServed: {
       "@type": "City",
       name: locale === "vi" ? "Đà Nẵng" : "Da Nang",
-    },
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: address,
-      addressLocality: locale === "vi" ? "Đà Nẵng" : "Da Nang",
-      addressRegion: locale === "vi" ? "Đà Nẵng" : "Da Nang",
-      addressCountry: "VN",
     },
   };
 }

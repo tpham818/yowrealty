@@ -1,4 +1,4 @@
-import { MailIcon, MapPinIcon, PhoneIcon } from "lucide-react";
+import { MailIcon, PhoneIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import type { Locale } from "@/i18n/routing";
@@ -60,13 +60,6 @@ export async function ContactIntro({ locale }: { locale: Locale }) {
             </dd>
           </div>
 
-          <div className="space-y-0.5">
-            <dt className="flex items-center gap-3 text-muted-foreground">
-              <MapPinIcon aria-hidden="true" className="size-4 shrink-0" />
-              {footerT("addressLabel")}
-            </dt>
-            <dd className="pl-7">{footerT("address")}</dd>
-          </div>
         </dl>
       </section>
 

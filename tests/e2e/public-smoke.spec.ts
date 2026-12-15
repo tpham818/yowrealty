@@ -150,17 +150,26 @@ test.describe("public smoke", () => {
     await page.goto("/vi/faq");
 
     await expect(
-      page.getByRole("heading", { name: "Câu hỏi thường gặp" }),
+      page.getByRole("heading", {
+        name: "Câu hỏi thường gặp về bất động sản Đà Nẵng",
+      }),
     ).toBeVisible();
 
-    await page.getByRole("button", { name: "Pháp lý & quyền sở hữu" }).click();
+    await expect(page.locator("section[id^='phan-']")).toHaveCount(11);
+    await expect(page.locator("h3")).toHaveCount(118);
+
     await page
-      .getByRole("button", {
-        name: "Người nước ngoài có được sở hữu đất tại Việt Nam không?",
-      })
+      .getByRole("link", { name: "Mua nhà & người nước ngoài" })
+      .click();
+    await expect(page).toHaveURL(/#phan-2$/);
+
+    await page
+      .getByText("Người nước ngoài có được mua đất tại Việt Nam không?")
       .click();
     await expect(
-      page.getByText("Đất đai thuộc sở hữu toàn dân", { exact: false }),
+      page.getByText("Đất đai tại Việt Nam thuộc sở hữu toàn dân", {
+        exact: false,
+      }),
     ).toBeVisible();
 
     await page.getByRole("textbox", { name: "Tìm câu hỏi" }).fill("nuoc ngoai");

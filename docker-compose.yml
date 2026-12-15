@@ -9,11 +9,13 @@
 #   docker compose exec app npm run db:seed   # once, or whenever fixtures change
 #
 # The Playwright suite uses a separate `yowrealty_e2e` database and the
-# `neon-proxy-e2e` service on port 4445; see scripts/prepare-e2e-db.sh.
+# `neon-proxy-e2e` service on port 4455; see scripts/prepare-e2e-db.sh.
 #
-# Postgres is exposed on 5433 because 5432 is commonly already in use. The
-# credentials below are local-only and intentionally simple. GUI tools should
-# connect to 127.0.0.1:5433 with user/password/database `yow`/`yow`/`yowrealty`.
+# Published ports avoid common local conflicts (3000, 5433) and can be
+# overridden with YOW_APP_PORT, YOW_POSTGRES_PORT, YOW_NEON_PROXY_PORT, and
+# YOW_NEON_PROXY_E2E_PORT. The credentials below are local-only and
+# intentionally simple. GUI tools should connect to 127.0.0.1:5434 with
+# user/password/database `yow`/`yow`/`yowrealty`.
 services:
   postgres:
     image: postgres:17
@@ -23,7 +25,7 @@ services:
       POSTGRES_PASSWORD: yow
       POSTGRES_DB: yowrealty
     ports:
-      - "127.0.0.1:5433:5432"
+      - "127.0.0.1:${YOW_POSTGRES_PORT:-5434}:5432"
     # The Neon HTTP proxy opens one Postgres connection per in-flight query
     # (production uses Neon's pooler instead). `next build` prerenders listing
     # pages in parallel, so the stock limit of 100 is too low.
@@ -42,12 +44,12 @@ services:
     environment:
       PG_CONNECTION_STRING: postgres://yow:yow@postgres:5432/yowrealty
     ports:
-      - "127.0.0.1:4444:4444"
+      - "127.0.0.1:${YOW_NEON_PROXY_PORT:-4454}:4444"
     depends_on:
       postgres:
         condition: service_healthy
 
-  # Isolated e2e proxy. Playwright uses port 4445 and the `yowrealty_e2e`
+  # Isolated e2e proxy. Playwright uses port 4455 and the `yowrealty_e2e`
   # database, so a test run can reset/seed without touching the developer's
   # `yowrealty` database.
   neon-proxy-e2e:
@@ -56,10 +58,23 @@ services:
     environment:
       PG_CONNECTION_STRING: postgres://yow:yow@postgres:5432/yowrealty_e2e
     ports:
-      - "127.0.0.1:4445:4444"
+      - "127.0.0.1:${YOW_NEON_PROXY_E2E_PORT:-4455}:4444"
     depends_on:
       postgres:
         condition: service_healthy
+
+  # One-shot dependency sync. node_modules is a named volume, so a new package
+  # in package.json would otherwise be missing after `docker compose up`.
+  # This runs before `migrate` and `app`, and no-ops when the lockfile matches.
+  deps:
+    build:
+      context: .
+      target: dev
+    container_name: yow-deps
+    command: ["sh", "./scripts/docker/ensure-deps.sh"]
+    volumes:
+      - .:/app
+      - yow_node_modules:/app/node_modules
 
   # One-shot migration runner. Compose waits for it before starting the app, so
   # the schema is ready on the first request.
@@ -71,9 +86,17 @@ services:
     environment:
       DIRECT_URL: postgres://yow:yow@postgres:5432/yowrealty
     command: ["npm", "run", "db:migrate"]
+    # Bind-mount the working tree like `app` does. Without this the runner uses
+    # the `drizzle/` folder baked into the image at build time, so migrations
+    # added since the last `--build` are silently skipped.
+    volumes:
+      - .:/app
+      - yow_node_modules:/app/node_modules
     depends_on:
       postgres:
         condition: service_healthy
+      deps:
+        condition: service_completed_successfully
 
   app:
     build:
@@ -91,12 +114,14 @@ services:
       DIRECT_URL: postgres://yow:yow@postgres:5432/yowrealty
       NEON_LOCAL_PROXY_URL: http://neon-proxy:4444/sql
     ports:
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:${YOW_APP_PORT:-3001}:3000"
     volumes:
       - .:/app
       - yow_node_modules:/app/node_modules
       - yow_next_cache:/app/.next
     depends_on:
+      deps:
+        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
       neon-proxy:

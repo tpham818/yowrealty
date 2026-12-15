@@ -377,154 +377,590 @@
   },
   "faq": {
     "eyebrow": "Help centre",
-    "title": "Frequently asked questions",
-    "subtitle": "Clear answers about buying, renting, and living in Da Nang — from the first viewing to the keys in your hand.",
+    "title": "Da Nang Real Estate FAQ",
+    "subtitle": "A comprehensive 118-question practical guide to renting, buying, selling, foreign ownership rules, taxes, property management and investing in real estate in Da Nang, Vietnam.",
     "heroImageAlt": "White tropical villa with a private pool",
     "searchLabel": "Search questions",
-    "searchPlaceholder": "Search questions…",
+    "searchPlaceholder": "Search 118 answers…",
     "clearSearch": "Clear search",
     "categoriesLabel": "Browse by topic",
     "matchCount": "{count, plural, =0 {No matching questions} one {# matching question for “{query}”} other {# matching questions for “{query}”}}",
     "noResultsTitle": "No questions match “{query}”",
     "noResultsBody": "Try a different phrase, browse another topic, or contact us and we will answer directly.",
-    "disclaimer": "These answers are general information about the Da Nang market, not legal, tax, or financial advice. Confirm the details of any property with an independent professional before you commit.",
+    "notice": {
+      "scope": "This guide provides educational overview information only and does not constitute formal legal, tax, immigration, financial or investment advice. Property rights and transaction requirements depend on the specific project, legal classification, title documents, buyer status, contract terms and regulations in force on the transaction date.",
+      "reviewed": "Legal review date: 09 December 2026 (aligned with the consolidated 2023 Law on Housing, consolidated 2024 Land Law, 2023 Law on Real Estate Business & Decree 54/2026/ND-CP, and 2026 tax regulations). Note: The revised Housing Law and revised Law on Real Estate Business passed on 21 November 2026 are scheduled to take effect on 01 July 2027 and are not yet in force prior to that date.",
+      "ownership": "Foreign-ownership eligibility in Da Nang is strictly project- and quota-specific; always obtain current written confirmation from the developer or competent authority before paying a deposit."
+    },
+    "noticeLabel": "Important legal disclaimer & editorial scope",
+    "tocTitle": "Table of Contents",
+    "tocLabel": "Table of contents",
+    "questionCount": "{count, plural, one {# question} other {# questions}}",
+    "openAllLabel": "Open all",
+    "closeAllLabel": "Close all",
+    "breadcrumb": {
+      "home": "Home",
+      "hub": "Guides & FAQ",
+      "current": "Da Nang Real Estate FAQ"
+    },
+    "breadcrumbLabel": "Breadcrumb",
     "help": {
       "title": "Still have questions?",
       "description": "Our local team is happy to walk you through the details, from ownership checks to finding the right neighbourhood.",
       "button": "Contact YOW Realty"
     },
     "categories": {
-      "buying": {
-        "label": "Buying a home",
-        "description": "Guidance for finding, offering on, and completing a purchase in Da Nang.",
-        "questions": {
-          "start": {
-            "question": "How do I start looking for a home in Da Nang?",
-            "answer": "Tell us your budget, preferred neighbourhoods, and move-in timing. We shortlist matching homes, arrange viewings in person or by video, and help you compare the total cost of each option before you make an offer."
-          },
-          "foreignBuyers": {
-            "question": "Can foreign buyers purchase property in Da Nang?",
-            "answer": "Yes. Foreign buyers can generally purchase apartments and certain landed homes in Vietnam, subject to eligibility and ownership limits. We confirm what is available for your situation before arranging a viewing."
-          },
-          "costs": {
-            "question": "What costs come on top of the asking price?",
-            "answer": "Budget for transfer tax, registration and notary fees, and any agreed agency fee. New-build purchases may also include maintenance and handover charges. We set out the expected costs in writing before you commit."
-          },
-          "timeline": {
-            "question": "How long does a purchase usually take?",
-            "answer": "A resale apartment can complete in four to eight weeks once terms are agreed. Landed homes and new-build handovers often take longer because of title checks and developer paperwork. We give you a realistic timeline for the specific property."
-          },
-          "remote": {
-            "question": "Can I buy a home without travelling to Vietnam?",
-            "answer": "Often, yes. You may be able to appoint a representative under a power of attorney and complete parts of the process remotely. Requirements vary by seller, bank, and notary, so we confirm the exact steps before you proceed."
-          }
-        }
-      },
       "renting": {
-        "label": "Renting a home",
-        "description": "What to expect when renting a house or apartment here.",
+        "label": "Renting Property & Apartments in Da Nang",
+        "description": "Practical guidance on searching, contracts, deposits and living in a rental in Da Nang.",
         "questions": {
-          "requirements": {
-            "question": "What do I need to rent a home in Da Nang?",
-            "answer": "Most landlords ask for a passport or ID, a visa or residency document where applicable, and a deposit. For longer leases they may also request proof of income or a reference. We prepare the checklist for the home you choose."
+          "q1": {
+            "question": "What types of properties can I rent in Da Nang?",
+            "answer": "Rental options include studios, apartments with one to three or more bedrooms, serviced apartments, houses, villas and selected commercial premises. Availability, permitted use and lease conditions depend on each property's legal classification, building rules and landlord. Browse the current [apartments for rent in Da Nang](/rent) to compare available options."
           },
-          "deposit": {
-            "question": "How much deposit is typical?",
-            "answer": "One to three months' rent is common, depending on the lease length and furnishing. The deposit is usually returned at the end of the tenancy after deductions for damage or unpaid bills. The terms are written into the contract."
+          "q2": {
+            "question": "How much does it cost to rent an apartment in Da Nang?",
+            "answer": "Rent varies by neighbourhood, building, size, furnishing, view, facilities, condition and lease length. As broad planning estimates only, studios may range from US$250–450/month, one-bedroom units US$300–650, two-bedroom units US$450–1,000 and three-bedroom units US$650–1,500. Premium beachfront homes and villas can cost more. These are not live quotations; request a current, unit-specific offer. You can view live asking rents in [apartments for rent in Da Nang](/rent)."
           },
-          "utilities": {
-            "question": "Are utilities included in the rent?",
-            "answer": "Usually not. Electricity, water, internet, and building management fees are typically billed separately. Some serviced apartments include them, so the listing or contract will state what is covered and how usage is metered."
+          "q3": {
+            "question": "What is included in the monthly rent?",
+            "answer": "It depends on the lease. Rent may include furniture, appliances, building management fees, internet, cleaning or facility access. Electricity, water, internet, parking and management charges may be separate. Ask for a written schedule showing every included and excluded item before signing."
           },
-          "leaseTerm": {
-            "question": "Can I rent for just a few months?",
-            "answer": "Yes, short-term rentals are available, especially in serviced apartments. Minimum stays and pricing vary by building and season. Tell us your dates and we will show options that accept a shorter lease."
+          "q4": {
+            "question": "How much should I budget for utilities?",
+            "answer": "Utility costs depend on floor area, occupancy, air-conditioning use, tariffs and provider. Electricity, water, internet and gas are commonly billed separately. Ask for recent bills for the specific unit where possible; do not rely on a generic estimate as a guaranteed monthly cost."
           },
-          "repairs": {
+          "q5": {
+            "question": "Are swimming pools and gyms included?",
+            "answer": "Not always. Some buildings include shared-facility access in the management fee, while others charge membership or usage fees. Confirm whether tenants may use the pool, gym, sauna and other facilities, and whether any fees, opening-hour limits or registration requirements apply."
+          },
+          "q6": {
+            "question": "What is the difference between a residential apartment and a serviced apartment?",
+            "answer": "A residential apartment is generally leased as a home, often directly by its owner. A serviced apartment typically adds services such as reception, housekeeping, linen changes or maintenance support. The actual service package and legal classification must be checked for each property."
+          },
+          "q7": {
+            "question": "What is the minimum rental period in Da Nang?",
+            "answer": "Rental terms are agreed between the landlord and tenant, subject to applicable law and the property's approved use and building rules. Daily, monthly and longer leases may be available in different property types. YOW Realty generally focuses on six- to twelve-month residential leases; shorter stays are subject to availability and suitability."
+          },
+          "q8": {
+            "question": "Can I get a lower rent for a longer lease?",
+            "answer": "Often, but not automatically. Owners may consider the lease term, payment schedule, season, vacancy, tenant profile and advance payment. Compare the total cost and cancellation terms, not only the monthly rent. Any discount should be recorded in the signed agreement."
+          },
+          "q9": {
+            "question": "How much is the rental security deposit?",
+            "answer": "One or two months' rent is a common market arrangement, but the amount is negotiable and depends on the property and landlord. The agreement should state the deposit holder, permitted deductions, refund deadline, inspection process and treatment of unpaid bills or damage beyond fair wear and tear."
+          },
+          "q10": {
+            "question": "When is rent payable?",
+            "answer": "Payment frequency is agreed in the lease. Common arrangements include monthly, quarterly or advance payment. The contract should specify due dates, payment account, currency, bank charges, receipts and consequences of late payment."
+          },
+          "q11": {
+            "question": "Can I reserve an apartment before arriving in Da Nang?",
+            "answer": "Yes, if the owner or authorized representative agrees. Review current photos or video, confirm the exact unit and authority to lease, inspect the draft agreement, verify payment details and obtain a signed reservation document describing the unit, amount, deadline, refund rules and cancellation conditions before transferring money."
+          },
+          "q12": {
+            "question": "Is a reservation deposit refundable?",
+            "answer": "Only as provided by the reservation agreement and applicable law. The document should explain when the deposit is refundable or forfeited, what happens if the owner cannot provide the unit, and whether the reservation can be moved to another date or property. Do not rely on verbal assurances."
+          },
+          "q13": {
+            "question": "Can I end my lease early?",
+            "answer": "Early termination depends on the contract and applicable law. Check notice periods, permitted reasons, penalties, deposit consequences and any landlord breach provisions before signing. Record any later agreement to terminate in writing and arrange a documented handover."
+          },
+          "q14": {
+            "question": "Can the landlord increase the rent during the lease?",
+            "answer": "The landlord must follow the rent and adjustment provisions in the signed contract and applicable law. A fixed-term lease should state whether rent can change, when and by what method. Ask for any proposed variation in writing and do not assume a verbal request changes the contract."
+          },
+          "q15": {
+            "question": "Can I extend my rental contract?",
+            "answer": "Usually, if both parties agree. Contact the landlord around 30–60 days before expiry to discuss the extension term, rent, deposit, inventory, services and any updated temporary-residence procedures. Sign a written extension or replacement agreement."
+          },
+          "q16": {
+            "question": "Can foreigners rent an apartment in Da Nang?",
+            "answer": "Foreign nationals may rent accommodation in Vietnam, subject to immigration and accommodation rules. Landlords or accommodation providers may request a passport and valid immigration information. Confirm that the property can lawfully be used for the intended stay and that the accommodation provider will complete required declarations."
+          },
+          "q17": {
+            "question": "Can a foreign tenant register temporary residence?",
+            "answer": "Foreign guests staying in Vietnam must have their temporary residence declared under immigration rules. The accommodation provider or responsible person generally makes the declaration through the applicable procedure. Tenants should provide accurate passport and entry/visa information and confirm who will complete the filing and when."
+          },
+          "q18": {
+            "question": "Can I pay rent without a Vietnamese bank account?",
+            "answer": "Often yes, if the landlord accepts an alternative method. Payment may be made by an agreed international transfer or other traceable method. Confirm the receiving account, currency, exchange-rate basis, transfer charges and when payment is considered received. Keep payment evidence."
+          },
+          "q19": {
+            "question": "Are pets allowed in rental apartments?",
+            "answer": "Pet policies vary by owner and building. Restrictions may cover species, size, number, common areas, noise or additional cleaning/security deposits. Obtain written owner approval and check building rules before paying a deposit."
+          },
+          "q20": {
+            "question": "Can I rent an apartment for my family?",
+            "answer": "Yes. Consider bedroom count, floor area, lift and fire-safety arrangements, access to schools and healthcare, playgrounds, building security, parking and daily transport. Confirm the maximum permitted occupancy and provide the information required for temporary-residence declarations."
+          },
+          "q21": {
             "question": "Who is responsible for repairs and maintenance?",
-            "answer": "The landlord normally covers structural repairs and major appliances, while small day-to-day items are often the tenant's responsibility. The contract should list who handles what and how quickly repairs are arranged."
+            "answer": "The lease should allocate responsibilities. The landlord is generally expected to address structural or major issues not caused by the tenant, while tenants may be responsible for damage caused by misuse or negligence. Specify response times, emergency contacts, routine maintenance and appliance replacement in writing."
+          },
+          "q22": {
+            "question": "What should I check before signing a rental contract?",
+            "answer": "Verify the landlord's identity and authority to lease; inspect the exact unit; record furniture and appliance condition; confirm rent, deposit, term, payment dates, utilities, management fees, facility access, pets, occupancy, repairs, early termination and temporary-residence arrangements. Attach an inventory and dated photos or video to the handover record."
+          },
+          "q23": {
+            "question": "Can rent or property purchase prices be paid in USD?",
+            "answer": "Do not assume parties may freely quote, list or settle all property transactions in foreign currency. Vietnamese foreign-exchange regulations generally require domestic transactions, listings and payments within Vietnam to be conducted in Vietnamese Dong (VND), unless specifically permitted by law. Contracts and payment schedules should be reviewed against current rules, and purchases must use designated bank accounts and approved channels."
+          },
+          "q24": {
+            "question": "Can I view properties in the evening, on weekends or on public holidays?",
+            "answer": "Viewing schedules depend on YOW Realty's operating hours, owner availability, building management rules and property access. Clients should book in advance, share preferred time slots and reconfirm before travelling. Out-of-hours or public-holiday viewings are not guaranteed unless specifically confirmed."
+          },
+          "q25": {
+            "question": "What information should I prepare for YOW Realty to shortlist suitable properties?",
+            "answer": "For rentals, provide your target move-in date, lease duration, budget, preferred area, number of occupants, bedroom count, furnishing preference, pet requirements and special requests. For purchases, provide your budget, intended use, property type, preferred area, target timeline, payment method and buyer status. Clearer criteria enable faster, more accurate shortlisting."
           }
-        }
+        },
+        "shortLabel": "Renting & apartments"
       },
-      "legal": {
-        "label": "Legal & ownership",
-        "description": "Ownership rules, paperwork, and the process for foreign buyers.",
+      "buying": {
+        "label": "Buying Property in Da Nang & Foreign Ownership Rules",
+        "description": "Purchase conditions, paperwork, ownership terms and rules for foreign buyers.",
         "questions": {
-          "land": {
-            "question": "Can foreigners own land in Vietnam?",
-            "answer": "No. Land is owned by the state and cannot be bought outright by foreign individuals. Foreign buyers can own qualifying apartments or landed homes under Vietnamese housing law, with the building or project still subject to local rules."
+          "q26": {
+            "question": "Why consider buying property in Da Nang?",
+            "answer": "Da Nang offers a coastal lifestyle, an international airport, established residential areas and tourism, commercial and service sectors. These factors may support different residential and investment strategies, but they do not guarantee price growth, rental demand or resale liquidity. Assess each property, its legal status and total costs independently. Browse [properties for sale in Da Nang](/buy) to compare current options."
           },
-          "quota": {
-            "question": "What is the foreign ownership quota?",
-            "answer": "The law limits how many units in a building or homes in a project can be foreign-owned. The available quota differs by property and can change over time. We check the current position for any home you are considering."
+          "q27": {
+            "question": "What types of property are available for purchase?",
+            "answer": "Market offerings include apartments, houses, villas, land-use rights, shophouses, offices, commercial premises, condotels and resort products. These categories do not share the same legal regime. A marketing label is not proof of residential status or eligibility for foreign ownership."
           },
-          "pinkBook": {
-            "question": "What is the pink book, and do I need one?",
-            "answer": "The pink book is the certificate of land use and home ownership. It records the legal owner and the property details. A clear certificate is essential for resale, so we review it as part of every purchase and explain what it covers."
+          "q28": {
+            "question": "Can foreigners buy property in Vietnam?",
+            "answer": "Eligible foreign individuals permitted to enter Vietnam may purchase qualifying commercial housing in approved housing projects, subject to statutory conditions, foreign ownership quotas and national-defence and security restrictions. The right does not extend automatically to every apartment, villa, land plot or tourism property. Verify the exact project and unit before paying a deposit. See our [Foreign Buyer Legal Guide](/blog/foreign-ownership-guide-vietnam) and browse [properties for sale in Da Nang](/buy)."
           },
-          "duration": {
-            "question": "How long can a foreign owner keep a property?",
-            "answer": "Foreign ownership is typically granted for 50 years and can be renewed under current rules. The exact term and renewal conditions depend on the property type and the certificate. We confirm this during due diligence."
+          "q29": {
+            "question": "Can foreigners buy land in Vietnam?",
+            "answer": "Land in Vietnam is owned by the entire people and administered by the State; individuals hold land-use rights under the Land Law. Foreign individuals generally cannot acquire land-use rights as Vietnamese citizens can. A house or apartment purchase does not mean the foreign buyer privately owns the underlying land."
           },
-          "bank": {
-            "question": "Do I need a Vietnamese bank account?",
-            "answer": "It is not always required, but a local account makes payments and utility set-up easier. International transfers must follow Vietnamese banking and currency rules. We can point you to the checks your bank will ask for."
+          "q30": {
+            "question": "What documents does a foreign buyer need?",
+            "answer": "Commonly requested documents include a valid foreign passport and evidence of lawful entry into Vietnam at the relevant time, together with a declaration or documents concerning diplomatic/consular immunity where required. The developer, notary, bank or authority may request additional documents. Confirm the current checklist before signing."
+          },
+          "q31": {
+            "question": "Must a foreign buyer live in Vietnam?",
+            "answer": "Permanent residence in Vietnam is not generally a condition for an eligible foreign individual to own qualifying housing. The buyer must still meet the statutory eligibility and entry-document requirements at the relevant transaction stage. Ownership does not itself grant a visa or residence status."
+          },
+          "q32": {
+            "question": "Can a foreigner own more than one apartment?",
+            "answer": "Foreign ownership is subject to statutory caps. Under the current framework, foreign organizations and individuals may own no more than 30% of apartments in a condominium building. For qualifying detached houses, the limit is generally 250 houses in an area with a population equivalent to a ward. Check the applicable calculation and remaining quota for the specific project."
+          },
+          "q33": {
+            "question": "How long can a foreigner own an apartment in Vietnam?",
+            "answer": "For an eligible foreign individual, the ownership term is generally up to 50 years from the date the ownership certificate is issued, with a possible one-time extension of up to another 50 years subject to the statutory procedure and approval. The certificate records the term. Do not calculate it from the handover date unless the law and certificate support that calculation."
+          },
+          "q34": {
+            "question": "What if a foreign buyer is married to a Vietnamese citizen?",
+            "answer": "Vietnamese housing law provides special treatment for a foreign individual married to a Vietnamese citizen and residing in Vietnam, subject to the statutory conditions. The buyer should obtain advice on marital-property status, residence evidence, the project and the ownership certificate before signing. Do not assume every project or land arrangement automatically qualifies."
+          },
+          "q35": {
+            "question": "Can a foreigner buy directly from another foreign owner?",
+            "answer": "A transfer may be permitted if the property is eligible, the buyer meets the legal conditions, the foreign ownership quota is available and the transfer procedure is satisfied. The buyer's eligibility and the seller's title or SPA status must be checked. Obtain project/developer and legal confirmation before paying."
+          },
+          "q36": {
+            "question": "Can foreigners buy an apartment under construction?",
+            "answer": "Potentially, if the project and unit satisfy the legal conditions for sale and foreign ownership. Review project approvals, land documents, construction and sale eligibility, payment schedule, bank guarantee where required, handover obligations, foreign quota and the developer's obligations to apply for ownership certification. Advertising or a booking form alone is not proof of legal sale eligibility. See also our [Foreign Buyer Legal Guide](/blog/foreign-ownership-guide-vietnam)."
+          },
+          "q37": {
+            "question": "Can a foreigner get a Vietnamese mortgage?",
+            "answer": "Do not assume mortgage financing is available. Each bank applies its own lending policy and assesses borrower status, income, collateral, repayment capacity, immigration documents and applicable banking rules. Obtain written pre-approval and confirm the collateral is acceptable before relying on a loan in your purchase plan."
+          },
+          "q38": {
+            "question": "Does buying property provide a Vietnamese visa or residence card?",
+            "answer": "No. Buying a home does not automatically grant a visa, temporary residence card, permanent residence card or citizenship. Immigration eligibility is assessed separately under immigration law."
+          },
+          "q39": {
+            "question": "What is the difference between freehold and leasehold in Vietnam?",
+            "answer": "These terms can be misleading when applied without reference to Vietnamese law. Land ownership belongs to the entire people; land users hold statutory land-use rights. A housing certificate may record long-term/stable or time-limited ownership/use arrangements depending on the legal category. Foreign residential ownership is generally time-limited. Review the certificate, land-use purpose and project documents rather than relying on a 'freehold' or 'leasehold' label."
+          },
+          "q40": {
+            "question": "What is a Pink Book in Vietnam?",
+            "answer": "'Pink Book' is the common name for the Certificate of Land Use Rights and Ownership of Assets Attached to Land. It records legally recognized information such as the owner, property, land-use rights (where applicable), ownership term and restrictions. The actual certificate and underlying file should be reviewed; the nickname alone does not establish what rights are recorded."
+          },
+          "q41": {
+            "question": "What is an SPA?",
+            "answer": "An SPA is a Sale and Purchase Agreement. It usually identifies the property, price, payment schedule, handover obligations, specifications, warranties, default consequences, termination rights and dispute-resolution terms. Buyers should review the complete agreement and appendices, preferably with independent legal advice, before signing."
+          },
+          "q42": {
+            "question": "Can I buy an apartment before the Pink Book is issued?",
+            "answer": "Yes, qualifying new housing may be sold under an SPA before an ownership certificate is issued. First verify that the property is eligible for sale, the developer has completed the required legal steps, payments follow the lawful schedule and the contract clearly addresses handover and certificate procedures. An SPA is not the same as an issued Pink Book."
+          },
+          "q43": {
+            "question": "What is the difference between a residential apartment and a condotel?",
+            "answer": "A residential apartment is approved as housing and is governed by housing law. A condotel is generally a tourism or commercial accommodation product and is governed by a different legal framework. A condotel should not be marketed as equivalent to a residential apartment or assumed to qualify for a residential Pink Book or foreign residential ownership."
+          },
+          "q44": {
+            "question": "Can foreigners buy beachfront apartments in Da Nang?",
+            "answer": "Potentially, but location near the beach does not determine eligibility. Check the approved project function, land-use purpose, housing classification, public list of projects open to foreign ownership, national-defence and security restrictions, ownership quota and the unit's certification pathway. Some coastal products are tourism accommodation rather than residential housing."
+          },
+          "q45": {
+            "question": "What does a 50-year land-use term mean?",
+            "answer": "It refers to a time-limited land-use arrangement, not automatically the ownership term of every apartment built on that land. A project's land-use term, the apartment's legal classification and a foreign individual's housing ownership term are distinct matters. Check the project's land documents and the buyer's certificate; do not infer one term from another."
+          },
+          "q46": {
+            "question": "Can commercial property be converted into residential housing?",
+            "answer": "Not automatically. A change of approved use may require planning, land, construction, investment and housing approvals from competent authorities. Do not buy a commercial or tourism property on the assumption that it can later be converted into residential housing."
+          },
+          "q47": {
+            "question": "Can I live in my property and also rent it out?",
+            "answer": "This depends on the property's approved function, housing classification, building rules and applicable rental, tax, accommodation and fire-safety requirements. Residential housing may generally be leased subject to those requirements. Tourism products must be operated in accordance with their approved purpose and relevant rules."
+          },
+          "q48": {
+            "question": "What is the difference between net usable area and gross wall-centre area?",
+            "answer": "Net usable area (carpet/clear-span area) generally reflects the internal usable floor space measured according to statutory rules and project records, whereas gross area (wall-centre area) measures to the centreline of external and party walls and is therefore larger. Check how floor area is defined in the contract, floor plans and ownership certificate for each project, and ensure price-per-square-metre comparisons use the same measurement basis."
+          },
+          "q49": {
+            "question": "Can foreigners buy property in Vietnam while staying overseas?",
+            "answer": "The ability to execute a transaction remotely depends on the transaction type, identity verification and signing rules, immigration status, personal documentation, banking regulations, notarization/consular legalization and whether a valid power of attorney is permitted. Do not transfer funds based solely on scanned documents or verbal assurances that every step can be completed remotely; verify each step with the developer, bank, notary and lawyer first."
+          },
+          "q50": {
+            "question": "Do banks guarantee the developer's financial obligations for off-plan housing?",
+            "answer": "For qualifying off-plan housing sales, Vietnamese law provides a bank-guarantee mechanism covering the developer's financial obligations if the unit is not handed over as committed, subject to statutory conditions and scope. Buyers should request the specific guarantee documentation applicable to their project and unit, and carefully review the issuing bank, coverage scope, validity period, claim conditions and exclusions."
+          },
+          "q51": {
+            "question": "Can buyers obtain a bank mortgage to purchase property in Vietnam?",
+            "answer": "Mortgage eligibility depends on nationality and residency status, property classification, income sources, credit profile, collateral acceptability and individual bank policies. Do not assume foreign buyers are automatically eligible or automatically excluded. Consult the lending bank directly to confirm eligibility, loan-to-value ratio, interest rates, tenure, currency and source-of-funds rules before paying a deposit."
+          },
+          "q52": {
+            "question": "How do I distinguish between a residential apartment, a condotel and a serviced apartment when buying?",
+            "answer": "Rely on approved project legal records, land-use purpose, building classification, construction/operating permits and contract terms—not marketing names or promotional brochures. Residential apartments, tourism apartments/condotels and serviced apartments can differ significantly in permitted use, tenure, ownership rights, operational obligations and Pink Book eligibility. Verify project records and seek independent legal advice before paying."
           }
-        }
+        },
+        "shortLabel": "Buying & foreign ownership"
+      },
+      "costs": {
+        "label": "Purchase Costs, Taxes and Ongoing Ownership Fees",
+        "description": "Taxes, fees and costs to budget for when buying and owning property.",
+        "questions": {
+          "q53": {
+            "question": "What costs should I budget for when buying an apartment?",
+            "answer": "Consider the purchase price, VAT where applicable, the apartment maintenance fund where payable, registration fee, certificate/administrative costs, legal review, bank charges, furnishing, renovation, insurance and any agreed brokerage or transaction costs. Ask for an itemized written statement; do not add a flat percentage without checking the transaction structure."
+          },
+          "q54": {
+            "question": "Is VAT payable when buying a new apartment?",
+            "answer": "VAT treatment depends on the taxable components and applicable tax rules. The land-use-right value and other components may receive different treatment. Check whether the quoted price includes VAT, how the taxable amount is calculated and whether the SPA separates the components. Do not automatically add 10% to every advertised price."
+          },
+          "q55": {
+            "question": "What is the apartment maintenance fund?",
+            "answer": "For qualifying apartment sale transactions, the maintenance fund contribution is generally 2% under housing regulations. It is used for maintenance of common areas and shared building systems. Confirm whether it is included in the quoted price, who collects it, when it is due and how it is managed."
+          },
+          "q56": {
+            "question": "What is the registration fee for an ownership certificate?",
+            "answer": "The registration fee for qualifying house and land registration is generally 0.5%, subject to the statutory taxable value, exemptions and the specific registration circumstances. The amount may not simply equal 0.5% of the advertised purchase price. Obtain a transaction-specific calculation from the notary, tax authority or professional adviser."
+          },
+          "q57": {
+            "question": "What ongoing costs should an apartment owner expect?",
+            "answer": "Common costs include management fees, electricity, water, internet, parking, insurance, repairs, furnishing replacement and rental-management fees if the unit is leased. Ask the building management for its current fee schedule and review recent utility bills."
+          },
+          "q58": {
+            "question": "What is a building management fee?",
+            "answer": "It is a recurring charge for operating and maintaining shared parts of a residential building. Depending on the building and applicable rules, it may cover security, lifts, cleaning, waste collection, common lighting, landscaping and administration. Confirm the rate, calculation area, billing cycle and included services."
+          },
+          "q59": {
+            "question": "Do I have to pay annual property tax in Vietnam?",
+            "answer": "Vietnam does not impose one universal annual property tax that can be applied identically to every apartment or house. Land-related financial obligations and other recurring charges depend on the land-use rights, property type and applicable law. Ask for a property-specific review of any recurring obligations."
+          }
+        },
+        "shortLabel": "Costs, taxes & fees"
+      },
+      "rentalTax": {
+        "label": "Rental Income Tax & Invoicing Rules (2026 Update)",
+        "description": "Rental tax obligations, invoices and lease points for corporate tenants.",
+        "questions": {
+          "q60": {
+            "question": "Do I have to pay tax when renting out my apartment?",
+            "answer": "Rental income may create VAT and personal income tax obligations. From 2026, the rules for individual property lessors changed: individuals with annual property-rental revenue not exceeding VND 500 million are generally outside VAT and PIT payment obligations under the relevant rules. Above that threshold, the calculation and filing method depend on the applicable tax regime and the owner's circumstances. Confirm the current rules with a tax professional."
+          },
+          "q61": {
+            "question": "What taxes apply to rental income in 2026?",
+            "answer": "Under the 2026 rules for individual property lessors, VAT is generally calculated at 5% of rental revenue where the threshold is exceeded, while PIT is generally calculated at 5% of the amount exceeding the VND 500 million annual threshold, subject to the detailed rules, aggregation across properties and any applicable election or exception. Business structures and accommodation-service operations may be treated differently. The former business licence tax was abolished from 2026. Obtain tax advice before setting the rent or contract tax clause."
+          },
+          "q62": {
+            "question": "Can a foreign property owner rent out an apartment in Vietnam?",
+            "answer": "A foreign owner may rent out qualifying housing if the ownership and rental are lawful and the owner complies with applicable tax, registration, accommodation-declaration, building and safety requirements. Check the owner's certificate, lease authority, tax status and any restrictions before advertising the unit."
+          },
+          "q63": {
+            "question": "What is an e-invoice or tax invoice for rent?",
+            "answer": "It is an accounting and tax document issued in accordance with invoicing regulations to record a rental transaction where applicable. Whether an invoice can be issued, who issues it, its required contents and applicable tax rates depend on the leasing model, the landlord's legal/tax status and rules in force at the time. Corporate tenants should discuss invoice requirements before signing; do not apply a single flat VAT rate to every case."
+          },
+          "q64": {
+            "question": "What should corporate tenants check in a commercial or residential lease?",
+            "answer": "Corporate tenants should verify the contracting entity and signatory authority, permitted use, lease term, rent, service charges, tax and invoicing obligations, payment conditions, repair responsibilities, signage/fit-out rights, early termination, handover and payment documentation. If claiming tax deductions, confirm requirements with your accounting team or tax adviser before signing."
+          }
+        },
+        "shortLabel": "Rental tax & invoices"
+      },
+      "selling": {
+        "label": "Selling, Transferring and Gifting Property in Vietnam",
+        "description": "Selling, contract transfers, gifts and remitting sale proceeds.",
+        "questions": {
+          "q65": {
+            "question": "Can I sell my apartment in Da Nang?",
+            "answer": "An owner may sell if the property is transferable and the transaction satisfies applicable law. Check the ownership certificate or SPA, mortgage/security interests, outstanding payments, transfer restrictions, tax, management fees and buyer eligibility. Foreign-owned properties require an additional check of the buyer's eligibility and quota."
+          },
+          "q66": {
+            "question": "Can a foreigner sell an apartment to a Vietnamese buyer?",
+            "answer": "Generally, a foreign owner may transfer eligible housing to a Vietnamese buyer, subject to the legal status of the property and completion of the required transfer procedure. Confirm the certificate/SPA, any mortgage, taxes, payment records and contract formalities."
+          },
+          "q67": {
+            "question": "Can a foreigner sell an apartment to another foreigner?",
+            "answer": "Potentially, if the buyer is eligible, the project and unit remain eligible, the foreign ownership quota is not exceeded and the transfer requirements are met. Confirm the buyer's documents and quota status before accepting a deposit."
+          },
+          "q68": {
+            "question": "Can I sell an apartment before receiving the Pink Book?",
+            "answer": "If the purchase is still governed by an SPA, a transfer of the purchase contract may be possible under the applicable statutory procedure and subject to contract status, payment progress, developer/authority requirements and buyer eligibility. This is different from transferring a property for which a certificate has already been issued."
+          },
+          "q69": {
+            "question": "Can I transfer my purchase contract for an apartment under construction?",
+            "answer": "A contract transfer may be permitted where the statutory conditions are met. Check the original contract, payment status, transfer eligibility, developer procedures, buyer qualifications, taxes and required notarization or certification. Do not treat a private assignment as automatically effective."
+          },
+          "q70": {
+            "question": "What tax do I pay when selling property in Vietnam?",
+            "answer": "For resident individuals, personal income tax on a real estate transfer is generally 2% of the transfer price under the 2026 rules, subject to statutory valuation rules, exemptions and the taxpayer's status. Non-resident cases and special transactions should be reviewed separately. Other costs may include registration, notarial, administrative and brokerage fees as agreed."
+          },
+          "q71": {
+            "question": "Who pays the property transfer tax?",
+            "answer": "The seller is generally responsible for personal income tax arising from a transfer. The parties may agree how certain costs are economically allocated, where legally permitted. The contract should clearly identify the party responsible for each tax, fee and filing obligation."
+          },
+          "q72": {
+            "question": "Can I transfer the sale proceeds overseas?",
+            "answer": "An overseas remittance may be possible subject to foreign-exchange, banking, tax and documentation requirements. Keep the purchase and transfer contracts, evidence of original funding, bank statements, tax receipts and ownership documents. Ask the receiving bank in advance for its current document checklist and approval process."
+          },
+          "q73": {
+            "question": "Can I gift or transfer my apartment to a family member?",
+            "answer": "Gifts and inheritance are governed by housing, civil, land and tax rules. The result depends on the relationship, nationality, property classification, title, foreign-ownership restrictions and recipient eligibility. Some qualifying family transfers may receive tax exemptions, but do not assume an exemption applies without checking the exact relationship and documents."
+          }
+        },
+        "shortLabel": "Selling & transfers"
+      },
+      "pinkBook": {
+        "label": "Pink Book, Ownership Certificates and Inheritance",
+        "description": "Pink books, ownership certificates, terms and inheritance.",
+        "questions": {
+          "q74": {
+            "question": "How long does it take to receive a Pink Book?",
+            "answer": "There is no single guaranteed timeline for every project. Processing depends on construction acceptance, completion of the developer's file, payment and handover status, land/project compliance and the competent authority's review. Ask the developer for the current project-specific status and evidence of submission."
+          },
+          "q75": {
+            "question": "What documents are needed to apply for a Pink Book?",
+            "answer": "Depending on the property and applicant, documents may include the SPA or transfer agreement, passport or ID, payment evidence, handover record, marriage documents where relevant and immigration/eligibility documents for a foreign owner. The competent authority may request additional documents."
+          },
+          "q76": {
+            "question": "Can I sell my apartment while waiting for the Pink Book?",
+            "answer": "It depends on whether the transaction is still governed by an SPA or the ownership certificate has been issued. An SPA-stage transfer follows the statutory contract-transfer procedure; a certificated property follows the registered ownership transfer procedure. Confirm the correct route before taking a deposit."
+          },
+          "q77": {
+            "question": "What happens when a foreigner's 50-year ownership term expires?",
+            "answer": "An eligible foreign individual may apply once for an extension of up to another 50 years, subject to the applicable procedure and approval. If an extension is not available or granted, the property must be dealt with under the law. Review the certificate and seek legal advice well before expiry."
+          },
+          "q78": {
+            "question": "Can a foreigner inherit property in Vietnam?",
+            "answer": "Foreign inheritance is recognized, but whether a foreign heir may register ownership depends on the heir's eligibility, the property's classification, foreign ownership quotas and national-defence and security restrictions. In some cases, the heir may receive the value of the property rather than register ownership. Obtain legal advice for the specific estate."
+          }
+        },
+        "shortLabel": "Pink book & inheritance"
       },
       "investment": {
-        "label": "Investment",
-        "description": "Practical context for evaluating a property as an investment.",
+        "label": "Property Investment in Da Nang & Yield Analysis",
+        "description": "Assessing investment opportunities, gross/net yields and holding strategies.",
         "questions": {
-          "market": {
-            "question": "Is Da Nang a good place to invest in property?",
-            "answer": "Da Nang has a diverse economy, a growing expat community, and strong demand for coastal and city-centre homes. That said, returns depend on the specific building, location, and purchase price. We help you compare options rather than rely on averages."
+          "q79": {
+            "question": "Is Da Nang a good city for property investment?",
+            "answer": "Da Nang may offer residential, rental, tourism and commercial opportunities, but suitability depends on price, legal status, location, supply, tenant demand, operating costs, financing and resale liquidity. No investment return or capital appreciation is guaranteed."
           },
-          "yields": {
-            "question": "What rental yield can I expect?",
-            "answer": "Gross yields vary widely by area and property type, and short-term lets carry higher running costs than long leases. We will model income and expenses for a specific home so you can see a realistic range instead of a single headline number."
+          "q80": {
+            "question": "What is the average rental yield in Da Nang?",
+            "answer": "There is no reliable single yield for the whole city. Calculate gross yield as annual rent divided by total acquisition price. For example, VND 20 million monthly rent on a VND 5 billion purchase price equals 4.8% gross yield before expenses. Net yield should deduct vacancy, taxes, management, repairs, furnishing, insurance and other operating costs."
           },
-          "finance": {
-            "question": "Can I get a mortgage as a foreign buyer?",
-            "answer": "Some Vietnamese banks lend to foreign buyers, but eligibility, deposit requirements, and rates differ. Approval is not guaranteed and timing can affect the purchase. We can connect you with lenders to discuss options early."
+          "q81": {
+            "question": "What is the difference between gross yield and net yield?",
+            "answer": "Gross yield compares annual rental income with the purchase price before operating expenses. Net yield deducts operating expenses and should use the full investment cost as the denominator. Net yield is usually more useful for comparing properties, but the assumptions must be consistent."
           },
-          "risks": {
-            "question": "What risks should I watch for?",
-            "answer": "Check the title, the foreign ownership quota, the developer's track record, and the true cost of ownership. Market liquidity and rental demand can also change. Independent legal and tax advice is worth taking before a large commitment."
+          "q82": {
+            "question": "Should I buy for capital appreciation or rental income?",
+            "answer": "Capital appreciation strategies focus on location, infrastructure, supply, market cycle and resale liquidity. Rental strategies focus on tenant demand, achievable rent, occupancy, management, costs and legal suitability for letting. Some properties may offer both, but neither outcome is guaranteed."
           },
-          "tax": {
-            "question": "How is rental income taxed in Vietnam?",
-            "answer": "Rental income is generally subject to personal income tax and value-added tax, with rules depending on the arrangement. Reporting obligations can apply to owners abroad. Please confirm your position with a Vietnamese tax adviser."
+          "q83": {
+            "question": "What is the difference between primary and secondary market property?",
+            "answer": "Primary-market property is typically purchased from a developer and may involve an SPA, construction-stage payments and future handover. Secondary-market property is purchased from an existing owner and may be ready for use, but requires checks of title, mortgages, payment obligations, transferability and actual condition."
+          },
+          "q84": {
+            "question": "What should I check before buying an off-plan property?",
+            "answer": "Review the developer, investment and construction approvals, land status, sale eligibility, payment schedule, bank guarantee where required, foreign-buyer eligibility and quota, specifications, handover date, delay remedies, warranties, certificate obligations and transfer restrictions. Do not rely only on marketing brochures or projected returns."
+          },
+          "q85": {
+            "question": "What is an investment property management service?",
+            "answer": "It is an agreed service to help operate a property, potentially including tenant sourcing, marketing, lease administration, rent collection support, inspections, maintenance coordination, utility administration, reporting and tenant communication. Scope, authority, fees and reporting standards should be recorded in a management agreement."
+          },
+          "q86": {
+            "question": "Can I invest in Da Nang without living in Vietnam?",
+            "answer": "Eligible foreign buyers may own qualifying housing without permanently residing in Vietnam. Remote owners should arrange reliable property management, tax compliance, banking, maintenance, tenant support and a lawful representative where needed. Ownership does not provide immigration rights."
           }
-        }
+        },
+        "shortLabel": "Investment & yields"
       },
-      "living": {
-        "label": "Living in Da Nang",
-        "description": "Everyday life in Da Nang, from neighbourhoods to utilities.",
+      "owners": {
+        "label": "For Property Owners, Landlords & Rental Management",
+        "description": "Rental management, marketing, pricing and landlord responsibilities.",
         "questions": {
-          "costOfLiving": {
-            "question": "What is the cost of living in Da Nang?",
-            "answer": "Da Nang is generally more affordable than Hanoi or Ho Chi Minh City, but costs vary by neighbourhood and lifestyle. Housing, imported groceries, and international schools are the largest variables. We can share typical budgets for the areas you like."
+          "q87": {
+            "question": "Can YOW Realty manage my rental property?",
+            "answer": "YOW Realty can discuss a written service arrangement for marketing, tenant sourcing, viewings, screening, negotiation support, lease coordination, move-in/move-out inspections, rent-collection support, maintenance coordination and tenant communication. The exact services, authority, fees, reporting and liability must be set out in the signed agreement. Learn more about our [property management services](/contact)."
           },
-          "neighbourhoods": {
-            "question": "Which neighbourhoods are best for families or expats?",
-            "answer": "Son Tra and Ngu Hanh Son are popular for beach access and international amenities. Hai Chau offers a central, walkable base, while Hoa Xuan and the western districts suit larger homes and quieter streets. The best fit depends on schools, commute, and budget."
+          "q88": {
+            "question": "How can I list my property with YOW Realty?",
+            "answer": "[Contact YOW Realty](/contact) with the building/project, location, unit details, floor area, bedrooms, furnishing, asking price, availability, photos/videos and relevant ownership or leasing-authority documents. The team can review the information and discuss marketing, tenant or buyer targeting and service terms."
           },
-          "language": {
-            "question": "Do I need to speak Vietnamese?",
-            "answer": "Not to get started, and many landlords and service providers work in English. Learning a few phrases helps with everyday errands and builds goodwill. Our team can handle negotiations and paperwork in Vietnamese and English."
+          "q89": {
+            "question": "What documents should a landlord provide?",
+            "answer": "Depending on the property and service, documents may include the ownership certificate, SPA or other title documents, identity documents, authorization if the person listing is not the owner, inventory, building rules and utility information. Sensitive personal data should be shared securely and only where necessary."
           },
-          "utilities": {
-            "question": "How do I set up utilities and internet?",
-            "answer": "Your landlord or building manager usually helps with electricity, water, and internet. You may need your passport, lease, and a local phone number. Allow a few days after moving in, and confirm the account names and meter readings."
+          "q90": {
+            "question": "Can I authorize YOW Realty to find tenants for me?",
+            "answer": "Owners may appoint YOW Realty for brokerage or rental assistance under a written service agreement. Define marketing authority, asking-price approval, viewing arrangements, negotiation limits, deposit handling, contract coordination, commission, service term and termination rights."
           },
-          "schools": {
-            "question": "Are there international schools in Da Nang?",
-            "answer": "Yes, Da Nang has several international and bilingual schools serving different curricula and age groups. Places can fill up, especially at the start of the school year. Visit campuses and check waiting lists before you commit to a neighbourhood."
+          "q91": {
+            "question": "How does YOW Realty assess the rental price?",
+            "answer": "Pricing may consider current comparable listings, recent transactions where available, project, location, floor, view, layout, size, furnishing, facilities, condition, lease length and seasonal demand. Asking prices are estimates until agreed by the owner and tenant."
+          },
+          "q92": {
+            "question": "How should I prepare my apartment for rent?",
+            "answer": "Clean the unit, test air-conditioning and appliances, check water and drainage, inspect locks and safety equipment, confirm internet, prepare an inventory and document the condition with clear photos or video. Resolve known defects before viewings and disclose material issues."
+          },
+          "q93": {
+            "question": "Does YOW Realty represent landlords and sellers in marketing their property?",
+            "answer": "Yes. Services may include onboarding property files, advising on asking prices, preparing descriptions and visuals, marketing across appropriate channels, screening prospective clients, scheduling viewings, presenting offers and supporting negotiations. The owner retains final approval over price, terms and contract execution unless a specific lawful power of attorney is granted."
+          },
+          "q94": {
+            "question": "How does YOW Realty determine suggested sale or rental prices?",
+            "answer": "Pricing guidance may consider comparable active listings, verified recent transactions where available, location, floor area, floor level, view, furnishing condition, legal status, amenities, building quality and current supply and demand. A suggested price is an indicative market reference, not a formal valuation or a guarantee that the property will sell or lease at that figure."
+          },
+          "q95": {
+            "question": "Does YOW Realty offer photography, video filming or 360-degree virtual tours?",
+            "answer": "YOW Realty can discuss preparing photography, video or virtual tour assets depending on the marketing package and property condition. Shooting schedules, usage rights, privacy boundaries, production costs, content ownership and approved publishing channels should be agreed in advance. Do not assume this is included free of charge unless confirmed in writing."
+          },
+          "q96": {
+            "question": "Can a landlord hire YOW Realty to manage an apartment after a tenant is found?",
+            "answer": "Yes, a separate property management agreement can be arranged. Scope may include payment tracking, tenant communication, periodic inspections, handling repair requests, coordinating vendors, monitoring utility bills and reporting to the owner. The agreement should specify management fees, pre-approved spending limits, response times, incident liability and handover procedures upon termination."
+          },
+          "q97": {
+            "question": "Can YOW Realty manage an apartment if the lease was signed through another agency?",
+            "answer": "This can be considered if the owner has the right to appoint a property manager and the existing lease does not restrict it. We will review the lease, establish tenant communication channels, property access, rent and deposit handling, tax responsibilities, maintenance workflows and reporting to avoid overlap between parties."
+          },
+          "q98": {
+            "question": "Do landlords receive receipts or invoices for repair and maintenance expenses?",
+            "answer": "Landlords should request invoices, receipts or appropriate supporting vouchers from vendors for every expense. Before work begins, quotations, scope of work, approval authority and spending caps should be agreed. The type of voucher issued and its deductibility for accounting or tax purposes depend on the vendor's status and applicable regulations."
           }
-        }
+        },
+        "shortLabel": "Owners & management"
+      },
+      "commercial": {
+        "label": "Commercial, Hospitality, Industrial & Development Land",
+        "description": "Offices, retail, hotels, resorts, industrial property and land.",
+        "questions": {
+          "q99": {
+            "question": "Can YOW Realty help find offices, retail spaces or restaurants?",
+            "answer": "Yes, YOW Realty can handle enquiries for offices, retail units, restaurants and commercial premises within its operating scope. To shortlist accurately, please share your business line, floor area, preferred district, budget, lease term, parking needs, frontage, electrical load capacity and licensing or approved-use requirements. Browse [commercial real estate and land advisory](/buy?types=commercial) for current options."
+          },
+          "q100": {
+            "question": "Does YOW Realty assist clients looking for hotels, resorts or industrial real estate?",
+            "answer": "YOW Realty can accept acquisition, disposal, leasing or opportunity-assessment mandates for hotels, resorts, factories, warehouses and industrial properties on a case-by-case basis. These are specialized assets requiring thorough checks of zoning, land-use purpose, operating licences, financial records and related obligations prior to evaluation."
+          },
+          "q101": {
+            "question": "Does YOW Realty broker land and development projects?",
+            "answer": "YOW Realty can assist in sourcing or marketing land-use rights and project development opportunities within an agreed mandate. Files must be carefully verified for land category, land-use term, master planning, permitted use, road access, infrastructure, transaction restrictions, financial obligations and transfer eligibility. Do not rely solely on marketing materials or verbal introductions. See [commercial real estate and land advisory](/buy?types=commercial)."
+          },
+          "q102": {
+            "question": "Does YOW Realty provide market research and project feasibility reports?",
+            "answer": "Subject to client requirements and available data, YOW Realty can discuss market research, neighbourhood comparisons, competitor benchmarking, price surveys, demand assessments and preliminary commercial feasibility studies. Reports should clearly state their scope, data sources, assumptions, limitations and survey date; they do not replace specialized legal, technical or financial due diligence."
+          }
+        },
+        "shortLabel": "Commercial, hotels & land"
+      },
+      "process": {
+        "label": "Transaction Process & YOW Realty Brokerage Services",
+        "description": "Buying and renting process, agency fees and YOW Realty support.",
+        "questions": {
+          "q103": {
+            "question": "What is the process of buying through YOW Realty?",
+            "answer": "The process typically includes: (1) understanding budget and requirements; (2) shortlisting properties; (3) arranging viewings; (4) reviewing available legal information and buyer eligibility; (5) negotiating price and terms; (6) reviewing the reservation/deposit documents; (7) coordinating the SPA or transfer contract; (8) tracking payment and handover; and (9) agreed post-purchase support. Independent legal and tax advice may be needed. Browse [properties for sale in Da Nang](/buy) to get started."
+          },
+          "q104": {
+            "question": "What is the process of renting through YOW Realty?",
+            "answer": "Submit your requirements, review suitable listings, inspect photos/videos, arrange viewings, select a unit, negotiate terms, review and sign the lease, pay the agreed deposit and rent, complete the condition/inventory record and receive the keys. Confirm temporary-residence arrangements where applicable. Browse [apartments for rent in Da Nang](/rent) to get started."
+          },
+          "q105": {
+            "question": "Can YOW Realty assist overseas buyers remotely?",
+            "answer": "YOW Realty can discuss remote consultations, property information, video viewings, comparisons, price breakdowns and coordination with sellers or developers. Some steps may require the buyer's presence, original documents, notarization, consular legalization or a properly authorized representative. Confirm requirements before committing funds."
+          },
+          "q106": {
+            "question": "What services does YOW Realty provide?",
+            "answer": "YOW Realty supports property sales and resale, long-term apartment rentals, property searches, viewings, market comparisons, investment information, tenant sourcing, marketing and rental-management coordination. The exact scope depends on the written service agreement and the property."
+          },
+          "q107": {
+            "question": "Does YOW Realty work with foreign buyers and tenants?",
+            "answer": "Yes. YOW Realty assists Vietnamese and international clients with property searches, rental enquiries, project information, viewing coordination and transaction support. Legal eligibility and documentation are assessed for each property and client."
+          },
+          "q108": {
+            "question": "Can YOW Realty find a property within my budget?",
+            "answer": "YOW Realty can shortlist available properties based on budget, location, property type, bedroom count, furnishing, ownership eligibility and rental or investment objectives. Availability and asking prices can change; confirm current details before arranging a viewing or payment."
+          },
+          "q109": {
+            "question": "Does YOW Realty provide property investment reports?",
+            "answer": "Subject to available data and an agreed scope, YOW Realty can prepare property comparisons, rental-market summaries, gross-yield calculations, estimated operating costs and risk considerations. Any projections are estimates, not guaranteed outcomes."
+          },
+          "q110": {
+            "question": "How can I contact YOW Realty?",
+            "answer": "Contact YOW Realty through the contact details published on the official website or visit our [contact page](/contact). Include whether you are looking to rent, buy, sell or appoint a property manager, together with your preferred location, budget and timeline so the team can direct your enquiry."
+          },
+          "q111": {
+            "question": "Do tenants have to pay a brokerage fee to YOW Realty?",
+            "answer": "Brokerage fees depend on the property type, lease duration and specific service agreement. Before starting, YOW Realty will clearly confirm the fee-paying party, the fee rate or calculation basis, payment timing and included services. Do not assume all rentals are free of commission or follow a single fee schedule."
+          },
+          "q112": {
+            "question": "How are rental or sales brokerage fees calculated?",
+            "answer": "Fees may be calculated as a percentage of the transaction value, a number of months' rent or a fixed service fee, depending on the asset class and agreement. Do not infer fee rates from other agencies' practices. Both parties should confirm in writing the calculation basis, applicable taxes/charges, trigger event and treatment if a transaction does not complete."
+          },
+          "q113": {
+            "question": "Does YOW Realty represent buyers and tenants during negotiations?",
+            "answer": "YOW Realty can assist with defining criteria, shortlisting and comparing options, arranging viewings, gathering property information, communicating offers and supporting price and term negotiations. The scope of representation, authority to submit offers or commitments on the client's behalf and each party's responsibilities must be clearly set out in the service agreement."
+          }
+        },
+        "shortLabel": "Process & agency fees"
+      },
+      "legalSupport": {
+        "label": "Legal Support & Transaction Risk Management",
+        "description": "Independent legal advice, eligibility checks and transaction risk management.",
+        "questions": {
+          "q114": {
+            "question": "Should I hire a lawyer before buying property in Vietnam?",
+            "answer": "For a significant purchase, independent Vietnamese legal advice is strongly recommended, especially for foreign buyers, off-plan property, SPA transfers, inheritance or complex ownership. A lawyer can review eligibility, title, project documents, contracts, payment obligations and transfer procedures."
+          },
+          "q115": {
+            "question": "Can YOW Realty guarantee that a property will increase in value?",
+            "answer": "No. Property values and rental returns depend on market conditions, economic factors, supply and demand, infrastructure, project delivery, legal status and other risks. YOW Realty can provide available information and assist with comparisons, but does not guarantee capital appreciation, occupancy or investment returns."
+          },
+          "q116": {
+            "question": "How can I verify whether a property is eligible for foreign ownership?",
+            "answer": "Check the current public list of eligible projects issued by the competent Da Nang authority, the project's approved housing classification, land and investment documents, sale eligibility, national-defence and security restrictions, foreign ownership quota and unit-level status. Obtain current written confirmation from the developer or competent authority. A salesperson's verbal assurance is not legal confirmation."
+          },
+          "q117": {
+            "question": "What should I do if a property transaction becomes disputed?",
+            "answer": "Preserve contracts, messages, receipts, bank records and handover evidence. Review the dispute-resolution clause, send any required written notice and consider negotiation or mediation. Seek advice from a qualified Vietnamese lawyer about court or other legally available procedures and applicable deadlines."
+          },
+          "q118": {
+            "question": "How can I protect my deposit when buying property?",
+            "answer": "Verify the recipient's identity and authority, the property's legal status, buyer eligibility and quota; review the deposit agreement; confirm the unit, price, deadlines, refund/forfeiture conditions and who holds the funds; use traceable payment channels; and keep receipts. For off-plan housing, check statutory deposit caps and conditions before paying."
+          }
+        },
+        "shortLabel": "Legal & risk support"
       }
-    }
+    },
+    "sectionPrefix": "Part"
   },
   "legal": {
     "label": "Legal",
@@ -556,7 +992,7 @@
         },
         "contact": {
           "title": "Contact",
-          "body": "Questions about this policy can be sent to infoyowrealty@gmail.com or +84 903 129 374. Our address is 34 Phan Huy Thuc, Son Tra, Da Nang 550000, Vietnam."
+          "body": "Questions about this policy can be sent to infoyowrealty@gmail.com or +84 903 129 374."
         }
       }
     },
@@ -587,7 +1023,7 @@
         },
         "contact": {
           "title": "Contact",
-          "body": "Questions about these terms can be sent to infoyowrealty@gmail.com or +84 903 129 374. Our address is 34 Phan Huy Thuc, Son Tra, Da Nang 550000, Vietnam. These terms are governed by the laws of Vietnam."
+          "body": "Questions about these terms can be sent to infoyowrealty@gmail.com or +84 903 129 374. These terms are governed by the laws of Vietnam."
         }
       }
     }
@@ -601,10 +1037,8 @@
     "terms": "Terms of use",
     "phoneLabel": "Phone",
     "emailLabel": "Email",
-    "addressLabel": "Address",
     "phone": "+84 903 129 374",
     "email": "infoyowrealty@gmail.com",
-    "address": "34 Phan Huy Thuc, Son Tra, Da Nang 550000, Vietnam",
     "copyright": "© {year} YOW Realty",
     "license": "YOW Realty · Da Nang, Vietnam",
     "priceNote": "Prices in USD are approximate."
@@ -635,8 +1069,8 @@
     "blogDescription": "Travel tips, market updates and expert insights for living and investing in Da Nang.",
     "contactTitle": "Contact us",
     "contactDescription": "Contact YOW Realty about buying or renting a home in Da Nang. Call, email, or send us a message.",
-    "faqTitle": "Frequently asked questions",
-    "faqDescription": "Answers about buying, renting, ownership and living in Da Nang with YOW Realty.",
+    "faqTitle": "Da Nang Real Estate FAQ (118 Answers) | Renting, Buying & Investing – YOW Realty",
+    "faqDescription": "Explore 118 practical answers on renting, buying, selling and investing in Da Nang real estate in 2026. Updated foreign ownership rules, taxes, Pink Book and management by YOW Realty.",
     "privacyTitle": "Privacy Policy",
     "privacyDescription": "How YOW Realty collects, uses and protects the information you share with us.",
     "termsTitle": "Terms of Use",

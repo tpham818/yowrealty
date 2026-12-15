@@ -2,11 +2,12 @@
 # Reset the disposable Playwright database and start its Neon HTTP proxy.
 #
 # Only `yowrealty_e2e` is touched. The developer database (`yowrealty`) and the
-# normal `neon-proxy` on port 4444 are left alone. The Playwright webServer runs
+# normal `neon-proxy` on port 4454 are left alone. The Playwright webServer runs
 # this before `db:migrate` and `db:seed`.
 set -euo pipefail
 
 E2E_DB="${E2E_DB_NAME:-yowrealty_e2e}"
+E2E_PROXY_PORT="${YOW_NEON_PROXY_E2E_PORT:-4455}"
 
 if [[ ! "$E2E_DB" =~ ^[a-z_][a-z0-9_]*$ ]]; then
   echo "E2E_DB_NAME must be a simple lowercase Postgres identifier." >&2
@@ -31,4 +32,4 @@ docker compose exec -T postgres createdb -U yow "${E2E_DB}"
 
 docker compose up -d --wait neon-proxy-e2e
 
-echo "Prepared ${E2E_DB} and neon-proxy-e2e on port 4445."
+echo "Prepared ${E2E_DB} and neon-proxy-e2e on port ${E2E_PROXY_PORT}."

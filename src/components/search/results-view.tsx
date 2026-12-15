@@ -93,7 +93,7 @@ export function ResultsView({
         >
           {results.length > 0 ? (
             <>
-              <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3 2xl:grid-cols-4">
+              <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-4">
                 {results.map((listing, index) => (
                   <li
                     key={listing.id}

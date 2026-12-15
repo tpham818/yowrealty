@@ -27,7 +27,7 @@ export function ResultsLoading() {
           </header>
 
           <div className="flex-1 pb-24 lg:overflow-y-auto">
-            <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-3 2xl:grid-cols-4">
+            <ul className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 sm:p-4 lg:grid-cols-4">
               {Array.from({ length: 6 }, (_, index) => (
                 <li key={index} className="min-w-0">
                   <ListingCardSkeleton variant="list" />

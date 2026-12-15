@@ -10,6 +10,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 FROM base AS deps
 COPY package.json package-lock.json ./
 RUN npm ci
+# Record the lockfile hash so the runtime `deps` service can tell whether the
+# shared node_modules volume matches this image.
+RUN node -e "const c=require('node:crypto');const f=require('node:fs');process.stdout.write(c.createHash('sha256').update(f.readFileSync('package-lock.json')).digest('hex'))" > node_modules/.yow-package-lock.sha256
 
 FROM base AS dev
 ENV NODE_ENV=development

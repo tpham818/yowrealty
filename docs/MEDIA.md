@@ -120,3 +120,27 @@ values:
 ```bash
 docker compose restart app
 ```
+
+## Blog article images
+
+Article drafts live in `tickets/output/<id>.json` with an `imageSources` array.
+Source images are reviewed before they go through `media:import-blog`.
+
+```bash
+npm run blog:images -- search "da nang airport terminal"
+npm run blog:images -- audit
+npm run blog:images -- download <image-url> tickets/output/X01-cover.jpg
+```
+
+- `search` queries Openverse (commercial-use licences) and Wikimedia Commons,
+  plus Pexels and Unsplash when `PEXELS_API_KEY` or `UNSPLASH_ACCESS_KEY` is set.
+- `download` fetches an image and crops it to the 3:2 blog ratio.
+- `audit` scans every draft, flags repeated source URLs and near-duplicate
+  images, and writes `tickets/output/image-registry.json`. Run it before
+  importing a batch.
+
+Only commercial-friendly licences are acceptable: Unsplash/Pexels, CC0, CC BY
+or CC BY-SA (credit the creator), or written permission for official/social
+images. Never republish an Instagram or Facebook photo without permission;
+credit alone is not a licence. Record the source URL, creator and licence (or
+the permission) in `imageSources`.

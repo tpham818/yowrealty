@@ -18,9 +18,9 @@ jobs:
       # The build prerenders listing pages, so it needs a seeded Postgres.
       # Unit tests use in-process PGlite and ignore these. Values match the
       # local docker-compose stack, not a secret.
-      DATABASE_URL: postgres://yow:yow@127.0.0.1:5433/yowrealty
-      DIRECT_URL: postgres://yow:yow@127.0.0.1:5433/yowrealty
-      NEON_LOCAL_PROXY_URL: http://127.0.0.1:4444/sql
+      DATABASE_URL: postgres://yow:yow@127.0.0.1:5434/yowrealty
+      DIRECT_URL: postgres://yow:yow@127.0.0.1:5434/yowrealty
+      NEON_LOCAL_PROXY_URL: http://127.0.0.1:4454/sql
     steps:
       - uses: actions/checkout@v4
 

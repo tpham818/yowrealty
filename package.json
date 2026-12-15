@@ -30,6 +30,7 @@
     "media:build": "tsx scripts/build-media.ts",
     "media:import-fixtures": "tsx scripts/import-fixture-media.ts",
     "media:import-blog": "tsx scripts/import-blog-media.ts",
+    "blog:images": "tsx scripts/blog-images.ts",
     "secrets:check": "node scripts/check-secrets.mjs",
     "verify:production": "bash scripts/verify-production.sh",
     "admin:hash": "tsx scripts/hash-admin-password.ts",

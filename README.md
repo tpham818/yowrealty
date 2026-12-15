@@ -47,8 +47,9 @@ npm run db:seed
 npm run dev
 ```
 
-Open <http://localhost:3000>. `/` redirects to `/en`; Vietnamese lives under
-`/vi`. UI copy is in `src/messages/{vi,en}.json`.
+Open <http://localhost:3000> (or <http://localhost:3001> for the Compose app).
+`/` redirects to `/en`; Vietnamese lives under `/vi`. UI copy is in
+`src/messages/{vi,en}.json`.
 
 ## Commands
 
@@ -99,13 +100,19 @@ npm run db:migrate
 npm run db:seed
 ```
 
-- **Database GUI:** host `127.0.0.1`, port `5433`, database `yowrealty`, user
+- **Database GUI:** host `127.0.0.1`, port `5434`, database `yowrealty`, user
   `yow`, password `yow`, SSL off. Connect to Postgres directly, not to the
   `neon-proxy` port.
+- **Ports:** the default host ports are app `3001`, Postgres `5434`,
+  `neon-proxy` `4454`, and `neon-proxy-e2e` `4455`. Override them with
+  `YOW_APP_PORT`, `YOW_POSTGRES_PORT`, `YOW_NEON_PROXY_PORT`, or
+  `YOW_NEON_PROXY_E2E_PORT` (also update `.env.local` for host-run commands).
 - **Schema changes:** run `npm run db:generate`, then
   `docker compose up -d --build`.
 - **Compose app:** `docker compose up -d --build` also runs the app and applies
-  migrations before it starts. Seed once with
+  migrations before it starts. A one-shot `deps` service runs `npm ci` first when
+  `package-lock.json` changed, so new packages land in the shared `node_modules`
+  volume without removing any volumes. Seed once with
   `docker compose exec app npm run db:seed`.
 - **Reset:** `docker compose down` keeps the database; `docker compose down -v`
   deletes the Postgres, `node_modules` and `.next` volumes.
@@ -160,7 +167,7 @@ Seed cover sources live under `scripts/fixtures/blog` and are imported once
 with:
 
 ```bash
-BLOG_IMPORT_DIRECT_URL=postgres://yow:yow@127.0.0.1:5433/yowrealty \
+BLOG_IMPORT_DIRECT_URL=postgres://yow:yow@127.0.0.1:5434/yowrealty \
   npm run media:import-blog
 ```
 

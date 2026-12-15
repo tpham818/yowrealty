@@ -4,9 +4,11 @@ const PORT = 3100;
 
 // Disposable e2e database and proxy. Playwright resets and seeds this database
 // before the build, so the developer's `yowrealty` database and the normal
-// `neon-proxy` on port 4444 are never touched.
-const E2E_DATABASE_URL = "postgres://yow:yow@127.0.0.1:5433/yowrealty_e2e";
-const E2E_PROXY_URL = "http://127.0.0.1:4445/sql";
+// `neon-proxy` on port 4454 are never touched.
+const POSTGRES_PORT = process.env.YOW_POSTGRES_PORT ?? "5434";
+const E2E_PROXY_PORT = process.env.YOW_NEON_PROXY_E2E_PORT ?? "4455";
+const E2E_DATABASE_URL = `postgres://yow:yow@127.0.0.1:${POSTGRES_PORT}/yowrealty_e2e`;
+const E2E_PROXY_URL = `http://127.0.0.1:${E2E_PROXY_PORT}/sql`;
 
 /**
  * Public production smoke suite. The webServer command resets the disposable

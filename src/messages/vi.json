@@ -377,154 +377,590 @@
   },
   "faq": {
     "eyebrow": "Trung tâm hỗ trợ",
-    "title": "Câu hỏi thường gặp",
-    "subtitle": "Giải đáp rõ ràng về mua nhà, thuê nhà và sinh sống tại Đà Nẵng — từ buổi xem nhà đầu tiên đến khi nhận chìa khóa.",
+    "title": "Câu hỏi thường gặp về bất động sản Đà Nẵng",
+    "subtitle": "Hướng dẫn toàn diện 118 câu hỏi & giải đáp thực tế về thuê, mua, bán, pháp lý sở hữu người nước ngoài, thuế, quản lý vận hành và đầu tư bất động sản tại Đà Nẵng, Việt Nam.",
     "heroImageAlt": "Biệt thự nhiệt đới màu trắng có hồ bơi riêng",
     "searchLabel": "Tìm câu hỏi",
-    "searchPlaceholder": "Tìm câu hỏi…",
+    "searchPlaceholder": "Tìm câu hỏi trong 118 giải đáp…",
     "clearSearch": "Xóa tìm kiếm",
     "categoriesLabel": "Chọn chủ đề",
     "matchCount": "{count} câu hỏi phù hợp với “{query}”",
     "noResultsTitle": "Không có câu hỏi nào khớp với “{query}”",
-    "noResultsBody": "Hãy thử cụm từ khác, chọn chủ đề khác hoặc liên hệ để chúng tôi trả lời trực tiếp.",
-    "disclaimer": "Các câu trả lời chỉ mang tính thông tin chung về thị trường Đà Nẵng, không thay thế tư vấn pháp lý, thuế hoặc tài chính. Vui lòng xác nhận thông tin bất động sản với chuyên gia độc lập trước khi quyết định.",
+    "noResultsBody": "Hãy thử cụm từ khác, chọn chuyên mục khác hoặc liên hệ để chúng tôi trả lời trực tiếp.",
+    "notice": {
+      "scope": "Tài liệu này cung cấp thông tin tham khảo tổng quan, không thay thế tư vấn pháp lý, thuế, xuất nhập cảnh, tài chính hoặc đầu tư chuyên sâu. Quyền sở hữu và điều kiện giao dịch phụ thuộc vào hồ sơ từng dự án, phân loại bất động sản, giấy tờ sở hữu, tư cách người mua, hợp đồng và quy định pháp luật có hiệu lực tại thời điểm giao dịch.",
+      "reviewed": "Mốc rà soát pháp lý: 09/12/2026 (đối chiếu Luật Nhà ở 2023 hợp nhất 2026, Luật Đất đai 2024 hợp nhất 2026, Luật Kinh doanh bất động sản 2023 & Nghị định 54/2026/NĐ-CP, cùng quy định thuế 2026). Lưu ý: Luật Nhà ở sửa đổi và Luật Kinh doanh BĐS sửa đổi thông qua ngày 21/11/2026 dự kiến có hiệu lực từ 01/07/2027 và chưa áp dụng trước ngày này.",
+      "ownership": "Điều kiện sở hữu nhà ở của người nước ngoài tại Đà Nẵng phụ thuộc từng dự án và hạn mức thực tế tại thời điểm giao dịch; cần có văn bản xác nhận hiện hành từ chủ đầu tư hoặc cơ quan có thẩm quyền trước khi đặt cọc."
+    },
+    "noticeLabel": "Lưu ý pháp lý & phạm vi thông tin",
+    "tocTitle": "Mục lục nhanh",
+    "tocLabel": "Mục lục chuyên mục",
+    "questionCount": "{count} câu hỏi",
+    "openAllLabel": "Mở tất cả",
+    "closeAllLabel": "Đóng tất cả",
+    "breadcrumb": {
+      "home": "Trang chủ",
+      "hub": "Kiến thức & FAQ",
+      "current": "FAQ Bất động sản Đà Nẵng"
+    },
+    "breadcrumbLabel": "Đường dẫn",
     "help": {
       "title": "Bạn vẫn còn thắc mắc?",
       "description": "Đội ngũ địa phương của chúng tôi sẵn sàng cùng bạn làm rõ từng chi tiết, từ kiểm tra quyền sở hữu đến chọn khu vực sinh sống phù hợp.",
       "button": "Liên hệ YOW Realty"
     },
     "categories": {
-      "buying": {
-        "label": "Mua nhà",
-        "description": "Hướng dẫn từ tìm nhà, đàm phán đến hoàn tất giao dịch tại Đà Nẵng.",
-        "questions": {
-          "start": {
-            "question": "Tôi nên bắt đầu tìm nhà ở Đà Nẵng như thế nào?",
-            "answer": "Hãy cho chúng tôi biết ngân sách, khu vực bạn thích và thời điểm dọn vào. Chúng tôi sẽ chọn lọc những căn phù hợp, sắp xếp xem nhà trực tiếp hoặc qua video, và giúp bạn so sánh tổng chi phí của từng phương án trước khi đưa ra đề nghị."
-          },
-          "foreignBuyers": {
-            "question": "Người nước ngoài có thể mua bất động sản tại Đà Nẵng không?",
-            "answer": "Có. Người nước ngoài thường có thể mua căn hộ và một số loại nhà gắn liền với đất tại Việt Nam, tùy điều kiện và hạn mức sở hữu. Chúng tôi sẽ xác nhận những lựa chọn phù hợp với trường hợp của bạn trước khi sắp xếp xem nhà."
-          },
-          "costs": {
-            "question": "Ngoài giá bán, tôi cần chuẩn bị những khoản phí nào?",
-            "answer": "Bạn nên dự trù thuế chuyển nhượng, phí đăng bộ và công chứng, cùng phí môi giới nếu có thỏa thuận. Với nhà mới, có thể phát sinh phí bảo trì và chi phí bàn giao. Chúng tôi sẽ liệt kê các khoản dự kiến bằng văn bản trước khi bạn quyết định."
-          },
-          "timeline": {
-            "question": "Một giao dịch mua nhà thường mất bao lâu?",
-            "answer": "Với căn hộ đã qua sử dụng, giao dịch có thể hoàn tất trong bốn đến tám tuần sau khi thống nhất điều khoản. Nhà gắn liền với đất và nhà mới thường lâu hơn do phải kiểm tra giấy tờ và hồ sơ chủ đầu tư. Chúng tôi sẽ đưa ra tiến độ thực tế cho từng bất động sản."
-          },
-          "remote": {
-            "question": "Tôi có thể mua nhà mà không đến Việt Nam không?",
-            "answer": "Trong nhiều trường hợp, có. Bạn có thể ủy quyền cho người đại diện và hoàn tất một phần thủ tục từ xa. Yêu cầu cụ thể tùy thuộc bên bán, ngân hàng và văn phòng công chứng, nên chúng tôi sẽ xác nhận từng bước trước khi tiến hành."
-          }
-        }
-      },
       "renting": {
-        "label": "Thuê nhà",
-        "description": "Những điều cần biết khi thuê nhà hoặc căn hộ tại Đà Nẵng.",
+        "label": "Thuê bất động sản & Căn hộ tại Đà Nẵng",
+        "description": "Thông tin thực tế về tìm thuê, hợp đồng, tiền cọc và sinh hoạt trong căn hộ cho thuê tại Đà Nẵng.",
         "questions": {
-          "requirements": {
-            "question": "Tôi cần gì để thuê nhà tại Đà Nẵng?",
-            "answer": "Hầu hết chủ nhà yêu cầu hộ chiếu hoặc giấy tờ tùy thân, giấy tờ thị thực hoặc cư trú nếu có, và tiền đặt cọc. Với hợp đồng dài hạn, họ có thể đề nghị chứng minh thu nhập hoặc người giới thiệu. Chúng tôi sẽ chuẩn bị danh sách giấy tờ cho căn nhà bạn chọn."
+          "q1": {
+            "question": "Đà Nẵng có những loại hình bất động sản cho thuê nào?",
+            "answer": "Các lựa chọn cho thuê tại Đà Nẵng gồm căn hộ studio, căn hộ từ một đến ba phòng ngủ hoặc nhiều hơn, căn hộ dịch vụ, nhà ở riêng lẻ, biệt thự và một số mặt bằng thương mại. Tình trạng trống, mục đích sử dụng được phép và điều kiện thuê phụ thuộc vào phân loại pháp lý của từng bất động sản, nội quy tòa nhà và thỏa thuận với chủ nhà. Bạn có thể xem [danh sách căn hộ cho thuê tại Đà Nẵng](/rent) để tham khảo các lựa chọn hiện có."
           },
-          "deposit": {
-            "question": "Tiền đặt cọc thường là bao nhiêu?",
-            "answer": "Thông thường là một đến ba tháng tiền thuê, tùy thời hạn hợp đồng và mức độ nội thất. Tiền cọc thường được hoàn trả khi kết thúc thuê sau khi trừ hư hỏng hoặc hóa đơn chưa thanh toán. Các điều khoản này được ghi rõ trong hợp đồng."
+          "q2": {
+            "question": "Chi phí thuê căn hộ tại Đà Nẵng là bao nhiêu?",
+            "answer": "Giá thuê phụ thuộc vào khu vực, tòa nhà, diện tích, nội thất, tầm nhìn, tiện ích, tình trạng căn hộ và thời hạn thuê. Mức tham khảo để lập ngân sách: studio khoảng 250–450 USD/tháng; căn hộ 1 phòng ngủ khoảng 300–650 USD; 2 phòng ngủ khoảng 450–1.000 USD; 3 phòng ngủ khoảng 650–1.500 USD. Căn hộ ven biển cao cấp và biệt thự có thể có giá cao hơn. Đây không phải báo giá theo thời gian thực; vui lòng yêu cầu báo giá hiện tại cho từng căn cụ thể. Bạn có thể xem [căn hộ cho thuê Đà Nẵng](/rent) để tham khảo giá chào hiện tại."
           },
-          "utilities": {
-            "question": "Tiền thuê đã bao gồm điện nước chưa?",
-            "answer": "Thường là chưa. Điện, nước, internet và phí quản lý tòa nhà thường được tính riêng. Một số căn hộ dịch vụ đã bao gồm các khoản này, nên trong tin đăng hoặc hợp đồng sẽ ghi rõ phạm vi và cách tính."
+          "q3": {
+            "question": "Giá thuê hàng tháng bao gồm những khoản nào?",
+            "answer": "Điều này tùy thuộc hợp đồng thuê. Tiền thuê có thể bao gồm nội thất, thiết bị gia dụng, phí quản lý tòa nhà, internet, vệ sinh hoặc quyền sử dụng tiện ích. Điện, nước, internet, chỗ đậu xe và phí quản lý cũng có thể được tính riêng. Trước khi ký hợp đồng, hãy yêu cầu bảng liệt kê bằng văn bản tất cả khoản đã bao gồm và chưa bao gồm."
           },
-          "leaseTerm": {
-            "question": "Tôi có thể thuê chỉ vài tháng không?",
-            "answer": "Có, đặc biệt là căn hộ dịch vụ. Thời gian thuê tối thiểu và giá có thể khác nhau theo tòa nhà và mùa. Hãy cho chúng tôi biết thời gian bạn cần, chúng tôi sẽ gợi ý các lựa chọn chấp nhận hợp đồng ngắn hạn."
+          "q4": {
+            "question": "Tôi nên dự trù bao nhiêu tiền điện, nước và các chi phí tiện ích?",
+            "answer": "Chi phí tiện ích phụ thuộc vào diện tích, số người ở, mức sử dụng điều hòa, biểu giá và nhà cung cấp dịch vụ. Điện, nước, internet và gas thường được tính riêng. Nếu có thể, hãy yêu cầu xem hóa đơn gần nhất của chính căn hộ đó; không nên xem một mức ước tính chung là chi phí cố định được bảo đảm."
           },
-          "repairs": {
-            "question": "Ai chịu trách nhiệm sửa chữa và bảo trì?",
-            "answer": "Chủ nhà thường chịu các hạng mục kết cấu và thiết bị lớn, còn các vật dụng nhỏ hằng ngày thường do người thuê lo. Hợp đồng nên ghi rõ ai phụ trách việc gì và thời gian xử lý sửa chữa."
+          "q5": {
+            "question": "Hồ bơi và phòng gym có nằm trong giá thuê không?",
+            "answer": "Không phải lúc nào cũng có. Một số tòa nhà bao gồm quyền sử dụng tiện ích chung trong phí quản lý, trong khi những nơi khác thu phí thành viên hoặc phí sử dụng. Cần xác nhận người thuê có được sử dụng hồ bơi, phòng gym, sauna và các tiện ích khác hay không; đồng thời hỏi rõ phí phát sinh, giờ hoạt động và yêu cầu đăng ký (nếu có)."
+          },
+          "q6": {
+            "question": "Căn hộ ở thông thường khác căn hộ dịch vụ như thế nào?",
+            "answer": "Căn hộ ở thông thường được thiết kế chủ yếu để cư trú và thường được thuê trực tiếp từ chủ sở hữu. Căn hộ dịch vụ thường có thêm các dịch vụ như lễ tân, dọn phòng, thay ga khăn hoặc hỗ trợ bảo trì. Cần kiểm tra gói dịch vụ thực tế và phân loại pháp lý của từng bất động sản."
+          },
+          "q7": {
+            "question": "Thời hạn thuê tối thiểu tại Đà Nẵng là bao lâu?",
+            "answer": "Thời hạn thuê do chủ nhà và người thuê thỏa thuận, phù hợp với pháp luật, công năng được phê duyệt của bất động sản và nội quy tòa nhà. Tùy loại hình, thị trường có thể có hợp đồng theo ngày, theo tháng hoặc dài hạn. YOW Realty tập trung chủ yếu vào hợp đồng thuê nhà ở từ 6–12 tháng; các nhu cầu ngắn hạn phụ thuộc vào tình trạng trống và tính phù hợp của từng căn."
+          },
+          "q8": {
+            "question": "Thuê dài hạn có được giảm giá không?",
+            "answer": "Thông thường có thể thương lượng, nhưng không mặc nhiên được giảm. Chủ nhà có thể cân nhắc thời hạn thuê, lịch thanh toán, mùa cao điểm/thấp điểm, tình trạng trống, hồ sơ người thuê và việc thanh toán trước. Hãy so sánh tổng chi phí và điều kiện hủy hợp đồng, không chỉ mức giá hàng tháng. Mọi ưu đãi cần được ghi nhận trong hợp đồng đã ký."
+          },
+          "q9": {
+            "question": "Tiền đặt cọc thuê nhà thường là bao nhiêu?",
+            "answer": "Mức đặt cọc tương đương một hoặc hai tháng tiền thuê là thông lệ phổ biến trên thị trường, nhưng số tiền cụ thể có thể thương lượng tùy căn hộ và chủ nhà. Hợp đồng cần nêu rõ bên giữ tiền cọc, các trường hợp được khấu trừ, thời hạn hoàn trả, quy trình kiểm tra nhà và cách xử lý hóa đơn chưa thanh toán hoặc hư hỏng vượt quá hao mòn thông thường."
+          },
+          "q10": {
+            "question": "Khi nào tôi phải thanh toán tiền thuê?",
+            "answer": "Kỳ hạn thanh toán được thỏa thuận trong hợp đồng. Các hình thức phổ biến gồm thanh toán hàng tháng, hàng quý hoặc trả trước. Hợp đồng cần quy định ngày đến hạn, tài khoản nhận tiền, loại tiền thanh toán, phí ngân hàng, chứng từ thanh toán và hậu quả của việc thanh toán trễ."
+          },
+          "q11": {
+            "question": "Tôi có thể đặt thuê căn hộ trước khi đến Đà Nẵng không?",
+            "answer": "Có, nếu chủ nhà hoặc người đại diện hợp pháp đồng ý. Trước khi chuyển tiền, hãy xem hình ảnh hoặc video mới nhất, xác nhận đúng căn hộ và thẩm quyền cho thuê của người nhận tiền, xem dự thảo hợp đồng, kiểm tra thông tin thanh toán và nhận văn bản đặt chỗ có chữ ký, ghi rõ căn hộ, số tiền, thời hạn, điều kiện hoàn tiền và hủy đặt chỗ."
+          },
+          "q12": {
+            "question": "Tiền đặt chỗ thuê căn hộ có được hoàn lại không?",
+            "answer": "Việc hoàn tiền phụ thuộc vào thỏa thuận đặt chỗ bằng văn bản và quy định pháp luật áp dụng. Văn bản cần nêu rõ trường hợp được hoàn hoặc bị mất tiền cọc, cách xử lý nếu chủ nhà không thể bàn giao căn hộ và việc có được chuyển đặt chỗ sang ngày hoặc căn khác hay không. Không nên chỉ dựa vào cam kết bằng lời nói."
+          },
+          "q13": {
+            "question": "Tôi có thể chấm dứt hợp đồng thuê trước thời hạn không?",
+            "answer": "Việc chấm dứt trước hạn phụ thuộc vào hợp đồng và pháp luật áp dụng. Trước khi ký, hãy kiểm tra thời hạn báo trước, lý do được phép chấm dứt, khoản phạt, việc xử lý tiền cọc và các trường hợp chủ nhà vi phạm nghĩa vụ. Mọi thỏa thuận chấm dứt sau đó nên được lập thành văn bản và có biên bản bàn giao."
+          },
+          "q14": {
+            "question": "Chủ nhà có được tăng giá thuê trong thời hạn hợp đồng không?",
+            "answer": "Chủ nhà phải tuân thủ mức giá thuê và điều khoản điều chỉnh giá đã thỏa thuận trong hợp đồng cũng như pháp luật áp dụng. Hợp đồng có thời hạn cố định nên nêu rõ tiền thuê có được điều chỉnh hay không, thời điểm và phương thức điều chỉnh. Hãy yêu cầu mọi đề xuất thay đổi bằng văn bản; không mặc nhiên xem yêu cầu bằng lời nói là sửa đổi hợp đồng."
+          },
+          "q15": {
+            "question": "Tôi có thể gia hạn hợp đồng thuê nhà không?",
+            "answer": "Thông thường có thể nếu hai bên thống nhất. Nên liên hệ chủ nhà khoảng 30–60 ngày trước ngày hết hạn để trao đổi về thời gian gia hạn, giá thuê, tiền cọc, danh mục tài sản, dịch vụ và thủ tục khai báo tạm trú cập nhật (nếu có). Việc gia hạn hoặc ký hợp đồng mới cần được lập thành văn bản."
+          },
+          "q16": {
+            "question": "Người nước ngoài có được thuê căn hộ tại Đà Nẵng không?",
+            "answer": "Người nước ngoài được thuê chỗ ở tại Việt Nam nếu đáp ứng các quy định về xuất nhập cảnh và lưu trú. Chủ nhà hoặc đơn vị cung cấp chỗ ở có thể yêu cầu hộ chiếu và thông tin giấy tờ nhập cảnh hợp lệ. Cần xác nhận bất động sản được phép sử dụng cho mục đích lưu trú dự kiến và bên cung cấp chỗ ở sẽ thực hiện các thủ tục khai báo bắt buộc."
+          },
+          "q17": {
+            "question": "Người thuê là người nước ngoài có phải khai báo tạm trú không?",
+            "answer": "Người nước ngoài lưu trú tại Việt Nam phải được khai báo tạm trú theo quy định về xuất nhập cảnh. Cơ sở lưu trú hoặc người chịu trách nhiệm về chỗ ở thường thực hiện việc khai báo theo thủ tục áp dụng. Người thuê cần cung cấp chính xác thông tin hộ chiếu, giấy tờ nhập cảnh/thị thực và xác nhận rõ ai sẽ thực hiện khai báo, vào thời điểm nào."
+          },
+          "q18": {
+            "question": "Tôi có thể trả tiền thuê nhà khi chưa có tài khoản ngân hàng Việt Nam không?",
+            "answer": "Trong nhiều trường hợp có thể, nếu chủ nhà chấp nhận phương thức khác. Việc thanh toán có thể thực hiện bằng chuyển khoản quốc tế hoặc phương thức có thể đối soát khác theo thỏa thuận. Hãy xác nhận tài khoản nhận tiền, loại tiền, tỷ giá áp dụng, phí chuyển tiền và thời điểm khoản thanh toán được xem là đã nhận. Luôn lưu lại chứng từ."
+          },
+          "q19": {
+            "question": "Căn hộ cho thuê có cho phép nuôi thú cưng không?",
+            "answer": "Chính sách thú cưng tùy thuộc vào chủ nhà và quy định của từng tòa nhà. Hạn chế có thể liên quan đến loài, kích thước, số lượng, khu vực sử dụng chung, tiếng ồn hoặc khoản cọc vệ sinh/bảo đảm bổ sung. Hãy xin chấp thuận bằng văn bản của chủ nhà và kiểm tra nội quy tòa nhà trước khi đặt cọc."
+          },
+          "q20": {
+            "question": "Tôi có thể thuê căn hộ cho gia đình không?",
+            "answer": "Có. Khi lựa chọn, nên cân nhắc số phòng ngủ, diện tích, thang máy và an toàn phòng cháy chữa cháy, khoảng cách đến trường học và cơ sở y tế, sân chơi, an ninh tòa nhà, chỗ đậu xe và phương tiện đi lại hàng ngày. Hãy xác nhận số người ở tối đa được phép và cung cấp thông tin cần thiết để khai báo tạm trú."
+          },
+          "q21": {
+            "question": "Ai chịu trách nhiệm sửa chữa và bảo trì căn hộ?",
+            "answer": "Hợp đồng thuê nên phân định rõ trách nhiệm. Nhìn chung, chủ nhà cần xử lý các vấn đề kết cấu hoặc hư hỏng lớn không do lỗi của người thuê; người thuê có thể phải chịu trách nhiệm đối với thiệt hại do sử dụng sai cách hoặc sơ suất. Nên ghi rõ thời gian phản hồi, số liên hệ khẩn cấp, bảo trì định kỳ và trách nhiệm thay thế thiết bị."
+          },
+          "q22": {
+            "question": "Tôi cần kiểm tra những gì trước khi ký hợp đồng thuê?",
+            "answer": "Xác minh danh tính và quyền cho thuê của chủ nhà; kiểm tra đúng căn hộ; ghi nhận tình trạng nội thất, thiết bị; xác nhận tiền thuê, tiền cọc, thời hạn, ngày thanh toán, điện nước, phí quản lý, quyền sử dụng tiện ích, thú cưng, số người ở, sửa chữa, chấm dứt trước hạn và khai báo tạm trú. Nên đính kèm danh mục tài sản cùng hình ảnh/video có ngày ghi nhận vào biên bản bàn giao."
+          },
+          "q23": {
+            "question": "Có thể thanh toán tiền thuê hoặc tiền mua bất động sản bằng USD không?",
+            "answer": "Không nên mặc định rằng các bên được tự do niêm yết và thanh toán mọi giao dịch bất động sản bằng ngoại tệ. Quy định quản lý ngoại hối có thể yêu cầu giao dịch, niêm yết hoặc thanh toán trong lãnh thổ Việt Nam bằng đồng Việt Nam, trừ trường hợp được pháp luật cho phép. Hợp đồng và lịch thanh toán cần được rà soát theo quy định hiện hành; với giao dịch mua bán, nên sử dụng đúng tài khoản và phương thức thanh toán được hướng dẫn."
+          },
+          "q24": {
+            "question": "Tôi có thể xem bất động sản vào buổi tối, cuối tuần hoặc ngày lễ không?",
+            "answer": "Lịch xem phụ thuộc lịch làm việc của YOW Realty, chủ sở hữu, ban quản lý và khả năng tiếp cận bất động sản. Khách hàng nên đặt lịch trước, cung cấp khung giờ mong muốn và xác nhận lại trước khi di chuyển. Lịch xem ngoài giờ hoặc ngày nghỉ không được bảo đảm nếu chưa có xác nhận cụ thể."
+          },
+          "q25": {
+            "question": "Tôi cần chuẩn bị thông tin gì để YOW Realty tìm bất động sản phù hợp?",
+            "answer": "Với nhu cầu thuê, hãy cung cấp ngày nhận nhà, thời hạn, ngân sách, khu vực, số người ở, số phòng ngủ, nội thất, thú cưng và yêu cầu đặc biệt. Với nhu cầu mua, hãy cung cấp ngân sách, mục đích sử dụng, loại hình, khu vực, thời gian dự kiến, phương thức thanh toán và tư cách người mua. Thông tin càng rõ, danh sách đề xuất càng sát nhu cầu."
           }
-        }
+        },
+        "shortLabel": "Thuê nhà & căn hộ"
       },
-      "legal": {
-        "label": "Pháp lý & quyền sở hữu",
-        "description": "Quy định sở hữu, giấy tờ và quy trình dành cho người nước ngoài.",
+      "buying": {
+        "label": "Mua bất động sản tại Đà Nẵng & Quy định cho người nước ngoài",
+        "description": "Điều kiện mua nhà, giấy tờ, thời hạn sở hữu và quy định dành cho người nước ngoài.",
         "questions": {
-          "land": {
-            "question": "Người nước ngoài có được sở hữu đất tại Việt Nam không?",
-            "answer": "Không. Đất đai thuộc sở hữu toàn dân do Nhà nước quản lý và cá nhân nước ngoài không thể mua đất. Người nước ngoài có thể sở hữu căn hộ hoặc nhà ở đủ điều kiện theo pháp luật về nhà ở, trong khi tòa nhà hoặc dự án vẫn phải tuân thủ quy định địa phương."
+          "q26": {
+            "question": "Vì sao nên cân nhắc mua bất động sản tại Đà Nẵng?",
+            "answer": "Đà Nẵng có lợi thế về môi trường sống ven biển, sân bay quốc tế, các khu dân cư hiện hữu và lĩnh vực du lịch, thương mại, dịch vụ. Những yếu tố này có thể tạo ra các cơ hội nhà ở và đầu tư khác nhau, nhưng không bảo đảm giá tăng, nhu cầu thuê hay khả năng bán lại. Cần đánh giá riêng từng bất động sản, tình trạng pháp lý và tổng chi phí. Bạn có thể xem [bất động sản đang bán tại Đà Nẵng](/buy) để tham khảo các lựa chọn hiện có."
           },
-          "quota": {
-            "question": "Hạn mức sở hữu của người nước ngoài là gì?",
-            "answer": "Pháp luật giới hạn số căn trong một tòa nhà hoặc số nhà trong một dự án được người nước ngoài sở hữu. Hạn mức còn lại khác nhau theo từng bất động sản và có thể thay đổi theo thời gian. Chúng tôi sẽ kiểm tra tình trạng hiện tại cho căn nhà bạn quan tâm."
+          "q27": {
+            "question": "Có những loại bất động sản nào được chào bán tại Đà Nẵng?",
+            "answer": "Thị trường có căn hộ, nhà ở, biệt thự, quyền sử dụng đất, shophouse, văn phòng, mặt bằng thương mại, condotel và sản phẩm nghỉ dưỡng. Các loại hình này không cùng chịu một chế độ pháp lý. Tên gọi trong quảng cáo không phải bằng chứng xác nhận bất động sản là nhà ở hoặc đủ điều kiện cho người nước ngoài sở hữu."
           },
-          "pinkBook": {
-            "question": "Sổ hồng là gì và tôi có cần không?",
-            "answer": "Sổ hồng là giấy chứng nhận quyền sử dụng đất và quyền sở hữu nhà ở, ghi nhận chủ sở hữu hợp pháp và thông tin tài sản. Một giấy chứng nhận rõ ràng rất quan trọng khi mua bán lại, nên chúng tôi luôn kiểm tra trong quá trình mua và giải thích các nội dung liên quan."
+          "q28": {
+            "question": "Người nước ngoài có được mua bất động sản tại Việt Nam không?",
+            "answer": "Cá nhân nước ngoài được phép nhập cảnh vào Việt Nam có thể mua nhà ở thương mại đủ điều kiện trong dự án đầu tư xây dựng nhà ở, nếu đáp ứng các điều kiện luật định, hạn mức sở hữu của người nước ngoài và quy định về quốc phòng, an ninh. Quyền này không tự động áp dụng cho mọi căn hộ, biệt thự, lô đất hoặc bất động sản du lịch. Cần kiểm tra chính xác dự án và căn hộ trước khi đặt cọc. Xem [cẩm nang người nước ngoài mua nhà tại Việt Nam](/blog/foreign-ownership-guide-vietnam) và [bất động sản đang bán tại Đà Nẵng](/buy)."
           },
-          "duration": {
-            "question": "Người nước ngoài được sở hữu nhà trong bao lâu?",
-            "answer": "Thời hạn sở hữu của người nước ngoài thường là 50 năm và có thể gia hạn theo quy định hiện hành. Thời hạn và điều kiện gia hạn tùy loại bất động sản và giấy chứng nhận. Chúng tôi sẽ xác nhận trong quá trình thẩm tra pháp lý."
+          "q29": {
+            "question": "Người nước ngoài có được mua đất tại Việt Nam không?",
+            "answer": "Đất đai tại Việt Nam thuộc sở hữu toàn dân do Nhà nước đại diện chủ sở hữu và thống nhất quản lý; cá nhân, tổ chức được Nhà nước trao quyền sử dụng đất theo Luật Đất đai. Cá nhân nước ngoài nhìn chung không được nhận quyền sử dụng đất độc lập như công dân Việt Nam. Việc mua nhà hoặc căn hộ không đồng nghĩa người nước ngoài sở hữu tư nhân phần đất bên dưới."
           },
-          "bank": {
-            "question": "Tôi có cần mở tài khoản ngân hàng Việt Nam không?",
-            "answer": "Không phải lúc nào cũng bắt buộc, nhưng tài khoản tại Việt Nam giúp thanh toán và đăng ký điện nước thuận tiện hơn. Chuyển tiền quốc tế phải tuân thủ quy định ngân hàng và ngoại hối Việt Nam. Chúng tôi có thể hướng dẫn các giấy tờ ngân hàng sẽ yêu cầu."
+          "q30": {
+            "question": "Người nước ngoài cần chuẩn bị giấy tờ gì để mua nhà?",
+            "answer": "Thông thường, cá nhân nước ngoài cần chuẩn bị hộ chiếu còn giá trị và giấy tờ chứng minh được phép nhập cảnh vào Việt Nam tại thời điểm luật yêu cầu, cùng các tài liệu hoặc xác nhận liên quan đến quyền ưu đãi, miễn trừ ngoại giao/lãnh sự nếu thuộc trường hợp áp dụng. Chủ đầu tư, công chứng, ngân hàng hoặc cơ quan có thẩm quyền có thể yêu cầu thêm giấy tờ. Hãy xác nhận danh mục hồ sơ hiện hành trước khi ký."
+          },
+          "q31": {
+            "question": "Người nước ngoài có bắt buộc phải sinh sống tại Việt Nam mới được sở hữu nhà không?",
+            "answer": "Nhìn chung, cá nhân nước ngoài đủ điều kiện không bắt buộc phải thường trú tại Việt Nam để sở hữu nhà ở đủ điều kiện. Tuy nhiên, người mua vẫn phải đáp ứng các điều kiện pháp lý về tư cách và giấy tờ nhập cảnh tại giai đoạn giao dịch tương ứng. Việc sở hữu nhà không tự động cấp quyền cư trú hoặc thị thực."
+          },
+          "q32": {
+            "question": "Người nước ngoài có thể sở hữu nhiều hơn một căn hộ không?",
+            "answer": "Sở hữu nhà ở của người nước ngoài chịu giới hạn theo luật. Theo khung pháp lý hiện hành, tổ chức, cá nhân nước ngoài không được sở hữu quá 30% số căn hộ trong một tòa nhà chung cư. Đối với nhà ở riêng lẻ trong khu vực có dân số tương đương một phường, hạn mức nhìn chung là 250 căn. Cần kiểm tra cách tính hạn mức và số lượng còn được phép sở hữu tại dự án cụ thể."
+          },
+          "q33": {
+            "question": "Người nước ngoài được sở hữu căn hộ tại Việt Nam trong bao lâu?",
+            "answer": "Đối với cá nhân nước ngoài đủ điều kiện, thời hạn sở hữu nhìn chung tối đa 50 năm kể từ ngày cấp Giấy chứng nhận, và có thể được xem xét gia hạn một lần tối đa 50 năm theo thủ tục và điều kiện luật định. Thời hạn cụ thể được ghi trên Giấy chứng nhận. Không nên tự tính từ ngày bàn giao nếu pháp luật và Giấy chứng nhận không quy định như vậy."
+          },
+          "q34": {
+            "question": "Nếu người nước ngoài kết hôn với công dân Việt Nam thì quyền sở hữu nhà được quy định thế nào?",
+            "answer": "Pháp luật nhà ở Việt Nam có cơ chế áp dụng riêng đối với cá nhân nước ngoài kết hôn với công dân Việt Nam và sinh sống tại Việt Nam, nếu đáp ứng các điều kiện luật định. Người mua nên được tư vấn về chế độ tài sản vợ chồng, giấy tờ cư trú, tình trạng pháp lý dự án và nội dung Giấy chứng nhận trước khi ký. Không nên mặc nhiên cho rằng mọi dự án hoặc quyền sử dụng đất đều tự động đủ điều kiện sở hữu lâu dài."
+          },
+          "q35": {
+            "question": "Người nước ngoài có thể mua căn hộ trực tiếp từ một người nước ngoài khác không?",
+            "answer": "Việc chuyển nhượng có thể được thực hiện nếu bất động sản đủ điều kiện, người mua đáp ứng yêu cầu pháp luật, hạn mức sở hữu của người nước ngoài còn và thủ tục chuyển nhượng được tuân thủ. Cần kiểm tra tư cách người mua, Giấy chứng nhận hoặc tình trạng SPA của người bán. Nên có xác nhận pháp lý từ chủ đầu tư/cơ quan có thẩm quyền trước khi thanh toán."
+          },
+          "q36": {
+            "question": "Người nước ngoài có thể mua căn hộ đang xây dựng không?",
+            "answer": "Có thể, nếu dự án và căn hộ đáp ứng điều kiện pháp lý để bán và cho người nước ngoài sở hữu. Cần rà soát hồ sơ phê duyệt dự án, giấy tờ đất, giấy phép và điều kiện bán nhà, bảo lãnh ngân hàng nếu pháp luật yêu cầu, tiến độ thanh toán, hạn mức sở hữu nước ngoài, nghĩa vụ bàn giao và trách nhiệm làm thủ tục cấp Giấy chứng nhận của chủ đầu tư. Quảng cáo hoặc phiếu đặt chỗ không tự nó chứng minh bất động sản đã đủ điều kiện bán. Xem thêm [cẩm nang người nước ngoài mua nhà tại Việt Nam](/blog/foreign-ownership-guide-vietnam)."
+          },
+          "q37": {
+            "question": "Người nước ngoài có thể vay ngân hàng Việt Nam để mua nhà không?",
+            "answer": "Không nên mặc nhiên cho rằng người nước ngoài sẽ được ngân hàng Việt Nam cấp khoản vay mua nhà. Mỗi ngân hàng áp dụng chính sách tín dụng riêng và đánh giá tư cách người vay, thu nhập, tài sản bảo đảm, khả năng trả nợ, giấy tờ cư trú và quy định ngân hàng liên quan. Hãy xin xác nhận hoặc phê duyệt tín dụng bằng văn bản và xác nhận tài sản có thể dùng làm bảo đảm trước khi dựa vào khoản vay trong kế hoạch mua."
+          },
+          "q38": {
+            "question": "Mua bất động sản có giúp được cấp visa hoặc thẻ tạm trú tại Việt Nam không?",
+            "answer": "Không. Việc mua nhà không tự động cấp thị thực, thẻ tạm trú, thẻ thường trú hoặc quốc tịch Việt Nam. Điều kiện nhập cảnh và cư trú được xem xét riêng theo pháp luật về xuất nhập cảnh."
+          },
+          "q39": {
+            "question": "Sở hữu lâu dài (freehold) và sở hữu có thời hạn (leasehold) tại Việt Nam khác nhau thế nào?",
+            "answer": "Các thuật ngữ này có thể gây hiểu nhầm nếu sử dụng mà không đối chiếu pháp luật Việt Nam. Đất đai thuộc sở hữu toàn dân; người sử dụng đất có quyền sử dụng đất theo quy định. Giấy chứng nhận nhà ở có thể ghi nhận quyền sở hữu/sử dụng ổn định lâu dài hoặc có thời hạn tùy loại hình pháp lý. Quyền sở hữu nhà ở của cá nhân nước ngoài nhìn chung có thời hạn. Cần kiểm tra Giấy chứng nhận, mục đích sử dụng đất và hồ sơ dự án thay vì chỉ dựa vào nhãn 'freehold' hoặc 'leasehold'."
+          },
+          "q40": {
+            "question": "Sổ hồng tại Việt Nam là gì?",
+            "answer": "'Sổ hồng' là cách gọi thông dụng của Giấy chứng nhận quyền sử dụng đất, quyền sở hữu tài sản gắn liền với đất. Giấy chứng nhận ghi nhận các thông tin pháp lý như chủ sở hữu, bất động sản, quyền sử dụng đất (nếu có), thời hạn sở hữu và các hạn chế liên quan. Cần kiểm tra bản Giấy chứng nhận thực tế và hồ sơ nền tảng; tên gọi thông thường không tự xác định phạm vi quyền được ghi nhận."
+          },
+          "q41": {
+            "question": "SPA là gì?",
+            "answer": "SPA (Sale and Purchase Agreement) là hợp đồng mua bán nhà ở. Hợp đồng thường xác định bất động sản, giá bán, tiến độ thanh toán, nghĩa vụ bàn giao, thông số kỹ thuật, bảo hành, hậu quả vi phạm, quyền chấm dứt và cơ chế giải quyết tranh chấp. Người mua nên xem xét toàn bộ hợp đồng và phụ lục, tốt nhất có tư vấn pháp lý độc lập, trước khi ký."
+          },
+          "q42": {
+            "question": "Tôi có thể mua căn hộ trước khi được cấp Sổ hồng không?",
+            "answer": "Có. Nhà ở hình thành trong tương lai đủ điều kiện có thể được bán theo SPA trước khi được cấp Giấy chứng nhận. Tuy nhiên, cần xác minh căn hộ đủ điều kiện bán, chủ đầu tư đã hoàn tất các thủ tục pháp lý cần thiết, các khoản thanh toán tuân thủ quy định và hợp đồng nêu rõ nghĩa vụ bàn giao cũng như thủ tục cấp Giấy chứng nhận. SPA không đồng nghĩa với Sổ hồng đã được cấp."
+          },
+          "q43": {
+            "question": "Căn hộ ở và condotel khác nhau như thế nào?",
+            "answer": "Căn hộ ở được phê duyệt với chức năng nhà ở và chịu sự điều chỉnh của pháp luật về nhà ở. Condotel nhìn chung là sản phẩm lưu trú du lịch hoặc thương mại và chịu khung pháp lý khác. Không nên quảng cáo condotel tương đương căn hộ nhà ở hoặc mặc nhiên cho rằng condotel đủ điều kiện được cấp Sổ hồng nhà ở hay áp dụng cơ chế sở hữu nhà ở của người nước ngoài."
+          },
+          "q44": {
+            "question": "Người nước ngoài có thể mua căn hộ ven biển tại Đà Nẵng không?",
+            "answer": "Có thể, nhưng vị trí gần biển không quyết định điều kiện sở hữu. Cần kiểm tra công năng dự án được phê duyệt, mục đích sử dụng đất, phân loại nhà ở, danh mục dự án được phép cho người nước ngoài sở hữu, hạn chế về quốc phòng – an ninh, hạn mức sở hữu và khả năng cấp Giấy chứng nhận cho từng căn. Một số sản phẩm ven biển là cơ sở lưu trú du lịch chứ không phải nhà ở."
+          },
+          "q45": {
+            "question": "Thời hạn sử dụng đất 50 năm có ý nghĩa gì?",
+            "answer": "Đây là thời hạn của một hình thức sử dụng đất có thời hạn, không đồng nghĩa thời hạn sở hữu của mọi căn hộ xây dựng trên khu đất đó. Thời hạn sử dụng đất của dự án, phân loại pháp lý của căn hộ và thời hạn sở hữu nhà ở của cá nhân nước ngoài là những vấn đề khác nhau. Cần kiểm tra hồ sơ đất của dự án và Giấy chứng nhận của người mua; không suy luận thời hạn này từ thời hạn kia."
+          },
+          "q46": {
+            "question": "Có thể chuyển đổi bất động sản thương mại thành nhà ở không?",
+            "answer": "Không tự động được chuyển đổi. Việc thay đổi mục đích sử dụng đã được phê duyệt có thể cần đáp ứng các thủ tục về quy hoạch, đất đai, xây dựng, đầu tư và nhà ở tại cơ quan có thẩm quyền. Không nên mua bất động sản thương mại hoặc du lịch với giả định rằng sau này có thể chuyển thành nhà ở."
+          },
+          "q47": {
+            "question": "Tôi có thể vừa ở vừa cho thuê căn hộ của mình không?",
+            "answer": "Điều này phụ thuộc vào công năng được phê duyệt, phân loại pháp lý của bất động sản, nội quy tòa nhà và các yêu cầu về cho thuê, thuế, khai báo lưu trú, an toàn và phòng cháy chữa cháy. Nhà ở đủ điều kiện nhìn chung có thể được cho thuê nếu tuân thủ các quy định liên quan. Sản phẩm du lịch phải được khai thác đúng công năng và quy định vận hành đã được phê duyệt."
+          },
+          "q48": {
+            "question": "Diện tích thông thủy và diện tích tim tường khác nhau như thế nào?",
+            "answer": "Diện tích thông thủy thường phản ánh phần diện tích sử dụng bên trong căn hộ theo cách đo được pháp luật và hồ sơ dự án áp dụng; diện tích tim tường tính theo tim tường bao và tường ngăn căn hộ nên có thể lớn hơn. Cần xem cách ghi diện tích trong hợp đồng, bản vẽ và Giấy chứng nhận của từng dự án. Khi so sánh giá/m², hãy bảo đảm các căn được so sánh dùng cùng một cách tính."
+          },
+          "q49": {
+            "question": "Người nước ngoài có thể mua nhà tại Việt Nam khi đang ở nước ngoài không?",
+            "answer": "Khả năng thực hiện giao dịch từ xa phụ thuộc loại giao dịch, yêu cầu nhận diện và ký kết, tình trạng nhập cảnh, giấy tờ cá nhân, quy định ngân hàng, công chứng/chứng thực và việc có thể lập ủy quyền hợp lệ hay không. Không nên chuyển tiền chỉ dựa trên bản scan hoặc lời hứa rằng toàn bộ thủ tục có thể hoàn tất từ xa. Hãy xác nhận từng bước với chủ đầu tư, ngân hàng, công chứng viên và luật sư trước."
+          },
+          "q50": {
+            "question": "Ngân hàng có bảo lãnh nghĩa vụ tài chính của chủ đầu tư đối với nhà ở hình thành trong tương lai không?",
+            "answer": "Đối với một số giao dịch nhà ở hình thành trong tương lai, pháp luật quy định cơ chế bảo lãnh của ngân hàng đối với nghĩa vụ tài chính của chủ đầu tư trong trường hợp không bàn giao nhà theo cam kết, với điều kiện và phạm vi cụ thể. Người mua cần yêu cầu tài liệu bảo lãnh áp dụng cho dự án và giao dịch của mình, đọc rõ ngân hàng bảo lãnh, phạm vi, thời hạn, điều kiện yêu cầu thực hiện bảo lãnh và các trường hợp loại trừ."
+          },
+          "q51": {
+            "question": "Người mua có thể vay ngân hàng để mua bất động sản tại Việt Nam không?",
+            "answer": "Khả năng vay phụ thuộc quốc tịch và tư cách cư trú, loại tài sản, nguồn thu nhập, hồ sơ tín dụng, tài sản bảo đảm và chính sách từng ngân hàng. Không nên giả định người nước ngoài chắc chắn được vay hoặc chắc chắn không được vay. Hãy làm việc trực tiếp với ngân hàng để xác nhận điều kiện, tỷ lệ cho vay, lãi suất, thời hạn, loại tiền và yêu cầu chứng minh nguồn tiền trước khi đặt cọc."
+          },
+          "q52": {
+            "question": "Làm sao phân biệt căn hộ ở, căn hộ du lịch và căn hộ dịch vụ khi mua?",
+            "answer": "Cần căn cứ vào hồ sơ pháp lý được phê duyệt, mục đích sử dụng đất, loại hình công trình, giấy phép và nội dung hợp đồng, không chỉ dựa vào tên thương mại hoặc cách quảng cáo. Căn hộ ở, căn hộ du lịch/condotel và căn hộ dịch vụ có thể khác nhau về mục đích sử dụng, thời hạn, quyền sở hữu, vận hành và khả năng cấp Giấy chứng nhận. Người mua nên kiểm tra hồ sơ dự án và xin ý kiến pháp lý độc lập trước khi thanh toán."
           }
-        }
+        },
+        "shortLabel": "Mua nhà & người nước ngoài"
+      },
+      "costs": {
+        "label": "Chi phí, Thuế và Lệ phí khi mua & sở hữu bất động sản",
+        "description": "Các khoản thuế, phí và chi phí cần dự trù khi mua và sở hữu bất động sản.",
+        "questions": {
+          "q53": {
+            "question": "Khi mua căn hộ, tôi cần dự trù những loại chi phí nào?",
+            "answer": "Các khoản cần tính đến gồm giá mua, VAT nếu áp dụng, kinh phí bảo trì nhà chung cư nếu phải nộp, lệ phí trước bạ, phí cấp Giấy chứng nhận/hành chính, chi phí rà soát pháp lý, phí ngân hàng, nội thất, cải tạo, bảo hiểm và các chi phí giao dịch/môi giới đã thỏa thuận. Hãy yêu cầu bảng kê chi tiết bằng văn bản; không tự cộng một tỷ lệ cố định khi chưa kiểm tra cấu trúc giao dịch."
+          },
+          "q54": {
+            "question": "Khi mua căn hộ mới có phải chịu VAT không?",
+            "answer": "Việc áp dụng VAT phụ thuộc vào các cấu phần chịu thuế và quy định thuế hiện hành. Giá trị quyền sử dụng đất và các cấu phần khác có thể được xử lý khác nhau. Cần kiểm tra giá chào bán đã bao gồm VAT chưa, căn cứ tính thuế và việc SPA có tách riêng các khoản hay không. Không nên tự động cộng thêm 10% vào mọi giá bất động sản được quảng cáo."
+          },
+          "q55": {
+            "question": "Kinh phí bảo trì nhà chung cư là gì?",
+            "answer": "Đối với giao dịch bán căn hộ thuộc trường hợp áp dụng, kinh phí bảo trì thường là 2% theo quy định pháp luật về nhà ở. Khoản tiền này dùng để bảo trì phần sở hữu chung và hệ thống, thiết bị dùng chung của tòa nhà. Cần xác nhận khoản tiền đã nằm trong giá chào bán hay chưa, ai thu, thời điểm nộp và cơ chế quản lý."
+          },
+          "q56": {
+            "question": "Lệ phí trước bạ khi cấp Giấy chứng nhận là bao nhiêu?",
+            "answer": "Lệ phí trước bạ đối với nhà, đất thuộc trường hợp áp dụng nhìn chung là 0,5%, căn cứ vào giá tính lệ phí theo quy định, các trường hợp miễn và hoàn cảnh đăng ký cụ thể. Số tiền không nhất thiết bằng 0,5% giá mua được quảng cáo. Hãy yêu cầu cơ quan thuế, công chứng hoặc đơn vị tư vấn tính cho giao dịch cụ thể."
+          },
+          "q57": {
+            "question": "Chủ sở hữu căn hộ phải chịu những chi phí định kỳ nào?",
+            "answer": "Các khoản phổ biến gồm phí quản lý, điện, nước, internet, chỗ đậu xe, bảo hiểm, sửa chữa, thay thế nội thất và phí quản lý cho thuê nếu căn hộ được cho thuê. Hãy yêu cầu ban quản lý cung cấp biểu phí hiện tại và xem hóa đơn tiện ích gần nhất."
+          },
+          "q58": {
+            "question": "Phí quản lý tòa nhà là gì?",
+            "answer": "Đây là khoản phí định kỳ dùng để vận hành và bảo trì các khu vực, hạng mục dùng chung của tòa nhà. Tùy từng dự án và quy định áp dụng, phí có thể bao gồm an ninh, thang máy, vệ sinh khu vực chung, thu gom rác, chiếu sáng chung, cảnh quan và công tác quản lý. Cần xác nhận đơn giá, diện tích tính phí, chu kỳ thu và dịch vụ bao gồm."
+          },
+          "q59": {
+            "question": "Tôi có phải đóng thuế bất động sản hàng năm tại Việt Nam không?",
+            "answer": "Việt Nam không áp dụng một loại thuế bất động sản hàng năm duy nhất giống nhau cho mọi căn hộ và nhà ở. Nghĩa vụ tài chính liên quan đến đất và các khoản phải nộp định kỳ khác phụ thuộc vào quyền sử dụng đất, loại bất động sản và quy định hiện hành. Nên yêu cầu rà soát nghĩa vụ tài chính cụ thể gắn với bất động sản."
+          }
+        },
+        "shortLabel": "Chi phí, thuế & lệ phí"
+      },
+      "rentalTax": {
+        "label": "Thuế thu nhập cho thuê & Hóa đơn chứng từ (Cập nhật 2026)",
+        "description": "Nghĩa vụ thuế cho thuê, hóa đơn điện tử và lưu ý hợp đồng cho doanh nghiệp thuê.",
+        "questions": {
+          "q60": {
+            "question": "Tôi có phải nộp thuế khi cho thuê căn hộ không?",
+            "answer": "Thu nhập từ cho thuê bất động sản có thể phát sinh nghĩa vụ thuế GTGT và thuế TNCN. Theo quy định áp dụng từ năm 2026 đối với cá nhân cho thuê bất động sản, cá nhân có doanh thu cho thuê trong năm không vượt quá 500 triệu đồng nhìn chung không thuộc diện phải nộp VAT và PIT theo các quy định liên quan. Nếu vượt ngưỡng, cách tính và kê khai phụ thuộc chế độ thuế áp dụng và hoàn cảnh của chủ sở hữu. Cần xác nhận quy định hiện hành với chuyên gia thuế."
+          },
+          "q61": {
+            "question": "Năm 2026, thu nhập cho thuê bất động sản chịu những loại thuế nào?",
+            "answer": "Theo quy định năm 2026 đối với cá nhân cho thuê bất động sản, VAT nhìn chung được tính ở mức 5% trên doanh thu cho thuê khi vượt ngưỡng; PIT nhìn chung được tính ở mức 5% trên phần doanh thu vượt 500 triệu đồng/năm, tùy quy định chi tiết, việc tổng hợp doanh thu từ nhiều bất động sản và lựa chọn hoặc ngoại lệ được áp dụng. Hoạt động kinh doanh có tổ chức hoặc dịch vụ lưu trú có thể chịu cách xử lý khác. Thuế môn bài đã được bãi bỏ từ năm 2026. Hãy hỏi chuyên gia thuế trước khi chốt giá thuê và điều khoản thuế trong hợp đồng."
+          },
+          "q62": {
+            "question": "Chủ sở hữu là người nước ngoài có được cho thuê căn hộ tại Việt Nam không?",
+            "answer": "Chủ sở hữu nước ngoài có thể cho thuê nhà ở đủ điều kiện nếu việc sở hữu và cho thuê hợp pháp, đồng thời tuân thủ các yêu cầu về thuế, đăng ký/thông báo, khai báo lưu trú, nội quy tòa nhà và an toàn. Cần kiểm tra Giấy chứng nhận, quyền cho thuê, tình trạng thuế và các hạn chế liên quan trước khi quảng cáo căn hộ."
+          },
+          "q63": {
+            "question": "Hóa đơn điện tử hoặc hóa đơn thuế cho tiền thuê nhà là gì?",
+            "answer": "Đây là chứng từ được lập theo quy định về hóa đơn, chứng từ để ghi nhận giao dịch và phục vụ mục đích kế toán, thuế khi đáp ứng điều kiện. Việc có thể xuất hóa đơn, chủ thể xuất, nội dung và khoản thuế áp dụng phụ thuộc mô hình cho thuê, tư cách của bên cho thuê và quy định tại thời điểm phát sinh. Người thuê doanh nghiệp nên trao đổi yêu cầu hóa đơn trước khi ký hợp đồng; không nên áp dụng một tỷ lệ VAT cố định cho mọi trường hợp."
+          },
+          "q64": {
+            "question": "Doanh nghiệp thuê bất động sản cần lưu ý gì trong hợp đồng?",
+            "answer": "Doanh nghiệp nên xác định rõ bên ký hợp đồng và thẩm quyền ký, mục đích sử dụng, thời hạn, giá thuê, các khoản phí, nghĩa vụ thuế và hóa đơn, điều kiện thanh toán, trách nhiệm sửa chữa, quyền treo biển hiệu/cải tạo, chấm dứt hợp đồng, bàn giao và chứng từ thanh toán. Nếu cần hạch toán chi phí, doanh nghiệp nên xác nhận yêu cầu với bộ phận kế toán hoặc chuyên gia thuế trước khi ký."
+          }
+        },
+        "shortLabel": "Thuế cho thuê & hóa đơn"
+      },
+      "selling": {
+        "label": "Bán, Chuyển nhượng & Tặng cho bất động sản tại Việt Nam",
+        "description": "Thủ tục bán, chuyển nhượng hợp đồng, tặng cho và chuyển tiền bán bất động sản.",
+        "questions": {
+          "q65": {
+            "question": "Tôi có thể bán căn hộ tại Đà Nẵng không?",
+            "answer": "Chủ sở hữu có thể bán nếu bất động sản đủ điều kiện chuyển nhượng và giao dịch đáp ứng pháp luật hiện hành. Cần kiểm tra Giấy chứng nhận hoặc SPA, khoản vay/thế chấp, các khoản còn phải thanh toán, hạn chế chuyển nhượng, thuế, phí quản lý và điều kiện của người mua. Với nhà ở thuộc sở hữu nước ngoài, cần kiểm tra thêm điều kiện của người mua và hạn mức sở hữu."
+          },
+          "q66": {
+            "question": "Người nước ngoài có thể bán căn hộ cho người Việt Nam không?",
+            "answer": "Nhìn chung, chủ sở hữu nước ngoài có thể chuyển nhượng nhà ở đủ điều kiện cho người mua Việt Nam nếu tình trạng pháp lý của bất động sản cho phép và thủ tục chuyển nhượng được thực hiện đầy đủ. Cần xác minh Giấy chứng nhận/SPA, khoản thế chấp, thuế, chứng từ thanh toán và hình thức hợp đồng."
+          },
+          "q67": {
+            "question": "Người nước ngoài có thể bán căn hộ cho người nước ngoài khác không?",
+            "answer": "Có thể nếu người mua đủ điều kiện, dự án và căn hộ vẫn đủ điều kiện, hạn mức sở hữu nước ngoài chưa vượt và thủ tục chuyển nhượng được đáp ứng. Cần kiểm tra giấy tờ của người mua và tình trạng hạn mức trước khi nhận cọc."
+          },
+          "q68": {
+            "question": "Tôi có thể bán căn hộ trước khi được cấp Sổ hồng không?",
+            "answer": "Nếu giao dịch mua ban đầu vẫn được điều chỉnh bởi SPA, việc chuyển nhượng hợp đồng mua bán có thể thực hiện theo thủ tục pháp luật quy định, tùy tình trạng hợp đồng, tiến độ thanh toán, yêu cầu của chủ đầu tư/cơ quan có thẩm quyền và điều kiện của người mua. Thủ tục này khác với chuyển nhượng bất động sản đã được cấp Giấy chứng nhận."
+          },
+          "q69": {
+            "question": "Tôi có thể chuyển nhượng hợp đồng mua căn hộ đang xây dựng không?",
+            "answer": "Việc chuyển nhượng hợp đồng có thể được phép nếu đáp ứng các điều kiện luật định. Cần kiểm tra hợp đồng gốc, tình trạng thanh toán, điều kiện chuyển nhượng, thủ tục của chủ đầu tư, tư cách người mua, thuế và yêu cầu công chứng/chứng thực nếu có. Không nên mặc nhiên xem một thỏa thuận chuyển nhượng riêng giữa hai bên là đã có hiệu lực đầy đủ."
+          },
+          "q70": {
+            "question": "Tôi phải nộp thuế gì khi bán bất động sản tại Việt Nam?",
+            "answer": "Đối với cá nhân cư trú, thuế TNCN từ chuyển nhượng bất động sản nhìn chung được tính bằng 2% giá chuyển nhượng theo quy định năm 2026, tùy quy tắc xác định giá tính thuế, trường hợp miễn thuế và tình trạng của người nộp thuế. Trường hợp cá nhân không cư trú hoặc giao dịch đặc thù cần được xem xét riêng. Các chi phí khác có thể gồm phí công chứng, hành chính và môi giới theo thỏa thuận."
+          },
+          "q71": {
+            "question": "Ai là người phải nộp thuế chuyển nhượng bất động sản?",
+            "answer": "Người bán nhìn chung là bên có nghĩa vụ nộp thuế TNCN phát sinh từ chuyển nhượng. Các bên có thể thỏa thuận về việc phân bổ chi phí kinh tế của một số khoản nếu pháp luật cho phép. Hợp đồng cần ghi rõ bên chịu trách nhiệm đối với từng khoản thuế, phí và thủ tục kê khai."
+          },
+          "q72": {
+            "question": "Tôi có thể chuyển tiền bán bất động sản ra nước ngoài không?",
+            "answer": "Việc chuyển tiền ra nước ngoài có thể được thực hiện nếu đáp ứng quy định về ngoại hối, ngân hàng, thuế và hồ sơ chứng minh. Hãy lưu hợp đồng mua và chuyển nhượng, chứng từ nguồn tiền ban đầu, sao kê ngân hàng, biên lai thuế và giấy tờ sở hữu. Nên hỏi ngân hàng nhận tiền trước để biết danh mục hồ sơ và quy trình phê duyệt hiện hành."
+          },
+          "q73": {
+            "question": "Tôi có thể tặng cho hoặc chuyển căn hộ cho người thân không?",
+            "answer": "Việc tặng cho và thừa kế chịu sự điều chỉnh của pháp luật về nhà ở, dân sự, đất đai và thuế. Kết quả phụ thuộc vào quan hệ giữa các bên, quốc tịch, phân loại bất động sản, giấy tờ sở hữu, hạn chế sở hữu nước ngoài và điều kiện của người nhận. Một số trường hợp tặng cho giữa người thân đủ điều kiện có thể được miễn thuế, nhưng cần kiểm tra đúng quan hệ và hồ sơ, không mặc nhiên áp dụng miễn thuế."
+          }
+        },
+        "shortLabel": "Bán, chuyển nhượng & tặng cho"
+      },
+      "pinkBook": {
+        "label": "Sổ hồng, Giấy chứng nhận quyền sở hữu & Thừa kế",
+        "description": "Sổ hồng, giấy chứng nhận quyền sở hữu, thời hạn và thừa kế.",
+        "questions": {
+          "q74": {
+            "question": "Mất bao lâu để được cấp Sổ hồng?",
+            "answer": "Không có một thời hạn bảo đảm áp dụng cho mọi dự án. Thời gian xử lý phụ thuộc vào nghiệm thu công trình, việc hoàn thiện hồ sơ của chủ đầu tư, tình trạng thanh toán và bàn giao, mức độ tuân thủ pháp lý của dự án và quá trình thẩm định của cơ quan có thẩm quyền. Hãy yêu cầu chủ đầu tư cập nhật tình trạng cụ thể của dự án và tài liệu chứng minh việc nộp hồ sơ."
+          },
+          "q75": {
+            "question": "Cần những giấy tờ gì để xin cấp Sổ hồng?",
+            "answer": "Tùy bất động sản và người đề nghị cấp, hồ sơ có thể gồm SPA hoặc hợp đồng chuyển nhượng, hộ chiếu/CCCD, chứng từ thanh toán, biên bản bàn giao, giấy đăng ký kết hôn nếu liên quan và giấy tờ nhập cảnh/điều kiện sở hữu đối với người mua nước ngoài. Cơ quan có thẩm quyền có thể yêu cầu bổ sung tài liệu."
+          },
+          "q76": {
+            "question": "Tôi có thể bán căn hộ trong thời gian chờ cấp Sổ hồng không?",
+            "answer": "Điều này phụ thuộc vào việc giao dịch còn được điều chỉnh bởi SPA hay Giấy chứng nhận đã được cấp. Chuyển nhượng ở giai đoạn SPA phải theo thủ tục chuyển nhượng hợp đồng; bất động sản đã có Giấy chứng nhận thực hiện theo thủ tục chuyển nhượng quyền sở hữu đã đăng ký. Người bán cần xác nhận đúng quy trình trước khi nhận cọc."
+          },
+          "q77": {
+            "question": "Điều gì xảy ra khi thời hạn sở hữu 50 năm của người nước ngoài hết hạn?",
+            "answer": "Cá nhân nước ngoài đủ điều kiện có thể đề nghị gia hạn một lần, tối đa thêm 50 năm, theo thủ tục và điều kiện pháp luật áp dụng. Nếu không đủ điều kiện hoặc không được chấp thuận gia hạn, bất động sản phải được xử lý theo quy định pháp luật. Chủ sở hữu nên rà soát Giấy chứng nhận và xin tư vấn pháp lý trước thời điểm hết hạn."
+          },
+          "q78": {
+            "question": "Người nước ngoài có được thừa kế bất động sản tại Việt Nam không?",
+            "answer": "Pháp luật Việt Nam công nhận quyền thừa kế của người nước ngoài, nhưng việc người thừa kế nước ngoài có được đăng ký sở hữu hay không phụ thuộc vào điều kiện của người thừa kế, phân loại bất động sản, hạn mức sở hữu nước ngoài và các hạn chế về quốc phòng, an ninh. Trong một số trường hợp, người thừa kế có thể được nhận giá trị bất động sản thay vì đăng ký quyền sở hữu. Nên xin tư vấn pháp lý cho từng hồ sơ thừa kế."
+          }
+        },
+        "shortLabel": "Sổ hồng & thừa kế"
       },
       "investment": {
-        "label": "Đầu tư",
-        "description": "Góc nhìn thực tế để đánh giá bất động sản như một kênh đầu tư.",
+        "label": "Đầu tư bất động sản tại Đà Nẵng & Đánh giá lợi suất",
+        "description": "Đánh giá cơ hội đầu tư, lợi suất gộp/ròng và chiến lược nắm giữ.",
         "questions": {
-          "market": {
-            "question": "Đà Nẵng có phải là nơi tốt để đầu tư bất động sản?",
-            "answer": "Đà Nẵng có nền kinh tế đa dạng, cộng đồng người nước ngoài đang phát triển và nhu cầu mạnh với nhà ven biển và trung tâm. Tuy vậy, lợi nhuận phụ thuộc vào từng tòa nhà, vị trí và giá mua. Chúng tôi giúp bạn so sánh các lựa chọn thay vì dựa vào số liệu trung bình."
+          "q79": {
+            "question": "Đà Nẵng có phải là thành phố phù hợp để đầu tư bất động sản không?",
+            "answer": "Đà Nẵng có thể mang lại cơ hội ở các phân khúc nhà ở, cho thuê, du lịch và thương mại. Tuy nhiên, mức độ phù hợp phụ thuộc vào giá mua, pháp lý, vị trí, nguồn cung, nhu cầu thuê, chi phí vận hành, khả năng tài chính và thanh khoản khi bán lại. Không có lợi nhuận đầu tư hoặc mức tăng giá nào được bảo đảm."
           },
-          "yields": {
-            "question": "Tôi có thể kỳ vọng mức lợi suất cho thuê bao nhiêu?",
-            "answer": "Lợi suất gộp khác nhau đáng kể theo khu vực và loại bất động sản; cho thuê ngắn hạn có chi phí vận hành cao hơn hợp đồng dài hạn. Chúng tôi sẽ tính toán thu nhập và chi phí cho một căn cụ thể để bạn thấy khoảng thực tế thay vì một con số chung."
+          "q80": {
+            "question": "Tỷ suất lợi nhuận cho thuê trung bình tại Đà Nẵng là bao nhiêu?",
+            "answer": "Không có một mức lợi suất đáng tin cậy áp dụng cho toàn thành phố. Có thể tính lợi suất gộp bằng doanh thu thuê hàng năm chia cho giá mua. Ví dụ, căn hộ mua 5 tỷ đồng và cho thuê 20 triệu đồng/tháng có doanh thu 240 triệu đồng/năm, tương đương lợi suất gộp 4,8% trước chi phí. Lợi suất ròng cần trừ thời gian trống, thuế, phí quản lý, sửa chữa, nội thất, bảo hiểm và các chi phí vận hành khác."
           },
-          "finance": {
-            "question": "Người nước ngoài có thể vay thế chấp mua nhà không?",
-            "answer": "Một số ngân hàng Việt Nam cho người nước ngoài vay, nhưng điều kiện, tỷ lệ vốn tự có và lãi suất khác nhau. Không phải hồ sơ nào cũng được duyệt và thời gian phê duyệt có thể ảnh hưởng giao dịch. Chúng tôi có thể kết nối bạn với ngân hàng để trao đổi sớm."
+          "q81": {
+            "question": "Lợi suất cho thuê gộp và lợi suất ròng khác nhau thế nào?",
+            "answer": "Lợi suất gộp so sánh doanh thu cho thuê hàng năm với giá mua trước khi trừ chi phí vận hành. Lợi suất ròng trừ các chi phí vận hành và nên sử dụng tổng vốn đầu tư làm mẫu số. Lợi suất ròng thường hữu ích hơn khi so sánh các bất động sản, nhưng các giả định tính toán cần nhất quán."
           },
-          "risks": {
-            "question": "Tôi nên lưu ý những rủi ro nào?",
-            "answer": "Hãy kiểm tra giấy tờ sở hữu, hạn mức ngoại sở hữu, uy tín chủ đầu tư và chi phí sở hữu thực tế. Thanh khoản thị trường và nhu cầu thuê cũng có thể thay đổi. Nên tham khảo ý kiến pháp lý và thuế độc lập trước khi cam kết khoản đầu tư lớn."
+          "q82": {
+            "question": "Nên mua bất động sản để chờ tăng giá hay tạo thu nhập cho thuê?",
+            "answer": "Chiến lược chờ tăng giá tập trung vào vị trí, hạ tầng, nguồn cung, chu kỳ thị trường và thanh khoản khi bán lại. Chiến lược tạo thu nhập cho thuê tập trung vào nhu cầu khách thuê, giá thuê thực tế, tỷ lệ lấp đầy, quản lý, chi phí và điều kiện pháp lý để cho thuê. Một số bất động sản có thể đáp ứng cả hai mục tiêu, nhưng không có kết quả nào được bảo đảm."
           },
-          "tax": {
-            "question": "Thu nhập cho thuê bị đánh thuế như thế nào tại Việt Nam?",
-            "answer": "Thu nhập cho thuê thường chịu thuế thu nhập cá nhân và thuế giá trị gia tăng, với quy định tùy hình thức cho thuê. Chủ sở hữu ở nước ngoài có thể có nghĩa vụ khai báo. Vui lòng xác nhận trường hợp của bạn với chuyên gia thuế Việt Nam."
+          "q83": {
+            "question": "Bất động sản sơ cấp và thứ cấp khác nhau thế nào?",
+            "answer": "Bất động sản sơ cấp thường được mua trực tiếp từ chủ đầu tư, có thể đi kèm SPA, tiến độ thanh toán trong quá trình xây dựng và thời điểm bàn giao trong tương lai. Bất động sản thứ cấp được mua từ chủ sở hữu hiện tại, có thể sẵn sàng sử dụng, nhưng cần kiểm tra giấy tờ sở hữu, thế chấp, nghĩa vụ thanh toán, khả năng chuyển nhượng và tình trạng thực tế."
+          },
+          "q84": {
+            "question": "Cần kiểm tra gì trước khi mua bất động sản hình thành trong tương lai?",
+            "answer": "Cần rà soát uy tín chủ đầu tư, chấp thuận đầu tư và xây dựng, tình trạng đất, điều kiện bán, tiến độ thanh toán, bảo lãnh ngân hàng nếu pháp luật yêu cầu, điều kiện mua của người nước ngoài và hạn mức sở hữu, thông số bàn giao, thời hạn bàn giao, biện pháp xử lý chậm bàn giao, bảo hành, nghĩa vụ cấp Giấy chứng nhận và điều kiện chuyển nhượng. Không nên chỉ dựa vào brochure hoặc lợi nhuận dự kiến."
+          },
+          "q85": {
+            "question": "Dịch vụ quản lý bất động sản đầu tư là gì?",
+            "answer": "Đây là dịch vụ hỗ trợ chủ sở hữu vận hành bất động sản theo phạm vi đã thỏa thuận, có thể gồm tìm khách thuê, quảng bá, quản lý hợp đồng, hỗ trợ thu tiền thuê, kiểm tra căn hộ, điều phối sửa chữa, quản lý tiện ích, báo cáo và trao đổi với người thuê. Phạm vi công việc, thẩm quyền, phí và tiêu chuẩn báo cáo cần được ghi trong hợp đồng quản lý."
+          },
+          "q86": {
+            "question": "Tôi có thể đầu tư tại Đà Nẵng mà không sinh sống ở Việt Nam không?",
+            "answer": "Người nước ngoài đủ điều kiện có thể sở hữu nhà ở đáp ứng quy định mà không cần thường trú tại Việt Nam. Chủ sở hữu ở nước ngoài nên bố trí đơn vị quản lý đáng tin cậy, thực hiện nghĩa vụ thuế, sắp xếp ngân hàng, bảo trì, hỗ trợ người thuê và người đại diện hợp pháp khi cần. Việc sở hữu nhà không tạo ra quyền cư trú."
           }
-        }
+        },
+        "shortLabel": "Đầu tư & lợi suất"
       },
-      "living": {
-        "label": "Sinh sống tại Đà Nẵng",
-        "description": "Cuộc sống thường ngày ở Đà Nẵng, từ khu vực sinh sống đến điện nước.",
+      "owners": {
+        "label": "Dành cho Chủ sở hữu, Chủ nhà & Quản lý vận hành",
+        "description": "Dịch vụ quản lý cho thuê, tiếp thị, định giá và trách nhiệm của chủ nhà.",
         "questions": {
-          "costOfLiving": {
-            "question": "Chi phí sinh hoạt ở Đà Nẵng như thế nào?",
-            "answer": "Đà Nẵng thường có chi phí sinh hoạt dễ chịu hơn Hà Nội và TP.HCM, nhưng tùy khu vực và lối sống. Nhà ở, thực phẩm nhập khẩu và trường quốc tế là những khoản biến động lớn nhất. Chúng tôi có thể chia sẻ mức chi tiêu tham khảo cho khu vực bạn thích."
+          "q87": {
+            "question": "YOW Realty có thể quản lý căn hộ cho thuê của tôi không?",
+            "answer": "YOW Realty có thể trao đổi về thỏa thuận dịch vụ bằng văn bản, bao gồm quảng bá, tìm kiếm người thuê, sắp xếp xem nhà, sàng lọc khách, hỗ trợ đàm phán, điều phối hợp đồng, kiểm tra khi nhận/trả nhà, hỗ trợ thu tiền thuê, điều phối bảo trì và trao đổi với người thuê. Phạm vi dịch vụ, thẩm quyền, phí, báo cáo và trách nhiệm cần được quy định trong hợp đồng dịch vụ đã ký. Tìm hiểu thêm về [dịch vụ quản lý bất động sản](/contact)."
           },
-          "neighbourhoods": {
-            "question": "Khu vực nào phù hợp cho gia đình hoặc người nước ngoài?",
-            "answer": "Sơn Trà và Ngũ Hành Sơn được ưa chuộng nhờ gần biển và tiện ích quốc tế. Hải Châu là trung tâm thuận tiện đi bộ, còn Hòa Xuân và các quận phía tây phù hợp với nhà rộng và đường yên tĩnh hơn. Lựa chọn tốt nhất phụ thuộc trường học, nơi làm việc và ngân sách."
+          "q88": {
+            "question": "Làm thế nào để gửi bất động sản cho YOW Realty đăng bán hoặc cho thuê?",
+            "answer": "Chủ sở hữu có thể [liên hệ YOW Realty](/contact) và cung cấp tên dự án/tòa nhà, vị trí, thông tin căn hộ, tầng, diện tích, số phòng ngủ, tình trạng nội thất, giá chào, thời điểm có thể bàn giao, hình ảnh/video và giấy tờ sở hữu hoặc căn cứ chứng minh quyền cho thuê. Đội ngũ sẽ xem xét thông tin và trao đổi về phương án tiếp thị, nhóm khách hàng và điều kiện dịch vụ."
           },
-          "language": {
-            "question": "Tôi có cần nói tiếng Việt không?",
-            "answer": "Không bắt buộc để bắt đầu, và nhiều chủ nhà, đơn vị dịch vụ làm việc bằng tiếng Anh. Biết một vài câu tiếng Việt sẽ thuận tiện hơn trong sinh hoạt hằng ngày. Đội ngũ của chúng tôi có thể đàm phán và xử lý giấy tờ bằng cả tiếng Việt và tiếng Anh."
+          "q89": {
+            "question": "Chủ nhà cần cung cấp những giấy tờ gì?",
+            "answer": "Tùy bất động sản và phạm vi dịch vụ, hồ sơ có thể gồm Giấy chứng nhận, SPA hoặc giấy tờ pháp lý liên quan, giấy tờ tùy thân, văn bản ủy quyền nếu người đăng tin không phải chủ sở hữu, danh mục tài sản, nội quy tòa nhà và thông tin tiện ích. Thông tin cá nhân nhạy cảm nên được chia sẻ qua kênh an toàn và chỉ trong phạm vi cần thiết."
           },
-          "utilities": {
-            "question": "Làm thế nào để đăng ký điện nước và internet?",
-            "answer": "Chủ nhà hoặc ban quản lý tòa nhà thường hỗ trợ đăng ký điện, nước và internet. Bạn có thể cần hộ chiếu, hợp đồng thuê và số điện thoại Việt Nam. Nên dành vài ngày sau khi chuyển vào và xác nhận tên chủ tài khoản cùng chỉ số đồng hồ."
+          "q90": {
+            "question": "Tôi có thể ủy quyền cho YOW Realty tìm khách thuê thay mình không?",
+            "answer": "Chủ sở hữu có thể thuê YOW Realty cung cấp dịch vụ môi giới hoặc hỗ trợ cho thuê theo thỏa thuận bằng văn bản. Cần xác định rõ quyền tiếp thị, quyền phê duyệt giá, lịch xem nhà, giới hạn đàm phán, việc nhận/giữ tiền cọc, điều phối hợp đồng, phí môi giới, thời hạn dịch vụ và quyền chấm dứt."
           },
-          "schools": {
-            "question": "Đà Nẵng có trường quốc tế không?",
-            "answer": "Có, Đà Nẵng có nhiều trường quốc tế và song ngữ với chương trình và độ tuổi khác nhau. Chỗ học có thể kín, đặc biệt vào đầu năm học. Nên tham quan trường và kiểm tra danh sách chờ trước khi quyết định khu vực sinh sống."
+          "q91": {
+            "question": "YOW Realty xác định giá thuê căn hộ như thế nào?",
+            "answer": "Việc định giá có thể dựa trên các tin đăng tương đồng hiện tại, giao dịch gần đây nếu có dữ liệu, dự án, vị trí, tầng, tầm nhìn, mặt bằng, diện tích, chất lượng nội thất, tiện ích, tình trạng căn hộ, thời hạn thuê và nhu cầu theo mùa. Giá đề xuất chỉ là mức tham khảo cho đến khi chủ nhà và người thuê thống nhất."
+          },
+          "q92": {
+            "question": "Tôi nên chuẩn bị căn hộ như thế nào trước khi cho thuê?",
+            "answer": "Hãy vệ sinh toàn bộ căn hộ, kiểm tra điều hòa và thiết bị, hệ thống cấp thoát nước, khóa cửa và thiết bị an toàn, xác nhận internet, lập danh mục nội thất và ghi nhận hiện trạng bằng hình ảnh/video rõ nét. Khắc phục các lỗi đã biết trước khi đón khách xem nhà và cung cấp thông tin trung thực về các vấn đề quan trọng."
+          },
+          "q93": {
+            "question": "YOW Realty có đại diện chủ nhà bán hoặc cho thuê bất động sản không?",
+            "answer": "Có. Dịch vụ có thể bao gồm tiếp nhận hồ sơ, tư vấn giá chào, chuẩn bị nội dung và hình ảnh, quảng bá trên các kênh phù hợp, sàng lọc khách quan tâm, sắp xếp lịch xem, tiếp nhận đề nghị và hỗ trợ đàm phán. Chủ sở hữu vẫn là người phê duyệt giá, điều kiện cuối cùng và ký kết, trừ khi có ủy quyền hợp pháp với phạm vi cụ thể."
+          },
+          "q94": {
+            "question": "YOW Realty xác định giá bán hoặc giá thuê đề xuất bằng cách nào?",
+            "answer": "Việc tham khảo giá có thể dựa trên bất động sản tương đồng đang chào bán/cho thuê, giao dịch có dữ liệu kiểm chứng, vị trí, diện tích, tầng, hướng nhìn, tình trạng nội thất, pháp lý, tiện ích, chất lượng tòa nhà và cung cầu tại thời điểm đánh giá. Giá đề xuất không phải định giá chính thức hay cam kết sẽ bán/cho thuê được ở mức đó."
+          },
+          "q95": {
+            "question": "YOW Realty có chụp ảnh, quay video hoặc thực hiện tour 360 độ cho bất động sản không?",
+            "answer": "YOW Realty có thể trao đổi về việc chuẩn bị hình ảnh, video hoặc tour tham quan trực tuyến tùy gói tiếp thị và điều kiện thực tế của tài sản. Cần thống nhất trước lịch chụp, phạm vi sử dụng hình ảnh, quyền riêng tư, chi phí sản xuất, quyền sở hữu nội dung và các kênh được phép đăng tải. Không nên xem đây là dịch vụ miễn phí mặc định nếu chưa có xác nhận."
+          },
+          "q96": {
+            "question": "Chủ nhà có thể thuê YOW Realty quản lý căn hộ sau khi tìm được khách thuê không?",
+            "answer": "Có thể thỏa thuận dịch vụ quản lý riêng. Phạm vi có thể gồm theo dõi thanh toán, liên hệ người thuê, kiểm tra tình trạng căn hộ, tiếp nhận yêu cầu sửa chữa, điều phối nhà cung cấp, theo dõi hóa đơn và gửi báo cáo cho chủ sở hữu. Hợp đồng cần quy định rõ phí quản lý, giới hạn chi tiêu được tự phê duyệt, thời gian phản hồi, trách nhiệm khi có sự cố và cách bàn giao khi kết thúc dịch vụ."
+          },
+          "q97": {
+            "question": "YOW Realty có thể quản lý căn hộ nếu hợp đồng thuê được ký qua một đơn vị môi giới khác không?",
+            "answer": "Có thể xem xét nếu chủ sở hữu có quyền thuê đơn vị quản lý và các điều khoản trong hợp đồng hiện tại không hạn chế việc đó. Cần kiểm tra hợp đồng thuê, xác định đầu mối liên hệ với người thuê, quyền tiếp cận căn hộ, cách xử lý tiền thuê và tiền cọc, trách nhiệm thuế, bảo trì và báo cáo để tránh chồng chéo giữa các bên."
+          },
+          "q98": {
+            "question": "Chủ nhà có nhận được chứng từ khi phát sinh chi phí sửa chữa và bảo trì không?",
+            "answer": "Chủ nhà nên yêu cầu hóa đơn, phiếu thu hoặc chứng từ phù hợp từ nhà cung cấp cho từng khoản chi. Trước khi thực hiện, cần thống nhất báo giá, phạm vi công việc, người phê duyệt và hạn mức chi. Loại chứng từ được xuất và khả năng sử dụng cho mục đích kế toán/thuế phụ thuộc tư cách nhà cung cấp và quy định hiện hành."
           }
-        }
+        },
+        "shortLabel": "Chủ nhà & quản lý vận hành"
+      },
+      "commercial": {
+        "label": "Bất động sản thương mại, Khách sạn, Công nghiệp & Quỹ đất",
+        "description": "Văn phòng, bán lẻ, khách sạn, khu nghỉ dưỡng, công nghiệp và quỹ đất.",
+        "questions": {
+          "q99": {
+            "question": "YOW Realty có thể hỗ trợ tìm văn phòng, mặt bằng bán lẻ hoặc nhà hàng không?",
+            "answer": "Có thể tiếp nhận yêu cầu đối với văn phòng, mặt bằng bán lẻ, nhà hàng và các bất động sản thương mại phù hợp với phạm vi hoạt động. Để sàng lọc chính xác, khách hàng nên cung cấp ngành nghề kinh doanh, diện tích, khu vực, ngân sách, thời hạn thuê, nhu cầu đỗ xe, mặt tiền, công suất điện và yêu cầu về giấy phép hoặc công năng sử dụng. Bạn có thể xem [bất động sản thương mại & dự án](/buy?types=commercial) để tham khảo các lựa chọn hiện có."
+          },
+          "q100": {
+            "question": "YOW Realty có hỗ trợ khách hàng tìm khách sạn, khu nghỉ dưỡng hoặc bất động sản công nghiệp không?",
+            "answer": "YOW Realty có thể tiếp nhận nhu cầu mua, bán, thuê hoặc nghiên cứu cơ hội đối với khách sạn, khu nghỉ dưỡng, nhà xưởng, kho bãi và bất động sản công nghiệp theo từng hồ sơ. Đây là các tài sản chuyên biệt, cần rà soát quy hoạch, mục đích sử dụng đất, giấy phép, điều kiện vận hành, tài chính và nghĩa vụ liên quan trước khi đưa ra đánh giá."
+          },
+          "q101": {
+            "question": "YOW Realty có môi giới đất và bất động sản phát triển dự án không?",
+            "answer": "Có thể hỗ trợ tìm kiếm hoặc tiếp thị quyền sử dụng đất và cơ hội phát triển dự án trong phạm vi dịch vụ đã thống nhất. Hồ sơ cần được kiểm tra kỹ về loại đất, thời hạn sử dụng, quy hoạch, mục đích sử dụng, lối đi, hạ tầng, hạn chế giao dịch, nghĩa vụ tài chính và điều kiện chuyển nhượng. Không nên chỉ dựa vào thông tin quảng cáo hoặc lời giới thiệu. Xem [bất động sản thương mại & dự án](/buy?types=commercial)."
+          },
+          "q102": {
+            "question": "YOW Realty có cung cấp báo cáo nghiên cứu thị trường và tính khả thi dự án không?",
+            "answer": "Tùy yêu cầu và dữ liệu sẵn có, YOW Realty có thể trao đổi về nghiên cứu thị trường, so sánh khu vực, phân tích sản phẩm cạnh tranh, khảo sát giá, đánh giá nhu cầu và nghiên cứu sơ bộ tính khả thi thương mại. Báo cáo cần nêu rõ phạm vi, nguồn dữ liệu, giả định, giới hạn và thời điểm khảo sát; nội dung này không thay thế thẩm định pháp lý, kỹ thuật hoặc tài chính chuyên sâu."
+          }
+        },
+        "shortLabel": "Thương mại, khách sạn & đất"
+      },
+      "process": {
+        "label": "Quy trình giao dịch & Phí dịch vụ môi giới YOW Realty",
+        "description": "Quy trình mua/thuê, phí môi giới và phạm vi hỗ trợ của YOW Realty.",
+        "questions": {
+          "q103": {
+            "question": "Quy trình mua bất động sản thông qua YOW Realty như thế nào?",
+            "answer": "Quy trình thường gồm: (1) tìm hiểu ngân sách và nhu cầu; (2) chọn lọc bất động sản phù hợp; (3) sắp xếp xem nhà; (4) rà soát thông tin pháp lý hiện có và điều kiện của người mua; (5) thương lượng giá và điều khoản; (6) xem xét văn bản đặt chỗ/đặt cọc; (7) điều phối ký SPA hoặc hợp đồng chuyển nhượng; (8) theo dõi thanh toán và bàn giao; và (9) hỗ trợ sau mua theo thỏa thuận. Người mua có thể cần tư vấn pháp lý và thuế độc lập. Bạn có thể xem [bất động sản đang bán tại Đà Nẵng](/buy) để bắt đầu."
+          },
+          "q104": {
+            "question": "Quy trình thuê nhà thông qua YOW Realty như thế nào?",
+            "answer": "Khách hàng gửi yêu cầu thuê, xem các căn phù hợp, tham khảo hình ảnh/video, sắp xếp lịch xem nhà, lựa chọn căn hộ, thương lượng điều kiện, xem và ký hợp đồng thuê, thanh toán tiền cọc và tiền thuê theo thỏa thuận, hoàn tất biên bản hiện trạng/danh mục tài sản và nhận chìa khóa. Cần xác nhận thủ tục khai báo tạm trú nếu thuộc trường hợp áp dụng. Bạn có thể xem [căn hộ cho thuê tại Đà Nẵng](/rent) để bắt đầu."
+          },
+          "q105": {
+            "question": "YOW Realty có hỗ trợ người mua ở nước ngoài từ xa không?",
+            "answer": "YOW Realty có thể trao đổi về tư vấn từ xa, thông tin bất động sản, xem nhà qua video, so sánh lựa chọn, bảng phân tích giá và điều phối với người bán hoặc chủ đầu tư. Một số bước có thể yêu cầu người mua trực tiếp có mặt, cung cấp bản gốc giấy tờ, công chứng, hợp pháp hóa lãnh sự hoặc ủy quyền hợp lệ. Cần xác nhận yêu cầu cụ thể trước khi cam kết chuyển tiền."
+          },
+          "q106": {
+            "question": "YOW Realty cung cấp những dịch vụ nào?",
+            "answer": "YOW Realty hỗ trợ mua bán và chuyển nhượng bất động sản, cho thuê căn hộ dài hạn, tìm kiếm bất động sản, sắp xếp xem nhà, so sánh thị trường, cung cấp thông tin đầu tư, tìm khách thuê, tiếp thị và điều phối dịch vụ quản lý cho thuê. Phạm vi cụ thể phụ thuộc vào hợp đồng dịch vụ bằng văn bản và từng bất động sản."
+          },
+          "q107": {
+            "question": "YOW Realty có làm việc với khách hàng và người thuê nước ngoài không?",
+            "answer": "Có. YOW Realty hỗ trợ khách hàng Việt Nam và quốc tế trong việc tìm kiếm bất động sản, yêu cầu thuê, thông tin dự án, sắp xếp xem nhà và điều phối giao dịch. Điều kiện sở hữu và hồ sơ pháp lý sẽ được xem xét riêng cho từng khách hàng và bất động sản."
+          },
+          "q108": {
+            "question": "YOW Realty có thể tìm bất động sản phù hợp với ngân sách của tôi không?",
+            "answer": "YOW Realty có thể chọn lọc các bất động sản đang có theo ngân sách, khu vực, loại hình, số phòng ngủ, nội thất, điều kiện sở hữu và mục tiêu thuê hoặc đầu tư. Tình trạng trống và giá chào có thể thay đổi; hãy xác nhận thông tin mới nhất trước khi xem nhà hoặc thanh toán."
+          },
+          "q109": {
+            "question": "YOW Realty có cung cấp báo cáo đầu tư bất động sản không?",
+            "answer": "Tùy thuộc dữ liệu hiện có và phạm vi dịch vụ đã thống nhất, YOW Realty có thể hỗ trợ lập bảng so sánh bất động sản, tổng quan thị trường cho thuê, tính lợi suất gộp, ước tính chi phí vận hành và phân tích các yếu tố rủi ro. Mọi dự báo chỉ là ước tính, không phải kết quả được bảo đảm."
+          },
+          "q110": {
+            "question": "Làm thế nào để liên hệ YOW Realty?",
+            "answer": "Vui lòng liên hệ YOW Realty qua thông tin liên hệ được công bố trên website chính thức hoặc ghé [trang Liên hệ](/contact). Khi gửi yêu cầu, hãy cho biết bạn muốn thuê, mua, bán hay tìm đơn vị quản lý bất động sản, kèm khu vực ưu tiên, ngân sách và thời gian dự kiến để đội ngũ chuyển yêu cầu đến đúng bộ phận."
+          },
+          "q111": {
+            "question": "Người thuê có phải trả phí môi giới cho YOW Realty không?",
+            "answer": "Phí môi giới phụ thuộc loại bất động sản, thời hạn thuê và thỏa thuận dịch vụ cụ thể. Trước khi bắt đầu, YOW Realty cần thông báo rõ bên chịu phí, mức phí hoặc cách tính, thời điểm thanh toán và các dịch vụ đã bao gồm. Không nên mặc định rằng mọi giao dịch đều miễn phí hoặc áp dụng cùng một biểu phí."
+          },
+          "q112": {
+            "question": "Phí môi giới cho thuê hoặc mua bán được tính như thế nào?",
+            "answer": "Phí có thể được tính theo tỷ lệ phần trăm giá trị giao dịch, số tháng tiền thuê hoặc một khoản phí dịch vụ cố định, tùy loại tài sản và thỏa thuận. Mức phí không nên được suy đoán từ thông lệ của đơn vị khác. Hai bên cần thống nhất bằng văn bản về căn cứ tính, thuế/phí liên quan, thời điểm phát sinh và trường hợp giao dịch không hoàn tất."
+          },
+          "q113": {
+            "question": "YOW Realty có đại diện người mua và người thuê trong quá trình đàm phán không?",
+            "answer": "YOW Realty có thể hỗ trợ xác định tiêu chí, tìm kiếm và so sánh lựa chọn, sắp xếp xem bất động sản, thu thập thông tin, trao đổi đề xuất và hỗ trợ đàm phán giá cùng điều kiện giao dịch. Phạm vi đại diện, quyền thay mặt khách hàng đưa ra đề nghị hoặc cam kết và trách nhiệm của các bên phải được xác định rõ trong thỏa thuận dịch vụ."
+          }
+        },
+        "shortLabel": "Quy trình & phí môi giới"
+      },
+      "legalSupport": {
+        "label": "Hỗ trợ pháp lý & Quản lý rủi ro giao dịch",
+        "description": "Tư vấn pháp lý độc lập, xác minh điều kiện sở hữu và phòng ngừa rủi ro giao dịch.",
+        "questions": {
+          "q114": {
+            "question": "Tôi có nên thuê luật sư trước khi mua bất động sản tại Việt Nam không?",
+            "answer": "Đối với giao dịch có giá trị lớn, đặc biệt với người mua nước ngoài, bất động sản hình thành trong tương lai, chuyển nhượng SPA, thừa kế hoặc cấu trúc sở hữu phức tạp, rất nên có tư vấn pháp lý độc lập tại Việt Nam. Luật sư có thể rà soát điều kiện sở hữu, giấy tờ pháp lý, hồ sơ dự án, hợp đồng, nghĩa vụ thanh toán và thủ tục chuyển nhượng."
+          },
+          "q115": {
+            "question": "YOW Realty có thể bảo đảm bất động sản sẽ tăng giá không?",
+            "answer": "Không. Giá trị bất động sản và doanh thu cho thuê phụ thuộc vào điều kiện thị trường, yếu tố kinh tế, cung cầu, hạ tầng, tiến độ dự án, tình trạng pháp lý và các rủi ro khác. YOW Realty có thể cung cấp thông tin hiện có và hỗ trợ so sánh, nhưng không bảo đảm mức tăng giá, tỷ lệ lấp đầy hoặc lợi nhuận đầu tư."
+          },
+          "q116": {
+            "question": "Làm thế nào để xác minh một bất động sản có đủ điều kiện cho người nước ngoài sở hữu?",
+            "answer": "Cần kiểm tra danh mục dự án hiện hành do cơ quan có thẩm quyền tại Đà Nẵng công bố, phân loại nhà ở được phê duyệt, hồ sơ đất và đầu tư, điều kiện bán, hạn chế về quốc phòng – an ninh, hạn mức sở hữu nước ngoài và tình trạng cụ thể của căn hộ. Hãy yêu cầu xác nhận bằng văn bản từ chủ đầu tư hoặc cơ quan có thẩm quyền. Cam kết bằng lời nói của nhân viên kinh doanh không phải xác nhận pháp lý."
+          },
+          "q117": {
+            "question": "Tôi nên làm gì nếu phát sinh tranh chấp trong giao dịch bất động sản?",
+            "answer": "Hãy lưu giữ hợp đồng, tin nhắn, biên nhận, sao kê ngân hàng và tài liệu bàn giao. Rà soát điều khoản giải quyết tranh chấp, gửi thông báo bằng văn bản nếu hợp đồng yêu cầu và cân nhắc thương lượng hoặc hòa giải. Nên xin tư vấn của luật sư Việt Nam có chuyên môn về thủ tục tại tòa án hoặc phương thức giải quyết tranh chấp hợp pháp khác và các thời hạn liên quan."
+          },
+          "q118": {
+            "question": "Làm thế nào để bảo vệ tiền đặt cọc khi mua bất động sản?",
+            "answer": "Xác minh danh tính và thẩm quyền của người nhận tiền, tình trạng pháp lý bất động sản, điều kiện của người mua và hạn mức sở hữu; đọc kỹ thỏa thuận đặt cọc; xác nhận căn hộ, giá, thời hạn, điều kiện hoàn/mất cọc và bên giữ tiền; sử dụng phương thức thanh toán có thể truy vết và lưu chứng từ. Với nhà ở hình thành trong tương lai, cần kiểm tra giới hạn đặt cọc và điều kiện luật định trước khi thanh toán."
+          }
+        },
+        "shortLabel": "Pháp lý & rủi ro giao dịch"
       }
-    }
+    },
+    "sectionPrefix": "Phần"
   },
   "legal": {
     "label": "Pháp lý",
@@ -556,7 +992,7 @@
         },
         "contact": {
           "title": "Liên hệ",
-          "body": "Mọi câu hỏi về chính sách này có thể gửi đến infoyowrealty@gmail.com hoặc +84 903 129 374. Địa chỉ: 34 Phan Huy Thực, Sơn Trà, Đà Nẵng 550000, Việt Nam."
+          "body": "Mọi câu hỏi về chính sách này có thể gửi đến infoyowrealty@gmail.com hoặc +84 903 129 374."
         }
       }
     },
@@ -587,7 +1023,7 @@
         },
         "contact": {
           "title": "Liên hệ",
-          "body": "Mọi câu hỏi về các điều khoản này có thể gửi đến infoyowrealty@gmail.com hoặc +84 903 129 374. Địa chỉ: 34 Phan Huy Thực, Sơn Trà, Đà Nẵng 550000, Việt Nam. Các điều khoản này được điều chỉnh bởi pháp luật Việt Nam."
+          "body": "Mọi câu hỏi về các điều khoản này có thể gửi đến infoyowrealty@gmail.com hoặc +84 903 129 374. Các điều khoản này được điều chỉnh bởi pháp luật Việt Nam."
         }
       }
     }
@@ -601,10 +1037,8 @@
     "terms": "Điều khoản sử dụng",
     "phoneLabel": "Điện thoại",
     "emailLabel": "Email",
-    "addressLabel": "Địa chỉ",
     "phone": "+84 903 129 374",
     "email": "infoyowrealty@gmail.com",
-    "address": "34 Phan Huy Thực, Sơn Trà, Đà Nẵng 550000, Việt Nam",
     "copyright": "© {year} YOW Realty",
     "license": "YOW Realty · Đà Nẵng, Việt Nam",
     "priceNote": "Giá quy đổi sang USD chỉ mang tính tham khảo."
@@ -635,8 +1069,8 @@
     "blogDescription": "Mẹo du lịch, cập nhật thị trường và góc nhìn chuyên gia khi sống và đầu tư tại Đà Nẵng.",
     "contactTitle": "Liên hệ",
     "contactDescription": "Liên hệ YOW Realty để mua hoặc thuê nhà tại Đà Nẵng. Gọi điện, gửi email hoặc để lại tin nhắn.",
-    "faqTitle": "Câu hỏi thường gặp",
-    "faqDescription": "Giải đáp về mua nhà, thuê nhà, quyền sở hữu và sinh sống tại Đà Nẵng cùng YOW Realty.",
+    "faqTitle": "FAQ Bất động sản Đà Nẵng (118 Giải Đáp) | Thuê, Mua & Đầu tư – YOW Realty",
+    "faqDescription": "Giải đáp 118 câu hỏi chi tiết về thuê, mua, bán và đầu tư bất động sản Đà Nẵng 2026. Cập nhật pháp lý người nước ngoài, thuế, Sổ hồng và dịch vụ quản lý từ YOW Realty.",
     "privacyTitle": "Chính sách quyền riêng tư",
     "privacyDescription": "Cách YOW Realty thu thập, sử dụng và bảo vệ thông tin bạn chia sẻ.",
     "termsTitle": "Điều khoản sử dụng",

@@ -41,7 +41,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
     description: seo("description"),
     phone: footer("phone"),
     email: footer("email"),
-    address: footer("address"),
   });
 
   return (
